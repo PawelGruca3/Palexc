@@ -1,0 +1,3 @@
+name,company,title,email,linkedin,website,country,notes
+"Ada Example","Example Labs","Head of Data","ada@example-labs.example","https://example.com/in/ada-example","https://example-labs.example","Germany","Public email on the company site"
+"Jon Example","Northwind Apps","Founder",,"https://example.com/in/jon-example","https://northwind.example","Netherlands","Met at a public meetup. No email yet."

@@ -1,0 +1,695 @@
+import { DEFAULT_CASH_TARGET, DEFAULT_GDPR_BANNER, STAGE_LABELS } from '../shared/constants'
+import { addDays, todayISO } from '../shared/dates'
+import type { Db } from './db'
+
+export function seedIfEmpty(db: Db): void {
+  const existing = db.prepare('select value from settings where key = ?').get('seeded') as { value: string } | undefined
+  if (existing) return
+  const tx = db.transaction(() => {
+    const today = todayISO()
+    const stamp = (day: number, hour = 10) => `${addDays(today, day)}T${String(hour).padStart(2, '0')}:00:00.000Z`
+    const insert = (table: string, row: Record<string, string | number | null>) => {
+      const keys = Object.keys(row)
+      db.prepare(`insert into ${table} (${keys.join(', ')}) values (${keys.map(() => '?').join(', ')})`).run(
+        ...keys.map((key) => row[key]),
+      )
+    }
+
+    const companies: Record<string, string | number | null>[] = [
+      {
+        id: 'co_nordlicht',
+        name: 'Nordlicht Eval',
+        website: 'https://nordlicht-eval.example',
+        country: 'Germany',
+        linkedin_url: 'https://example.com/company/nordlicht-eval',
+        buyer_track: 'data_eval',
+        company_type: 'ai_lab',
+        field_tags: JSON.stringify(['law']),
+        notes: 'Demo. Fictional AI lab that licenses evaluation data.',
+        source: 'Warm intro',
+      },
+      {
+        id: 'co_hafen',
+        name: 'Hafen Legal',
+        website: 'https://hafen-legal.example',
+        country: 'Germany',
+        linkedin_url: 'https://example.com/company/hafen-legal',
+        buyer_track: 'data_eval',
+        company_type: 'legaltech',
+        field_tags: JSON.stringify(['law']),
+        notes: 'Demo. Fictional LegalTech team comparing a 20-case pack.',
+        source: 'LinkedIn',
+      },
+      {
+        id: 'co_bramble',
+        name: 'Bramble',
+        website: 'https://bramble.example',
+        country: 'Netherlands',
+        linkedin_url: null,
+        buyer_track: 'product_testing',
+        company_type: 'startup',
+        field_tags: JSON.stringify(['consumer app']),
+        notes: 'Demo. Posted publicly asking for beta testers.',
+        source: 'Reddit',
+      },
+      {
+        id: 'co_kite',
+        name: 'Kite Studio',
+        website: 'https://kite-studio.example',
+        country: 'France',
+        linkedin_url: null,
+        buyer_track: 'product_testing',
+        company_type: 'startup',
+        field_tags: JSON.stringify(['consumer app']),
+        notes: 'Demo. Asked for feedback on a public forum.',
+        source: 'Hacker News',
+      },
+      {
+        id: 'co_veld',
+        name: 'Veld Intro Lab',
+        website: 'https://veld-lab.example',
+        country: 'Germany',
+        linkedin_url: 'https://example.com/company/veld-intro-lab',
+        buyer_track: 'unknown',
+        company_type: 'partner',
+        field_tags: JSON.stringify(['intros']),
+        notes: 'Demo. Intro source, not a buyer.',
+        source: 'Munich network',
+      },
+      {
+        id: 'co_quiet',
+        name: 'Quiet Signal',
+        website: 'https://quiet-signal.example',
+        country: 'Austria',
+        linkedin_url: null,
+        buyer_track: 'product_testing',
+        company_type: 'startup',
+        field_tags: JSON.stringify([]),
+        notes: 'Demo. Asked us to stop contacting them.',
+        source: 'Reddit',
+      },
+      {
+        id: 'co_lumen',
+        name: 'Lumen Field',
+        website: 'https://lumen-field.example',
+        country: 'Portugal',
+        linkedin_url: 'https://example.com/company/lumen-field',
+        buyer_track: 'data_eval',
+        company_type: 'startup',
+        field_tags: JSON.stringify(['medicine']),
+        notes: 'Demo. Long-term clinical-notes conversation. Not a current deal.',
+        source: 'LinkedIn',
+      },
+      {
+        id: 'co_marrow',
+        name: 'Marrow AI',
+        website: 'https://marrow-ai.example',
+        country: 'Sweden',
+        linkedin_url: 'https://example.com/company/marrow-ai',
+        buyer_track: 'data_eval',
+        company_type: 'ai_lab',
+        field_tags: JSON.stringify(['law']),
+        notes: 'Demo. Introduced by Veld. No next action on purpose.',
+        source: 'Intro',
+      },
+      {
+        id: 'co_sable',
+        name: 'Sable App',
+        website: 'https://sable-app.example',
+        country: 'Ireland',
+        linkedin_url: null,
+        buyer_track: 'product_testing',
+        company_type: 'startup',
+        field_tags: JSON.stringify(['consumer app']),
+        notes: 'Demo. New Reddit lead, not contacted yet.',
+        source: 'Reddit',
+      },
+    ]
+
+    for (const company of companies) {
+      insert('companies', {
+        ...company,
+        is_demo: 1,
+        created_at: stamp(-20),
+        updated_at: stamp(-1),
+      })
+    }
+
+    const people: Record<string, string | number | null>[] = [
+      {
+        id: 'pe_lena',
+        name: 'Lena Vogt',
+        title: 'Head of Evaluation',
+        email: 'lena@nordlicht-eval.example',
+        linkedin: 'https://example.com/in/lena-vogt',
+        x_url: null,
+        other_url: null,
+        company_id: 'co_nordlicht',
+        preferred_channel: 'email',
+        outreach_status: 'meeting_booked',
+        gdpr_basis_note: 'Public business email on their site.',
+        owner: 'founder_a',
+        notes: 'Demo contact. Decision maker for the quarterly pack.',
+      },
+      {
+        id: 'pe_markus',
+        name: 'Markus Feld',
+        title: 'Legal ops',
+        email: 'markus@hafen-legal.example',
+        linkedin: 'https://example.com/in/markus-feld',
+        x_url: null,
+        other_url: null,
+        company_id: 'co_hafen',
+        preferred_channel: 'linkedin',
+        outreach_status: 'contacted',
+        gdpr_basis_note: 'Named on the company site with a business email.',
+        owner: 'founder_a',
+        notes: 'Demo contact. Waiting on a quote, not a free sample.',
+      },
+      {
+        id: 'pe_bramble',
+        name: 'u/bramble_ops',
+        title: 'Founder',
+        email: null,
+        linkedin: null,
+        x_url: null,
+        other_url: 'https://example.com/reddit/bramble_ops',
+        company_id: 'co_bramble',
+        preferred_channel: 'reddit_dm',
+        outreach_status: 'replied',
+        gdpr_basis_note: 'They posted publicly asking for testers. No personal email stored.',
+        owner: 'founder_b',
+        notes: 'Demo contact. Reply stayed on the public thread.',
+      },
+      {
+        id: 'pe_camille',
+        name: 'Camille Laurent',
+        title: 'Product',
+        email: null,
+        linkedin: 'https://example.com/in/camille-laurent',
+        x_url: null,
+        other_url: null,
+        company_id: 'co_kite',
+        preferred_channel: 'other',
+        outreach_status: 'contacted',
+        gdpr_basis_note: 'Public forum post. No personal email stored.',
+        owner: 'founder_b',
+        notes: 'Demo contact. First note sent today in the seed timeline.',
+      },
+      {
+        id: 'pe_anja',
+        name: 'Anja Keller',
+        title: 'Partner',
+        email: 'anja@veld-lab.example',
+        linkedin: 'https://example.com/in/anja-keller',
+        x_url: null,
+        other_url: null,
+        company_id: 'co_veld',
+        preferred_channel: 'intro',
+        outreach_status: 'replied',
+        gdpr_basis_note: 'She gave a work email after a fictional Munich breakfast.',
+        owner: 'founder_a',
+        notes: 'Demo introducer. Not a buyer.',
+      },
+      {
+        id: 'pe_noah',
+        name: 'Noah Berger',
+        title: 'Founder',
+        email: null,
+        linkedin: null,
+        x_url: null,
+        other_url: 'https://example.com/reddit/quiet_signal',
+        company_id: 'co_quiet',
+        preferred_channel: 'reddit_dm',
+        outreach_status: 'opted_out',
+        gdpr_basis_note: 'Posted publicly, then asked us to stop.',
+        owner: 'founder_b',
+        notes: 'Demo opt-out. Do not start a new contact attempt.',
+      },
+      {
+        id: 'pe_ines',
+        name: 'Ines Costa',
+        title: 'Research lead',
+        email: 'ines@lumen-field.example',
+        linkedin: 'https://example.com/in/ines-costa',
+        x_url: null,
+        other_url: null,
+        company_id: 'co_lumen',
+        preferred_channel: 'linkedin',
+        outreach_status: 'contacted',
+        gdpr_basis_note: 'Public researcher profile with a business email.',
+        owner: 'founder_a',
+        notes: 'Demo nurture contact.',
+      },
+      {
+        id: 'pe_erik',
+        name: 'Erik Nilsen',
+        title: 'Eval lead',
+        email: 'erik@marrow-ai.example',
+        linkedin: 'https://example.com/in/erik-nilsen',
+        x_url: null,
+        other_url: null,
+        company_id: 'co_marrow',
+        preferred_channel: 'intro',
+        outreach_status: 'contacted',
+        gdpr_basis_note: 'Work email passed on by Anja Keller.',
+        owner: 'founder_a',
+        notes: 'Demo. Discovery call not booked yet.',
+      },
+      {
+        id: 'pe_sable',
+        name: 'u/sable_founder',
+        title: null,
+        email: null,
+        linkedin: null,
+        x_url: null,
+        other_url: null,
+        company_id: 'co_sable',
+        preferred_channel: 'reddit_dm',
+        outreach_status: 'not_contacted',
+        gdpr_basis_note: 'Public post asking for testers. Not contacted yet.',
+        owner: 'founder_b',
+        notes: 'Demo new lead.',
+      },
+    ]
+
+    for (const person of people) {
+      insert('people', { ...person, is_demo: 1, created_at: stamp(-18), updated_at: stamp(-1) })
+    }
+
+    insert('deals', {
+      id: 'de_nordlicht',
+      title: 'Quarterly German-law gold set',
+      company_id: 'co_nordlicht',
+      primary_contact_id: 'pe_lena',
+      buyer_track: 'data_eval',
+      stage: 'won',
+      source: 'intro',
+      source_url: null,
+      owner: 'founder_a',
+      estimated_value_eur: 4800,
+      contracted_value_eur: 4800,
+      next_action: 'Send the first 10-case sample',
+      next_action_due: addDays(today, 14),
+      pilot_type: 'license',
+      sku_or_offer: '50 cases, quarterly license',
+      win_loss_reason: 'Prepaid the first tranche.',
+      closed_at: addDays(today, -10),
+      is_demo: 1,
+      created_at: stamp(-30),
+      updated_at: stamp(-10),
+    })
+    insert('payments', {
+      id: 'pay_nordlicht',
+      deal_id: 'de_nordlicht',
+      amount_eur: 1600,
+      paid_date: addDays(today, -10),
+      kind: 'prepaid',
+      note: 'First prepaid tranche of the quarterly license. Demo figure, not real cash.',
+      created_at: stamp(-10),
+    })
+    insert('deals', {
+      id: 'de_hafen',
+      title: '20-case legal gold set',
+      company_id: 'co_hafen',
+      primary_contact_id: 'pe_markus',
+      buyer_track: 'data_eval',
+      stage: 'negotiation',
+      source: 'linkedin',
+      source_url: null,
+      owner: 'founder_a',
+      estimated_value_eur: 1600,
+      contracted_value_eur: null,
+      next_action: 'Send the 20-case quote',
+      next_action_due: addDays(today, 2),
+      pilot_type: 'license',
+      sku_or_offer: '20 lawyer-reviewed cases',
+      win_loss_reason: null,
+      closed_at: null,
+      is_demo: 1,
+      created_at: stamp(-12),
+      updated_at: stamp(-2),
+    })
+    insert('deals', {
+      id: 'de_bramble',
+      title: 'Bramble beta feedback',
+      company_id: 'co_bramble',
+      primary_contact_id: 'pe_bramble',
+      buyer_track: 'product_testing',
+      stage: 'pilot_running',
+      source: 'reddit',
+      source_url: 'https://example.com/reddit/bramble-testers',
+      owner: 'founder_b',
+      estimated_value_eur: null,
+      contracted_value_eur: null,
+      next_action: 'Ask whether the feedback form arrived',
+      next_action_due: addDays(today, -3),
+      pilot_type: 'free_learning',
+      sku_or_offer: 'Free structured feedback, 5 testers',
+      win_loss_reason: null,
+      closed_at: null,
+      is_demo: 1,
+      created_at: stamp(-9),
+      updated_at: stamp(-3),
+    })
+    insert('deals', {
+      id: 'de_kite',
+      title: 'Kite website test',
+      company_id: 'co_kite',
+      primary_contact_id: 'pe_camille',
+      buyer_track: 'product_testing',
+      stage: 'first_contact',
+      source: 'hn',
+      source_url: 'https://example.com/hn/kite-feedback',
+      owner: 'founder_b',
+      estimated_value_eur: 500,
+      contracted_value_eur: null,
+      next_action: 'Send the testing outline',
+      next_action_due: today,
+      pilot_type: 'testing',
+      sku_or_offer: 'Paid website test, small group',
+      win_loss_reason: null,
+      closed_at: null,
+      is_demo: 1,
+      created_at: stamp(-2),
+      updated_at: stamp(0),
+    })
+    insert('deals', {
+      id: 'de_marrow',
+      title: 'Marrow eval sample',
+      company_id: 'co_marrow',
+      primary_contact_id: 'pe_erik',
+      buyer_track: 'data_eval',
+      stage: 'discovery',
+      source: 'intro',
+      source_url: null,
+      owner: 'founder_a',
+      estimated_value_eur: 1600,
+      contracted_value_eur: null,
+      next_action: null,
+      next_action_due: null,
+      pilot_type: 'paid_pilot',
+      sku_or_offer: '20-case sample',
+      win_loss_reason: null,
+      closed_at: null,
+      is_demo: 1,
+      created_at: stamp(-8),
+      updated_at: stamp(-8),
+    })
+    insert('deals', {
+      id: 'de_quiet',
+      title: 'Quiet Signal tester pilot',
+      company_id: 'co_quiet',
+      primary_contact_id: 'pe_noah',
+      buyer_track: 'product_testing',
+      stage: 'lost',
+      source: 'reddit',
+      source_url: 'https://example.com/reddit/quiet-signal',
+      owner: 'founder_b',
+      estimated_value_eur: 300,
+      contracted_value_eur: null,
+      next_action: null,
+      next_action_due: null,
+      pilot_type: 'testing',
+      sku_or_offer: null,
+      win_loss_reason: 'They asked us not to contact them again.',
+      closed_at: addDays(today, -1),
+      is_demo: 1,
+      created_at: stamp(-6),
+      updated_at: stamp(-1),
+    })
+    insert('deals', {
+      id: 'de_lumen',
+      title: 'Lumen clinical-note sample',
+      company_id: 'co_lumen',
+      primary_contact_id: 'pe_ines',
+      buyer_track: 'data_eval',
+      stage: 'nurture',
+      source: 'linkedin',
+      source_url: null,
+      owner: 'founder_a',
+      estimated_value_eur: 800,
+      contracted_value_eur: null,
+      next_action: 'Check back in spring',
+      next_action_due: addDays(today, 40),
+      pilot_type: 'license',
+      sku_or_offer: 'Small medicine gold set, later',
+      win_loss_reason: null,
+      closed_at: null,
+      is_demo: 1,
+      created_at: stamp(-15),
+      updated_at: stamp(-4),
+    })
+    insert('deals', {
+      id: 'de_sable',
+      title: 'Sable onboarding test',
+      company_id: 'co_sable',
+      primary_contact_id: 'pe_sable',
+      buyer_track: 'product_testing',
+      stage: 'new',
+      source: 'reddit',
+      source_url: 'https://example.com/reddit/sable-beta',
+      owner: 'founder_b',
+      estimated_value_eur: null,
+      contracted_value_eur: null,
+      next_action: 'Read the post and decide if it is worth a reply',
+      next_action_due: addDays(today, 1),
+      pilot_type: 'testing',
+      sku_or_offer: null,
+      win_loss_reason: null,
+      closed_at: null,
+      is_demo: 1,
+      created_at: stamp(-1),
+      updated_at: stamp(-1),
+    })
+
+    const activities: Record<string, string | number | null>[] = [
+      {
+        id: 'ac_lena',
+        person_id: 'pe_lena',
+        deal_id: 'de_nordlicht',
+        type: 'proposal_sent',
+        body: 'Sent the quarterly license outline to the public business address. They prepaid the first tranche later.',
+        occurred_at: addDays(today, -12),
+        created_by: 'founder_a',
+      },
+      {
+        id: 'ac_markus',
+        person_id: 'pe_markus',
+        deal_id: 'de_hafen',
+        type: 'linkedin',
+        body: 'Asked if a 20-case pack is the right size. He said to send a quote, not a free sample.',
+        occurred_at: addDays(today, -4),
+        created_by: 'founder_a',
+      },
+      {
+        id: 'ac_bramble',
+        person_id: 'pe_bramble',
+        deal_id: 'de_bramble',
+        type: 'reddit_reply',
+        body: 'Replied on the public post offering a short free pilot. Did not send a direct message.',
+        occurred_at: addDays(today, -6),
+        created_by: 'founder_b',
+      },
+      {
+        id: 'ac_noah',
+        person_id: 'pe_noah',
+        deal_id: 'de_quiet',
+        type: 'note',
+        body: 'They replied asking not to be contacted. Marked opted out and closed the deal.',
+        occurred_at: addDays(today, -1),
+        created_by: 'founder_b',
+      },
+      {
+        id: 'ac_kite',
+        person_id: 'pe_camille',
+        deal_id: 'de_kite',
+        type: 'note',
+        body: 'Saw the public post asking for feedback on a beta. First contact is out. No personal email on file.',
+        occurred_at: addDays(today, -1),
+        created_by: 'founder_b',
+      },
+      {
+        id: 'ac_marrow',
+        person_id: 'pe_erik',
+        deal_id: 'de_marrow',
+        type: 'intro_request',
+        body: 'Anja Keller introduced Erik. The note we sent used only the work address she passed on.',
+        occurred_at: addDays(today, -8),
+        created_by: 'founder_a',
+      },
+      {
+        id: 'ac_hafen_call',
+        person_id: 'pe_markus',
+        deal_id: 'de_hafen',
+        type: 'call',
+        body: 'Short call. They want pricing for 20 cases and a one-page description of how the cases were reviewed.',
+        occurred_at: addDays(today, -2),
+        created_by: 'founder_a',
+      },
+      {
+        id: 'ac_anja',
+        person_id: 'pe_anja',
+        deal_id: null,
+        type: 'note',
+        body: 'Anja agreed to make the Marrow intro if we kept the ask to one paragraph.',
+        occurred_at: addDays(today, -9),
+        created_by: 'founder_a',
+      },
+    ]
+    for (const activity of activities) {
+      insert('activities', { ...activity, created_at: stamp(-1) })
+    }
+
+    insert('tasks', {
+      id: 'tk_kite',
+      title: 'Send Camille the testing outline',
+      due_date: today,
+      done: 0,
+      owner: 'founder_b',
+      deal_id: 'de_kite',
+      person_id: 'pe_camille',
+      created_at: stamp(-1),
+      updated_at: stamp(-1),
+    })
+    insert('tasks', {
+      id: 'tk_hafen',
+      title: 'Draft the Hafen 20-case quote',
+      due_date: addDays(today, 1),
+      done: 0,
+      owner: 'founder_a',
+      deal_id: 'de_hafen',
+      person_id: 'pe_markus',
+      created_at: stamp(-2),
+      updated_at: stamp(-2),
+    })
+    insert('tasks', {
+      id: 'tk_bramble',
+      title: 'Chase Bramble on the feedback form',
+      due_date: addDays(today, -2),
+      done: 0,
+      owner: 'founder_b',
+      deal_id: 'de_bramble',
+      person_id: 'pe_bramble',
+      created_at: stamp(-4),
+      updated_at: stamp(-2),
+    })
+    insert('tasks', {
+      id: 'tk_anja',
+      title: 'Thank Anja for the Marrow intro',
+      due_date: addDays(today, 3),
+      done: 0,
+      owner: 'founder_a',
+      deal_id: null,
+      person_id: 'pe_anja',
+      created_at: stamp(-8),
+      updated_at: stamp(-8),
+    })
+
+    insert('documents', {
+      id: 'doc_nordlicht',
+      label: 'Gold-set one-pager',
+      url_or_path: '~/PALECX/samples/nordlicht-one-pager.pdf',
+      deal_id: 'de_nordlicht',
+      notes: 'Fictional demo path. Not a real file.',
+      created_at: stamp(-11),
+    })
+
+    const templates: Record<string, string | number | null>[] = [
+      {
+        id: 'tpl_data_email',
+        name: 'Data / eval cold email',
+        track: 'Data / eval',
+        channel: 'Email',
+        sort_order: 1,
+        body: `Subject: A small gold-set sample for your evals
+
+Hello,
+
+I saw your work on evals and wanted to offer something concrete.
+
+PALECX licenses non-exclusive, expert-reviewed gold sets for AI teams. An early pack is German law, and other fields can follow: about €1,600 for 20 cases, or €4,800 for 50 on a quarterly cadence. We can start with a short sample.
+
+If this is not relevant, reply and I will not follow up.
+
+Pawel
+PALECX`,
+      },
+      {
+        id: 'tpl_reddit',
+        name: 'Product-testing Reddit reply',
+        track: 'Product-testing',
+        channel: 'Reddit',
+        sort_order: 2,
+        body: `Reply on the public thread. Do not DM a guessed personal inbox.
+
+We run a small network of verified European students and experts who test AI products and send structured feedback. Happy to start with a short free pilot so you can see the format.
+
+If you would rather we not reply again, just say so.`,
+      },
+      {
+        id: 'tpl_linkedin',
+        name: 'Product-testing LinkedIn reply',
+        track: 'Product-testing',
+        channel: 'LinkedIn',
+        sort_order: 3,
+        body: `Hello — I saw your note that you are looking for beta testers.
+
+PALECX can put a small group of verified European students or domain experts on the product and send structured feedback. We usually start with a short pilot, free or paid, so both sides can see if it is useful.
+
+If you would rather not hear from us, say so and I will close the thread.`,
+      },
+      {
+        id: 'tpl_intro',
+        name: 'Intro request',
+        track: 'Either',
+        channel: 'Email',
+        sort_order: 4,
+        body: `Hello,
+
+I am writing because you know [name] at [company]. We are PALECX, two founders. We sell expert-reviewed eval data, or structured product testing with verified European students and experts.
+
+Would you be comfortable introducing us in one line, or telling me if it is a bad fit? I will keep the ask specific and I will not forward anything you do not approve.
+
+Thank you,
+Pawel`,
+      },
+      {
+        id: 'tpl_followup',
+        name: 'Follow-up',
+        track: 'Either',
+        channel: 'Email',
+        sort_order: 5,
+        body: `Hello,
+
+A short follow-up on the note below. If the timing is wrong, tell me when to check back — or tell me to close it.
+
+Thank you,
+Pawel`,
+      },
+      {
+        id: 'tpl_optout',
+        name: 'Opt-out acknowledgement',
+        track: 'Either',
+        channel: 'Any',
+        sort_order: 6,
+        body: `Thank you for saying so. I have marked you as opted out and will not contact you again about PALECX.
+
+Pawel`,
+      },
+    ]
+    for (const template of templates) insert('templates', template)
+
+    const settings: Record<string, string> = {
+      founder_a_name: 'Pawel',
+      founder_b_name: 'Co-founder',
+      cash_gate_target_eur: String(DEFAULT_CASH_TARGET),
+      cash_gate_date: addDays(today, 90),
+      gdpr_banner: DEFAULT_GDPR_BANNER,
+      stage_labels: JSON.stringify(STAGE_LABELS),
+      seeded: '1',
+    }
+    for (const [key, value] of Object.entries(settings)) insert('settings', { key, value })
+  })
+  tx()
+}

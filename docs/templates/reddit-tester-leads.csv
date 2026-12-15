@@ -1,0 +1,3 @@
+date,subreddit,post_title,product_or_startup_name,what_product_is,platform,ai_related,reddit_username,post_url,public_contact,website_url,lead_quality,status
+2026-12-01,alphatesting,"Looking for testers, please",QuillExample,"A browser extension that rewrites emails, for students",web,yes,quill_example,https://example.com/reddit/quill,hello@quill.example,https://quill.example,high,new
+2026-12-02,SideProject,Need feedback on my habit app,Northstar Example,Habit tracker for students,ios,no,northstar_dev,https://example.com/reddit/northstar,,https://northstar.example,low,new

@@ -14,7 +14,7 @@ export function Button({
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm text-stone-600">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium text-stone-600">{label}</span>
       {children}
       {hint ? <span className="mt-1 block text-xs text-stone-500">{hint}</span> : null}
     </label>
@@ -40,7 +40,6 @@ export function SuccessNote({ children }: { children?: ReactNode }) {
 }
 
 export function PageHeader({
-  eyebrow,
   title,
   lede,
   actions,
@@ -53,9 +52,8 @@ export function PageHeader({
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow ? <p className="text-xs uppercase tracking-[0.16em] text-stone-500">{eyebrow}</p> : null}
-        <h1 className="font-serif text-3xl tracking-tight text-ink">{title}</h1>
-        {lede ? <p className="mt-1 max-w-2xl text-sm leading-6 text-stone-600">{lede}</p> : null}
+        <h1 className="text-xl">{title}</h1>
+        {lede ? <p className="mt-1 max-w-2xl text-sm text-stone-500">{lede}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </header>
@@ -64,27 +62,27 @@ export function PageHeader({
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="card px-6 py-10 text-center">
-      <h2 className="font-serif text-2xl">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-stone-600">{body}</p>
+    <div className="card px-6 py-12 text-center">
+      <h2 className="text-base">{title}</h2>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-stone-500">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   )
 }
 
 export function DemoBadge() {
-  return <span className="rounded border border-line px-1 py-0.5 text-[10px] uppercase tracking-wider text-stone-500">Demo</span>
+  return <span className="pill h-[18px] px-1.5 text-2xs">Demo</span>
 }
 
 export function TrackChip({ track }: { track: string }) {
   const label = TRACK_LABELS[track as keyof typeof TRACK_LABELS] || track
-  const tone =
-    track === 'data_eval'
-      ? 'bg-teal-soft text-teal-deep'
-      : track === 'product_testing'
-        ? 'bg-amber-50 text-amber-950'
-        : 'bg-stone-100 text-stone-600'
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{label}</span>
+  const tone = track === 'data_eval' ? 'bg-track-eval' : track === 'product_testing' ? 'bg-track-test' : 'bg-stone-400'
+  return (
+    <span className="pill">
+      <span className={`dot ${tone}`} />
+      {label}
+    </span>
+  )
 }
 
 export function ExternalLink({ href, children }: { href?: string | null; children?: ReactNode }) {
@@ -107,15 +105,15 @@ export function Modal({ title, children, onClose }: { title: string; children: R
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-stone-900/40 p-4 sm:items-center" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-stone-900/30 p-4 sm:items-center" onMouseDown={onClose}>
       <div
-        className="card w-full max-w-lg p-5"
+        className="w-full max-w-lg rounded-xl bg-white p-5 shadow-pop"
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <h2 className="font-serif text-2xl">{title}</h2>
+        <h2 className="text-base">{title}</h2>
         <div className="mt-4 space-y-4">{children}</div>
       </div>
     </div>
@@ -166,8 +164,41 @@ export function useConfirm() {
 
 export function BackLink({ to, children }: { to: string; children: string }) {
   return (
-    <Link to={to} className="text-sm text-teal">
+    <Link to={to} className="text-sm text-stone-500 hover:text-ink">
       {children}
     </Link>
   )
+}
+
+export function Avatar({ name, size = 28, tone = 'neutral' }: { name: string; size?: number; tone?: 'neutral' | 'accent' }) {
+  const initials = name
+    .replace(/^u\//, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('')
+  const hue = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 6
+  const tints = ['#EEF3FE', '#F1EEFE', '#E7F6F3', '#FEF3E7', '#FDEEF0', '#EEF2F6']
+  const inks = ['#2457C5', '#5B3FD9', '#0B7268', '#A85A06', '#B42335', '#3F4B5C']
+  return (
+    <span
+      aria-hidden
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(10, Math.round(size * 0.38)),
+        background: tone === 'accent' ? '#2F6BEB' : tints[hue],
+        color: tone === 'accent' ? '#fff' : inks[hue],
+      }}
+    >
+      {initials || '·'}
+    </span>
+  )
+}
+
+export function TrackDot({ track }: { track: string | null | undefined }) {
+  const tone = track === 'data_eval' ? 'bg-track-eval' : track === 'product_testing' ? 'bg-track-test' : 'bg-stone-300'
+  return <span className={`dot ${tone}`} aria-hidden />
 }

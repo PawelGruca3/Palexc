@@ -39,14 +39,45 @@ import {
   updateSettings,
   updateTemplate,
 } from './store'
+import {
+  clearDemo,
+  createMessage,
+  deferMessage,
+  getProfiles,
+  home,
+  importLeads,
+  listMessagesFor,
+  markReplied,
+  markSent,
+  queue,
+  saveProfile,
+  setVerifiedStudents,
+  updateMessage,
+} from './outreach'
 import { fail, readBody } from './validate'
 
 export function registerRoutes(app: Hono) {
   const db = () => getDb()
 
   app.get('/api/health', (c) => c.json({ ok: true }))
-  app.get('/api/bootstrap', (c) => c.json({ settings: getSettings(db()), alerts: alerts(db()) }))
+  app.get('/api/bootstrap', (c) =>
+    c.json({ settings: getSettings(db()), alerts: alerts(db()), profiles: getProfiles(db()), outreachReady: queue(db(), 'both').length }),
+  )
   app.patch('/api/settings', async (c) => c.json(updateSettings(db(), await readBody(c.req))))
+
+  app.get('/api/home', (c) => c.json(home(db(), c.req.query('view') || 'both')))
+  app.get('/api/profiles', (c) => c.json(getProfiles(db())))
+  app.patch('/api/profiles/:owner', async (c) => c.json(saveProfile(db(), c.req.param('owner'), await readBody(c.req))))
+  app.patch('/api/verified-students', async (c) => c.json({ verifiedStudents: setVerifiedStudents(db(), (await readBody(c.req)).value) }))
+  app.get('/api/outreach', (c) => c.json(queue(db(), c.req.query('view') || 'both')))
+  app.post('/api/outreach', async (c) => c.json(createMessage(db(), await readBody(c.req))))
+  app.patch('/api/outreach/:id', async (c) => c.json(updateMessage(db(), c.req.param('id'), await readBody(c.req))))
+  app.post('/api/outreach/:id/sent', async (c) => c.json(markSent(db(), c.req.param('id'), await readBody(c.req))))
+  app.post('/api/outreach/:id/defer', async (c) => c.json(deferMessage(db(), c.req.param('id'), await readBody(c.req))))
+  app.get('/api/people/:id/messages', (c) => c.json(listMessagesFor(db(), c.req.param('id'))))
+  app.post('/api/people/:id/reply', async (c) => c.json(markReplied(db(), c.req.param('id'), await readBody(c.req))))
+  app.post('/api/import/leads', async (c) => c.json(importLeads(db(), await readBody(c.req))))
+  app.post('/api/demo/clear', (c) => c.json(clearDemo(db())))
 
   app.get('/api/companies', (c) => c.json(listCompanies(db())))
   app.post('/api/companies', async (c) => c.json(saveCompany(db(), null, await readBody(c.req))))

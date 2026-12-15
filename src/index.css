@@ -5,62 +5,112 @@
 @layer base {
   html {
     color-scheme: light;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
   }
   body {
-    @apply bg-canvas font-sans text-ink antialiased;
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
   }
-  h1, h2, .serif {
-    font-family: "Source Serif 4", Georgia, serif;
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-[-0.01em] text-ink;
+  }
+  ::selection {
+    background: #d6e3fd;
+    color: #17171a;
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-teal;
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+  input,
+  textarea {
+    caret-color: #2f6beb;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d6d6dc transparent;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
   }
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink outline-none transition;
+    @apply h-8 w-full rounded-md border border-line bg-white px-2.5 text-sm text-ink outline-none transition-colors duration-150 ease-out placeholder:text-stone-400;
+  }
+  textarea.input {
+    @apply h-auto py-2 leading-6;
+  }
+  select.input {
+    @apply pr-7;
+  }
+  .input:hover {
+    @apply border-stone-300;
   }
   .input:focus {
-    @apply border-teal ring-2 ring-teal/15;
+    @apply border-accent ring-[3px] ring-accent/15;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex h-8 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-teal text-white hover:bg-teal-deep;
+    @apply btn bg-accent text-white hover:bg-accent-deep;
   }
   .btn-ghost {
-    @apply btn border border-line bg-paper text-ink hover:bg-stone-50;
+    @apply btn border border-line bg-white text-ink hover:border-stone-300 hover:bg-stone-50;
+  }
+  .btn-quiet {
+    @apply btn text-stone-600 hover:bg-stone-100 hover:text-ink;
   }
   .btn-danger {
     @apply btn border border-red-200 bg-white text-clay hover:bg-red-50;
   }
   .card {
-    @apply rounded-xl border border-line bg-paper shadow-card;
+    @apply rounded-lg border border-line bg-white;
   }
   .navlink {
-    @apply flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-stone-700 hover:bg-stone-50;
+    @apply flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm text-stone-600 transition-colors duration-150 ease-out hover:bg-stone-200/60 hover:text-ink;
   }
   .navlink-active {
-    @apply bg-teal-soft font-medium text-teal-deep hover:bg-teal-soft;
+    @apply bg-stone-200/80 font-medium text-ink hover:bg-stone-200/80;
   }
   .data {
     @apply w-full text-left text-sm;
   }
   .data th {
-    @apply border-b border-line px-3 py-2 text-xs font-medium uppercase tracking-wide text-stone-500;
+    @apply h-8 border-b border-line bg-stone-50 px-3 text-xs font-medium text-stone-500;
   }
   .data td {
-    @apply border-b border-line/80 px-3 py-2.5 align-middle;
+    @apply h-10 border-b border-line/80 px-3 align-middle;
   }
   .data tbody tr:hover td {
-    @apply bg-stone-50/80;
+    @apply bg-stone-50;
   }
   .link {
-    @apply text-teal underline-offset-2 hover:underline;
+    @apply text-accent underline-offset-2 hover:underline;
   }
   .nums {
     font-variant-numeric: tabular-nums;
+  }
+  .kbd {
+    @apply inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-line bg-white px-1 text-[11px] font-medium text-stone-500;
+  }
+  .pill {
+    @apply inline-flex h-5 items-center gap-1 rounded-full border border-line bg-white px-2 text-xs text-stone-600;
+  }
+  .dot {
+    @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full;
+  }
+  .label {
+    @apply text-xs font-medium text-stone-500;
   }
 }

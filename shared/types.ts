@@ -54,6 +54,8 @@ export interface Person {
   gdpr_basis_note: string | null
   owner: Owner
   notes: string | null
+  language?: string | null
+  country?: string | null
   is_demo: boolean
   created_at: string
   updated_at: string
@@ -80,6 +82,8 @@ export interface Deal {
   sku_or_offer: string | null
   win_loss_reason: string | null
   closed_at: string | null
+  priority?: import('./constants').Priority | null
+  external_ref?: string | null
   is_demo: boolean
   created_at: string
   updated_at: string
@@ -208,4 +212,73 @@ export interface ReportsData {
 export interface Bootstrap {
   settings: Settings
   alerts: { dueToday: number; overdueTasks: number; overdueDeals: number }
+  profiles: Record<Owner, FounderProfile>
+  outreachReady: number
+}
+
+export interface FounderProfile {
+  name: string
+  short_name: string
+  role: string | null
+  city: string | null
+  school: string | null
+  focus: string | null
+  email: string | null
+  linkedin: string | null
+  signature: string | null
+}
+
+export interface OutreachMessage {
+  id: string
+  person_id: string
+  deal_id: string | null
+  kind: import('./constants').MessageKind
+  channel: string
+  language: string | null
+  body: string
+  /** body with the verified-student number filled in, when it is set */
+  rendered: string
+  needs_number: boolean
+  step: number
+  status: 'ready' | 'sent' | 'skipped'
+  due_date: string | null
+  sent_at: string | null
+  sent_by: Owner | null
+  created_at: string
+  updated_at: string
+}
+
+export interface QueueItem {
+  message: OutreachMessage
+  person: { id: string; name: string; title: string | null; url: string | null; owner: Owner; country: string | null }
+  company: string | null
+  product: string | null
+  /** research note: what they asked for, why it fits, the detail to mention */
+  context: string | null
+  deal: {
+    id: string
+    title: string
+    priority: import('./constants').Priority | null
+    track: string
+    stage: string
+    estimated_value_eur: number | null
+  } | null
+  total_steps: number
+  bucket: 'overdue' | 'today' | 'tomorrow' | 'later'
+}
+
+export interface HomeData {
+  today: string
+  queueCounts: { overdue: number; today: number; tomorrow: number; later: number; sentToday: number }
+  queue: QueueItem[]
+  verifiedStudents: number | null
+  arrivals: {
+    replies: { id: string; name: string; company: string | null; status: string; date: string }[]
+    payments: { id: string; amount_eur: number; paid_date: string; company: string | null }[]
+  }
+  pipeline: { stage: string; data_eval: number; product_testing: number }[]
+  cash: { received: number; target: number; targetDate: string; openEstimate: number; contracted: number }
+  tasksDue: Task[]
+  tasksOpen: number
+  recent: Activity[]
 }

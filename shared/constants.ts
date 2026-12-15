@@ -168,3 +168,29 @@ export type ActivityType = (typeof ACTIVITY_TYPES)[number]
 export type PaymentKind = (typeof PAYMENT_KINDS)[number]
 export type Owner = (typeof OWNERS)[number]
 export type FounderView = Owner | 'both'
+
+export const PRIORITIES = ['high', 'medium', 'low'] as const
+export type Priority = (typeof PRIORITIES)[number]
+
+export const MESSAGE_KINDS = ['public_comment', 'connection_note', 'dm', 'email', 'follow_up'] as const
+export type MessageKind = (typeof MESSAGE_KINDS)[number]
+export const MESSAGE_KIND_LABELS: Record<MessageKind, string> = {
+  public_comment: 'Public comment',
+  connection_note: 'Connection note',
+  dm: 'Direct message',
+  email: 'Email',
+  follow_up: 'Follow-up',
+}
+
+/** Must be replaced with the real number before a message can be marked sent. Never invent it. */
+export const PLACEHOLDER = '[X verified students signed up]'
+
+export const LANGUAGE_LABELS: Record<string, string> = {
+  en: 'English',
+  de: 'German',
+  fr: 'French',
+  it: 'Italian',
+  nl: 'Dutch',
+  pl: 'Polish',
+  es: 'Spanish',
+}

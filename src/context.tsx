@@ -12,13 +12,16 @@ import {
   type FounderView,
   type Stage,
 } from '../shared/constants'
-import type { Bootstrap, Settings } from '../shared/types'
+import type { Bootstrap, FounderProfile, Settings } from '../shared/types'
+import type { Owner } from '../shared/constants'
 import { api, messageOf } from './api'
 
 const VIEW_KEY = 'palecx.founderView'
 
 type AppContextValue = {
   settings: Settings | null
+  profiles: Record<Owner, FounderProfile> | null
+  outreachReady: number
   alerts: Bootstrap['alerts']
   error: string | null
   reload: () => Promise<void>
@@ -37,6 +40,8 @@ function storedView(): FounderView {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings | null>(null)
+  const [profiles, setProfiles] = useState<Record<Owner, FounderProfile> | null>(null)
+  const [outreachReady, setOutreachReady] = useState(0)
   const [alerts, setAlerts] = useState<Bootstrap['alerts']>({ dueToday: 0, overdueTasks: 0, overdueDeals: 0 })
   const [error, setError] = useState<string | null>(null)
   const [view, setViewState] = useState<FounderView>(storedView)
@@ -45,6 +50,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     const next = await api<Bootstrap>('/api/bootstrap')
     setSettings(next.settings)
+    setProfiles(next.profiles)
+    setOutreachReady(next.outreachReady)
     setAlerts(next.alerts)
     setError(null)
   }, [])
@@ -55,6 +62,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value: AppContextValue = {
     settings,
+    profiles,
+    outreachReady,
     alerts,
     error,
     reload,

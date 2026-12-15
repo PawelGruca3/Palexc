@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import Database from 'better-sqlite3'
+import { migrate } from './outreach'
 import { seedIfEmpty } from './seed'
 
 export type Db = Database.Database
@@ -139,6 +140,7 @@ export function getDb(): Db {
     db.pragma('journal_mode = WAL')
     db.pragma('foreign_keys = ON')
     db.exec(SCHEMA)
+    migrate(db)
     seedIfEmpty(db)
     singleton = db
   }

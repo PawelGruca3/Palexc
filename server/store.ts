@@ -278,6 +278,8 @@ function mapPerson(row: Row): Person {
     gdpr_basis_note: textOrNull(row, 'gdpr_basis_note'),
     owner: text(row, 'owner') as Owner,
     notes: textOrNull(row, 'notes'),
+    language: textOrNull(row, 'language'),
+    country: textOrNull(row, 'country'),
     is_demo: flag(row, 'is_demo'),
     created_at: text(row, 'created_at'),
     updated_at: text(row, 'updated_at'),
@@ -367,6 +369,8 @@ function mapDeal(row: Row, today: string): Deal {
     sku_or_offer: textOrNull(row, 'sku_or_offer'),
     win_loss_reason: textOrNull(row, 'win_loss_reason'),
     closed_at: textOrNull(row, 'closed_at'),
+    priority: textOrNull(row, 'priority') as Deal['priority'],
+    external_ref: textOrNull(row, 'external_ref'),
     is_demo: flag(row, 'is_demo'),
     created_at: text(row, 'created_at'),
     updated_at: text(row, 'updated_at'),
@@ -881,7 +885,7 @@ export function reportsData(db: Db): ReportsData {
   }
 }
 
-const TABLES = ['companies', 'people', 'deals', 'payments', 'activities', 'tasks', 'documents', 'templates'] as const
+const TABLES = ['companies', 'people', 'deals', 'payments', 'activities', 'tasks', 'documents', 'templates', 'outreach_messages'] as const
 
 export function exportDatabase(db: Db) {
   const settings = Object.fromEntries(all(db, 'select key, value from settings').map((row) => [text(row, 'key'), text(row, 'value')]))
@@ -899,9 +903,11 @@ export function restoreDatabase(db: Db, payload: unknown) {
   if (!isRecord(payload.settings)) fail(400, 'The backup is missing settings.')
   const settings = payload.settings
   for (const table of TABLES) {
+    if (table === 'outreach_messages') continue
     if (!Array.isArray(payload[table])) fail(400, `The backup is missing ${table}.`)
   }
   const tx = db.transaction(() => {
+    db.prepare('delete from outreach_messages').run()
     db.prepare('delete from payments').run()
     db.prepare('delete from activities').run()
     db.prepare('delete from tasks').run()
@@ -915,16 +921,21 @@ export function restoreDatabase(db: Db, payload: unknown) {
       'id', 'name', 'website', 'country', 'linkedin_url', 'buyer_track', 'company_type', 'field_tags', 'notes', 'source', 'is_demo', 'created_at', 'updated_at',
     ])
     insertRows(db, 'people', payload.people as unknown[], [
-      'id', 'name', 'title', 'email', 'linkedin', 'x_url', 'other_url', 'company_id', 'preferred_channel', 'outreach_status', 'gdpr_basis_note', 'owner', 'notes', 'is_demo', 'created_at', 'updated_at',
+      'id', 'name', 'title', 'email', 'linkedin', 'x_url', 'other_url', 'company_id', 'preferred_channel', 'outreach_status', 'gdpr_basis_note', 'owner', 'notes', 'is_demo', 'created_at', 'updated_at', 'language', 'country',
     ])
     insertRows(db, 'deals', payload.deals as unknown[], [
-      'id', 'title', 'company_id', 'primary_contact_id', 'buyer_track', 'stage', 'source', 'source_url', 'owner', 'estimated_value_eur', 'contracted_value_eur', 'next_action', 'next_action_due', 'pilot_type', 'sku_or_offer', 'win_loss_reason', 'closed_at', 'is_demo', 'created_at', 'updated_at',
+      'id', 'title', 'company_id', 'primary_contact_id', 'buyer_track', 'stage', 'source', 'source_url', 'owner', 'estimated_value_eur', 'contracted_value_eur', 'next_action', 'next_action_due', 'pilot_type', 'sku_or_offer', 'win_loss_reason', 'closed_at', 'is_demo', 'created_at', 'updated_at', 'priority', 'external_ref',
     ])
     insertRows(db, 'payments', payload.payments as unknown[], ['id', 'deal_id', 'amount_eur', 'paid_date', 'kind', 'note', 'created_at'])
     insertRows(db, 'activities', payload.activities as unknown[], ['id', 'person_id', 'deal_id', 'type', 'body', 'occurred_at', 'created_by', 'created_at'])
     insertRows(db, 'tasks', payload.tasks as unknown[], ['id', 'title', 'due_date', 'done', 'owner', 'deal_id', 'person_id', 'created_at', 'updated_at'])
     insertRows(db, 'documents', payload.documents as unknown[], ['id', 'label', 'url_or_path', 'deal_id', 'notes', 'created_at'])
     insertRows(db, 'templates', payload.templates as unknown[], ['id', 'name', 'track', 'channel', 'body', 'sort_order'])
+    if (Array.isArray(payload.outreach_messages)) {
+      insertRows(db, 'outreach_messages', payload.outreach_messages as unknown[], [
+        'id', 'person_id', 'deal_id', 'kind', 'channel', 'language', 'body', 'step', 'status', 'due_date', 'sent_at', 'sent_by', 'created_at', 'updated_at',
+      ])
+    }
     for (const [key, value] of Object.entries(settings)) {
       if (value == null) continue
       writeSetting(db, key, typeof value === 'string' ? value : JSON.stringify(value))

@@ -420,7 +420,8 @@ export function home(db: Db, view: string): HomeData {
       later: q.filter((i) => i.bucket === 'later').length,
       sentToday: Number(row(db, `select count(*) as n from outreach_messages where status = 'sent' and sent_at = ?`, today)?.n ?? 0),
     },
-    queue: q.slice(0, 7),
+    // everything due by tomorrow; if nothing is due, the next 10 so the screen is never empty
+    queue: q.some((item) => item.bucket !== 'later') ? q.filter((item) => item.bucket !== 'later') : q.slice(0, 10),
     verifiedStudents: getVerifiedStudents(db),
     arrivals: {
       replies,

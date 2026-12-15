@@ -325,7 +325,7 @@ function Composer({
               {TRACK_LABELS[item.deal.track as keyof typeof TRACK_LABELS] ?? item.deal.track}
             </span>
           ) : null}
-          {item.deal?.priority ? <span className="pill capitalize">{item.deal.priority} fit</span> : null}
+          {item.deal?.priority ? <span className="pill">{item.deal.priority[0].toUpperCase() + item.deal.priority.slice(1)} fit</span> : null}
           <span className="pill">
             {item.message.channel === 'linkedin' ? 'LinkedIn' : item.message.channel} · {LANGUAGE_LABELS[item.message.language || 'en'] || item.message.language}
           </span>
@@ -352,7 +352,7 @@ function Composer({
           <h2 className="text-sm">
             {MESSAGE_KIND_LABELS[item.message.kind]}
             <span className="ml-2 font-normal text-stone-400">
-              Step {item.message.step > 2 ? item.message.step : item.message.step} of {Math.max(item.total_steps, item.message.step)}
+              Step {item.message.step} of {Math.max(item.total_steps, item.message.step)}
             </span>
           </h2>
           <button type="button" onClick={() => void copyOnly()} className="btn-quiet h-7 px-2 text-xs">

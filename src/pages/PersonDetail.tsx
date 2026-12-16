@@ -39,16 +39,16 @@ export function PersonDetail() {
   }
 
   if (detail.error) return <ErrorNote>{detail.error}</ErrorNote>
-  if (!detail.data || !draft) return <p className="text-sm text-stone-500">Loading person…</p>
+  if (!detail.data || !draft) return <p className="text-sm text-muted">Loading person…</p>
   const person = detail.data.person
   const blocked = person.outreach_status === 'opted_out' || person.outreach_status === 'do_not_contact'
 
   return (
     <div className="mx-auto max-w-5xl">
       <BackLink to="/people">All people</BackLink>
-      <PageHeader title={person.name} lede={person.is_demo ? 'Demo contact.' : person.title || undefined} />
+      <PageHeader title={person.name} lede={person.title || undefined} />
       {blocked ? (
-        <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-clay">
+        <p className="note-error mb-4">
           {labels.outreach(person.outreach_status)}. Do not start a new contact attempt.
         </p>
       ) : null}
@@ -90,7 +90,7 @@ export function PersonDetail() {
                     <span className="font-medium">{labels.activity(activity.type)} · {formatDate(activity.occurred_at)}</span>
                     <button
                       type="button"
-                      className="text-xs text-clay"
+                      className="text-xs text-danger"
                       onClick={() =>
                         confirm.ask({
                           title: 'Delete this activity?',
@@ -109,7 +109,7 @@ export function PersonDetail() {
                   <p className="mt-1 whitespace-pre-wrap">{activity.body}</p>
                 </li>
               ))}
-              {detail.data.activities.length === 0 ? <li className="text-sm text-stone-500">No activity yet.</li> : null}
+              {detail.data.activities.length === 0 ? <li className="text-sm text-muted">No activity yet.</li> : null}
             </ul>
           </section>
           <section className="card p-5 text-sm">
@@ -118,10 +118,10 @@ export function PersonDetail() {
               {detail.data.deals.map((deal) => (
                 <li key={deal.id} className="py-2">
                   <Link className="link" to={`/pipeline?deal=${deal.id}`}>{deal.title}</Link>
-                  <span className="block text-xs text-stone-500">{labels.stage(deal.stage)}</span>
+                  <span className="block text-xs text-muted">{labels.stage(deal.stage)}</span>
                 </li>
               ))}
-              {detail.data.deals.length === 0 ? <li className="py-2 text-stone-500">No deals.</li> : null}
+              {detail.data.deals.length === 0 ? <li className="py-2 text-muted">No deals.</li> : null}
             </ul>
           </section>
         </div>

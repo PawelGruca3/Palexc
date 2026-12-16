@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PAYMENT_KINDS, type PaymentKind } from '../../shared/constants'
 import type { Payment, RevenueData } from '../../shared/types'
 import { api, messageOf, useFetch } from '../api'
+import { BarChart } from '../components/Charts'
 import { CashGate } from '../components/CashGate'
 import { Button, ErrorNote, Field, Modal, PageHeader, Select, TrackChip, useConfirm } from '../components/ui'
 import { useLabels } from '../context'
@@ -39,12 +40,12 @@ export function Revenue() {
   }
 
   if (report.error) return <ErrorNote>{report.error}</ErrorNote>
-  if (!report.data) return <p className="text-sm text-stone-500">Loading revenue…</p>
+  if (!report.data) return <p className="text-sm text-muted">Loading revenue…</p>
   const data = report.data
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader title="Revenue" lede="Cash that has arrived. Pipeline estimates are shown beside it so they are not mistaken for money in the bank." />
+    <div>
+      <PageHeader title="Revenue" lede="Cash received. Pipeline figures are estimates." />
       <CashGate gate={data.cashGate} compact />
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Money label="Cash received" value={formatEur(data.receivedAllTime)} hint="all payments" />
@@ -52,23 +53,23 @@ export function Revenue() {
         <Money label="Still to collect" value={formatEur(data.outstandingOnWonEur)} hint={`won contracts ${formatEur(data.contractedWonEur)}`} />
         <Money label="Open pipeline" value={formatEur(data.pipelineValueEur)} hint="estimated, not cash" />
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <section className="card p-4 text-sm">
-          <h2 className="font-serif text-xl">By track</h2>
-          <p className="mt-2 flex justify-between"><span>Data / eval</span><span className="nums">{formatEur(data.byTrack.data_eval)}</span></p>
-          <p className="mt-1 flex justify-between"><span>Product-testing</span><span className="nums">{formatEur(data.byTrack.product_testing)}</span></p>
-        </section>
-        <section className="card p-4 text-sm">
-          <h2 className="font-serif text-xl">By kind</h2>
-          {PAYMENT_KINDS.map((item) => (
-            <p key={item} className="mt-1 flex justify-between"><span>{labels.kind(item)}</span><span className="nums">{formatEur(data.byKind[item] || 0)}</span></p>
-          ))}
-        </section>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <BarChart
+          title="Cash by track"
+          items={[
+            { label: 'Data / eval', value: data.byTrack.data_eval, display: formatEur(data.byTrack.data_eval) },
+            { label: 'Product-testing', value: data.byTrack.product_testing, display: formatEur(data.byTrack.product_testing) },
+          ]}
+        />
+        <BarChart
+          title="Cash by kind"
+          items={PAYMENT_KINDS.map((item) => ({ label: labels.kind(item), value: data.byKind[item] || 0, display: formatEur(data.byKind[item] || 0) }))}
+        />
       </div>
       <form className="card mt-4 grid gap-3 p-4 sm:grid-cols-2" onSubmit={(event) => void add(event)} autoComplete="off">
         <div className="sm:col-span-2">
           <h2 className="font-serif text-xl">Log a payment</h2>
-          <p className="mt-1 text-sm text-stone-600">Only won deals can take a payment. Move a deal to Won to record the first one.</p>
+          <p className="mt-1 text-sm text-muted">Only won deals can take a payment. Move a deal to Won to record the first one.</p>
         </div>
         <Field label="Won deal">
           <Select value={dealId} onChange={(event) => setDealId(event.target.value)} required>
@@ -124,10 +125,10 @@ export function Revenue() {
                 <td className="nums">{formatEur(payment.amount_eur)}</td>
                 <td className="max-w-xs truncate">{payment.note || '—'}</td>
                 <td className="whitespace-nowrap text-right">
-                  <button type="button" className="text-sm text-teal" onClick={() => setEditing(payment)}>Edit</button>
+                  <button type="button" className="text-sm text-ink" onClick={() => setEditing(payment)}>Edit</button>
                   <button
                     type="button"
-                    className="ml-3 text-sm text-clay disabled:text-stone-300"
+                    className="ml-3 text-sm text-danger disabled:text-muted"
                     disabled={!payment.can_delete}
                     title={payment.can_delete ? 'Delete payment' : 'A won deal must keep at least one payment.'}
                     onClick={() =>
@@ -148,7 +149,7 @@ export function Revenue() {
               </tr>
             ))}
             {data.payments.length === 0 ? (
-              <tr><td colSpan={8} className="text-stone-500">No payments logged.</td></tr>
+              <tr><td colSpan={8} className="text-muted">No payments logged.</td></tr>
             ) : null}
           </tbody>
         </table>
@@ -171,9 +172,9 @@ export function Revenue() {
 function Money({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <section className="card p-4">
-      <p className="text-xs uppercase tracking-[0.14em] text-stone-500">{label}</p>
+      <p className="text-xs uppercase tracking-[0.14em] text-muted">{label}</p>
       <p className="nums mt-2 font-serif text-2xl">{value}</p>
-      <p className="mt-1 text-xs text-stone-500">{hint}</p>
+      <p className="mt-1 text-xs text-muted">{hint}</p>
     </section>
   )
 }

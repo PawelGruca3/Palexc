@@ -15,7 +15,7 @@ npm run dev
 
 Open http://127.0.0.1:5173. The app listens on localhost only. There is no password. Do not expose the port on a shared network.
 
-The first launch creates `data/palecx.db` and fills it with fictional demo rows, marked Demo in the UI. Delete those rows when you start real work.
+The first launch creates an empty `data/palecx.db`. Nothing is preloaded.
 
 To run the built files:
 
@@ -36,7 +36,7 @@ In Settings, export JSON for a full backup and CSV for one list at a time (compa
 
 ## How two founders share it
 
-Both people are admins. The sidebar switcher is only a view. The owner field on a lead is who follows up.
+Both people see the same records. The owner field on a lead is who follows up.
 
 Copy `data/palecx.db` when the other person does not have the app open, or send a JSON export and restore it on the other machine. Do not leave the live database in iCloud, Dropbox, or Drive while both of you are writing. SQLite files corrupt if two processes, or a sync tool, write them at once.
 

@@ -53,7 +53,7 @@ export function WonDialog({
   return (
     <Modal title="Mark as won" onClose={onClose}>
       <form className="space-y-4" onSubmit={(event) => void submit(event)} autoComplete="off">
-        <p className="text-sm leading-6 text-stone-600">
+        <p className="text-sm leading-6 text-muted">
           A deal is won only after money arrives. The contract can be larger than the cash received today.
         </p>
         <Field label="Contracted value (EUR)">

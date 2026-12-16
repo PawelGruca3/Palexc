@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { STAGES } from '../../shared/constants'
-import { api, messageOf } from '../api'
+import type { TrackedPage } from '../../shared/types'
+import { api, messageOf, useFetch } from '../api'
 import { Button, ErrorNote, Field, PageHeader, SuccessNote, useConfirm } from '../components/ui'
 import { useApp, useLabels, useSettings } from '../context'
 
@@ -93,8 +95,9 @@ export function Settings() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Settings" lede="Names, the cash gate, stage labels, and a full backup of this laptop’s database." />
-      <form className="card space-y-4 p-5" onSubmit={(event) => void save(event)} autoComplete="off">
+      <PageHeader title="Settings" />
+      <Webpages />
+      <form className="card mt-4 space-y-4 p-5" onSubmit={(event) => void save(event)} autoComplete="off">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Founder A">
             <input className="input" value={founderA} onChange={(event) => setFounderA(event.target.value)} required />
@@ -128,7 +131,7 @@ export function Settings() {
       </form>
       <section className="card mt-4 space-y-3 p-5">
         <h2 className="font-serif text-2xl">Backup</h2>
-        <p className="text-sm leading-6 text-stone-600">JSON is the full database. CSV is one list at a time, for a spreadsheet.</p>
+        <p className="text-sm leading-6 text-muted">JSON is the full database. CSV is one list at a time, for a spreadsheet.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" type="button" onClick={() => void download('/api/export/json', 'palecx-backup.json')}>Export JSON</Button>
           {['companies', 'people', 'deals', 'payments', 'tasks', 'activities'].map((entity) => (
@@ -141,7 +144,72 @@ export function Settings() {
           <input className="block text-sm" type="file" accept="application/json,.json" onChange={(event) => void restore(event.target.files?.[0])} />
         </Field>
       </section>
+      <p className="mt-4 flex flex-wrap gap-4 text-sm">
+        <Link className="link" to="/import">Import</Link>
+        <Link className="link" to="/snippets">Snippets</Link>
+        <Link className="link" to="/guide">How we use this</Link>
+        <Link className="link" to="/reports">Reports</Link>
+      </p>
       {confirm.dialog}
     </div>
+  )
+}
+
+function Webpages() {
+  const pages = useFetch<TrackedPage[]>('/api/pages')
+  const [label, setLabel] = useState('')
+  const [url, setUrl] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  async function add(event: React.FormEvent) {
+    event.preventDefault()
+    setError(null)
+    try {
+      await api('/api/pages', { method: 'POST', body: JSON.stringify({ label: label || null, url }) })
+      setLabel('')
+      setUrl('')
+      pages.reload()
+    } catch (err) {
+      setError(messageOf(err))
+    }
+  }
+
+  async function remove(id: string) {
+    setError(null)
+    try {
+      await api(`/api/pages/${id}`, { method: 'DELETE' })
+      pages.reload()
+    } catch (err) {
+      setError(messageOf(err))
+    }
+  }
+
+  return (
+    <section className="card p-5">
+      <h2 className="font-serif text-xl">Webpages</h2>
+      <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={(event) => void add(event)} autoComplete="off">
+        <Field label="Name">
+          <input className="input" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Homepage" />
+        </Field>
+        <Field label="Address">
+          <input className="input" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" required />
+        </Field>
+        <div className="self-end">
+          <Button type="submit">Add</Button>
+        </div>
+      </form>
+      <ErrorNote>{error || pages.error}</ErrorNote>
+      <ul className="mt-3 divide-y divide-line">
+        {(pages.data || []).map((page) => (
+          <li key={page.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="min-w-0">
+              <span className="block truncate">{page.label}</span>
+              <span className="block truncate text-xs text-muted">{page.url}</span>
+            </span>
+            <button type="button" className="text-xs text-danger" onClick={() => void remove(page.id)}>Remove</button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

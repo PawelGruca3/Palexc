@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import Database from 'better-sqlite3'
-import { seedIfEmpty } from './seed'
+import { clearSampleData, seedIfEmpty } from './seed'
 
 export type Db = Database.Database
 
@@ -122,6 +122,13 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS tracked_pages (
+  id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  url TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_people_company ON people(company_id);
 CREATE INDEX IF NOT EXISTS idx_deals_company ON deals(company_id);
 CREATE INDEX IF NOT EXISTS idx_deals_stage ON deals(stage);
@@ -140,6 +147,7 @@ export function getDb(): Db {
     db.pragma('foreign_keys = ON')
     db.exec(SCHEMA)
     seedIfEmpty(db)
+    clearSampleData(db)
     singleton = db
   }
   return singleton

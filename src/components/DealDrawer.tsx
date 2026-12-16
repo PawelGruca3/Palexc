@@ -146,8 +146,8 @@ export function DealDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-stone-900/30" onMouseDown={onClose}>
-      <aside className="flex h-full w-full max-w-xl flex-col bg-paper shadow-card" onMouseDown={(event) => event.stopPropagation()} role="dialog" aria-label={creating ? 'New deal' : 'Deal'}>
+    <div className="overlay fixed inset-0 z-40 flex justify-end" onMouseDown={onClose}>
+      <aside className="drawer-panel glass flex h-full w-full max-w-xl flex-col" onMouseDown={(event) => event.stopPropagation()} role="dialog" aria-label={creating ? 'New deal' : 'Deal'}>
         <header className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="font-serif text-2xl">{creating ? 'New deal' : 'Deal'}</h2>
           <div className="flex gap-2">
@@ -276,14 +276,14 @@ export function DealDrawer({
                       <li key={payment.id} className="flex justify-between gap-3 border-b border-line py-2">
                         <span>
                           {formatDate(payment.paid_date)} · {labels.kind(payment.kind)}
-                          {payment.note ? <span className="block text-stone-500">{payment.note}</span> : null}
+                          {payment.note ? <span className="block text-muted">{payment.note}</span> : null}
                         </span>
                         <span className="nums">{formatEur(payment.amount_eur)}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-stone-500">No payments yet.</p>
+                  <p className="text-sm text-muted">No payments yet.</p>
                 )}
                 {(loaded?.deal.stage || deal.stage) === 'won' ? <PaymentAdd dealId={deal.id} onSaved={detail.reload} /> : null}
               </section>
@@ -313,11 +313,11 @@ export function DealDrawer({
                     <li key={document.id} className="flex items-start justify-between gap-3 border-b border-line py-2">
                       <span>
                         <span className="font-medium">{document.label}</span>
-                        <span className="block break-all text-stone-500">{document.url_or_path}</span>
+                        <span className="block break-all text-muted">{document.url_or_path}</span>
                       </span>
                       <button
                         type="button"
-                        className="text-xs text-clay"
+                        className="text-xs text-danger"
                         onClick={() =>
                           confirm.ask({
                             title: 'Remove this file reference?',
@@ -355,7 +355,7 @@ export function DealDrawer({
               </Button>
             </>
           ) : (
-            <p className="text-sm text-stone-500">Save the deal, then log activity, files, and later payments.</p>
+            <p className="text-sm text-muted">Save the deal, then log activity, files, and later payments.</p>
           )}
         </div>
       </aside>
@@ -468,7 +468,7 @@ function DocumentAdd({ dealId, onSaved }: { dealId: string; onSaved: () => void 
 
 function ActivityList({ items, onDelete }: { items: Activity[]; onDelete: (id: string) => void }) {
   const labels = useLabels()
-  if (!items.length) return <p className="text-sm text-stone-500">No activity yet.</p>
+  if (!items.length) return <p className="text-sm text-muted">No activity yet.</p>
   return (
     <ul className="space-y-3">
       {items.map((activity) => (
@@ -477,12 +477,12 @@ function ActivityList({ items, onDelete }: { items: Activity[]; onDelete: (id: s
             <span className="font-medium">
               {labels.activity(activity.type)} · {formatDate(activity.occurred_at)}
             </span>
-            <button type="button" className="text-xs text-clay" onClick={() => onDelete(activity.id)}>
+            <button type="button" className="text-xs text-danger" onClick={() => onDelete(activity.id)}>
               Delete
             </button>
           </div>
-          <p className="mt-1 whitespace-pre-wrap text-stone-700">{activity.body}</p>
-          <p className="mt-1 text-xs text-stone-500">{labels.owner(activity.created_by)}</p>
+          <p className="mt-1 whitespace-pre-wrap text-ink">{activity.body}</p>
+          <p className="mt-1 text-xs text-muted">{labels.owner(activity.created_by)}</p>
         </li>
       ))}
     </ul>

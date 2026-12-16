@@ -205,6 +205,27 @@ export interface ReportsData {
   cashByMonth: { month: string; amount: number }[]
 }
 
+export interface TrackedPage {
+  id: string
+  label: string
+  url: string
+  created_at: string
+}
+
+export interface OverviewData {
+  tasks: { open: number; done: number; due: Task[] }
+  stages: { stage: string; count: number }[]
+  conversations: Deal[]
+  followUps: Deal[]
+  revenue: {
+    receivedAllTime: number
+    receivedThisMonth: number
+    outstandingOnWonEur: number
+    cashGate: CashGate
+  }
+  pages: TrackedPage[]
+}
+
 export interface Bootstrap {
   settings: Settings
   alerts: { dueToday: number; overdueTasks: number; overdueDeals: number }

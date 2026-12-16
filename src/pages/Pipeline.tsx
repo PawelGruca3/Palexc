@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DEAL_TRACKS, SOURCES, STAGES, type Owner, type Stage } from '../../shared/constants'
 import { isOpenStage } from '../../shared/rules'
 import type { Company, Deal, Person } from '../../shared/types'
@@ -7,15 +7,15 @@ import { api, messageOf, useFetch } from '../api'
 import { DealDrawer } from '../components/DealDrawer'
 import { Kanban } from '../components/Kanban'
 import { FollowUpDialog, WonDialog } from '../components/StageDialogs'
-import { Button, DemoBadge, EmptyState, ErrorNote, PageHeader, Select, TrackChip } from '../components/ui'
-import { useApp, useLabels } from '../context'
+import { BarChart } from '../components/Charts'
+import { Button, EmptyState, ErrorNote, PageHeader, Select, TrackChip } from '../components/ui'
+import { useLabels } from '../context'
 import { formatDate, formatEur } from '../format'
 
 type Editor = { creating: boolean; deal: Deal | null; companyId: string } | null
 
 export function Pipeline() {
   const labels = useLabels()
-  const { view } = useApp()
   const [params] = useSearchParams()
   const deals = useFetch<Deal[]>('/api/deals')
   const companies = useFetch<Company[]>('/api/companies')
@@ -90,15 +90,17 @@ export function Pipeline() {
     }
   }
 
-  const defaultOwner: Owner = view === 'founder_b' ? 'founder_b' : 'founder_a'
+  const defaultOwner: Owner = 'founder_a'
 
   return (
     <div>
       <PageHeader
         title="Pipeline"
-        lede="Both buyer tracks share these stages. Filter when you only want one."
         actions={
           <>
+            <Link className="btn-ghost" to="/companies">Companies</Link>
+            <Link className="btn-ghost" to="/people">People</Link>
+            <Link className="btn-ghost" to="/import">Import</Link>
             <Button variant="ghost" type="button" onClick={() => remember(mode === 'board' ? 'table' : 'board')}>
               {mode === 'board' ? 'Table' : 'Board'}
             </Button>
@@ -109,7 +111,12 @@ export function Pipeline() {
         }
       />
       <ErrorNote>{deals.error || moveError}</ErrorNote>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 grid items-start gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
+        <BarChart
+          title="By stage"
+          items={STAGES.map((item) => ({ label: labels.stage(item), value: (deals.data || []).filter((deal) => deal.stage === item).length })).filter((item) => item.value > 0)}
+        />
+      <div className="card flex flex-wrap gap-2 p-4">
         <input className="input max-w-xs" placeholder="Search deals" value={query} onChange={(event) => setQuery(event.target.value)} />
         <Select className="max-w-[11rem]" value={track} onChange={(event) => setTrack(event.target.value)}>
           <option value="all">Both tracks</option>
@@ -136,6 +143,7 @@ export function Pipeline() {
           <input type="checkbox" checked={missing} onChange={(event) => setMissing(event.target.checked)} />
           No next action
         </label>
+      </div>
       </div>
       {deals.data && deals.data.length === 0 ? (
         <EmptyState title="No deals yet" body="Add a deal or import Reddit tester leads." action={<Button type="button" onClick={() => setEditor({ creating: true, deal: null, companyId: '' })}>Add the first deal</Button>} />
@@ -164,8 +172,7 @@ export function Pipeline() {
                     <button type="button" className="link text-left font-medium" onClick={() => setEditor({ creating: false, deal, companyId: '' })}>
                       {deal.title}
                     </button>
-                    {deal.is_demo ? <span className="ml-2"><DemoBadge /></span> : null}
-                    <span className="block text-xs text-stone-500">{deal.company_name}</span>
+                    <span className="block text-xs text-muted">{deal.company_name}</span>
                   </td>
                   <td><TrackChip track={deal.buyer_track} /></td>
                   <td>
@@ -176,7 +183,7 @@ export function Pipeline() {
                   <td>{labels.source(deal.source)}</td>
                   <td>{labels.owner(deal.owner)}</td>
                   <td className="nums">{deal.stage === 'won' ? formatEur(deal.payment_total) : formatEur(deal.estimated_value_eur)}</td>
-                  <td className={deal.overdue ? 'font-medium text-clay' : ''}>
+                  <td className={deal.overdue ? 'font-medium text-danger' : ''}>
                     {deal.next_action || '—'}
                     <span className="block text-xs">{formatDate(deal.next_action_due)}</span>
                   </td>

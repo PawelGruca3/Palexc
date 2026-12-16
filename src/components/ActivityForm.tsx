@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ACTIVITY_TYPES, type ActivityType, type Owner } from '../../shared/constants'
 import { todayISO } from '../../shared/dates'
 import { api, messageOf } from '../api'
-import { useApp, useLabels } from '../context'
+import { useLabels } from '../context'
 import { Button, ErrorNote, Field, Select } from './ui'
 
 export function ActivityForm({
@@ -16,13 +16,12 @@ export function ActivityForm({
   outreachStatus?: string | null
   onSaved: () => void
 }) {
-  const { view } = useApp()
   const labels = useLabels()
   const locked = outreachStatus === 'opted_out' || outreachStatus === 'do_not_contact'
   const [type, setType] = useState<ActivityType>('note')
   const [body, setBody] = useState('')
   const [occurred, setOccurred] = useState(todayISO())
-  const [author, setAuthor] = useState<Owner>(view === 'founder_b' ? 'founder_b' : 'founder_a')
+  const [author, setAuthor] = useState<Owner>('founder_a')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -55,7 +54,7 @@ export function ActivityForm({
   return (
     <form className="space-y-3" onSubmit={(event) => void submit(event)} autoComplete="off">
       {locked ? (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-clay">
+        <p className="note-error">
           {outreachStatus === 'opted_out'
             ? 'This person opted out. You can log a note, not a new contact attempt.'
             : 'This person is marked do not contact. You can log a note, not a new contact attempt.'}

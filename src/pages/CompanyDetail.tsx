@@ -37,12 +37,12 @@ export function CompanyDetail() {
   }
 
   if (error) return <ErrorNote>{error}</ErrorNote>
-  if (!data || !draft) return <p className="text-sm text-stone-500">Loading company…</p>
+  if (!data || !draft) return <p className="text-sm text-muted">Loading company…</p>
 
   return (
     <div className="mx-auto max-w-4xl">
       <BackLink to="/companies">All companies</BackLink>
-      <PageHeader title={data.company.name} lede={data.company.is_demo ? 'Demo company. Delete it when you are done looking around.' : undefined} />
+      <PageHeader title={data.company.name} />
       <form className="card space-y-4 p-5" onSubmit={(event) => void save(event)} autoComplete="off">
         <CompanyFields value={draft} onChange={setDraft} />
         <ErrorNote>{formError}</ErrorNote>
@@ -71,22 +71,22 @@ export function CompanyDetail() {
         <section className="card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-2xl">People</h2>
-            <Link className="text-sm text-teal" to={`/people?new=1&company=${id}`}>Add person</Link>
+            <Link className="text-sm text-ink" to={`/people?new=1&company=${id}`}>Add person</Link>
           </div>
           <ul className="mt-3 divide-y divide-line">
             {data.people.map((person) => (
               <li key={person.id} className="py-2 text-sm">
                 <Link className="link" to={`/people/${person.id}`}>{person.name}</Link>
-                <span className="block text-xs text-stone-500">{person.title || labels.outreach(person.outreach_status)}</span>
+                <span className="block text-xs text-muted">{person.title || labels.outreach(person.outreach_status)}</span>
               </li>
             ))}
-            {data.people.length === 0 ? <li className="py-2 text-sm text-stone-500">No people linked yet.</li> : null}
+            {data.people.length === 0 ? <li className="py-2 text-sm text-muted">No people linked yet.</li> : null}
           </ul>
         </section>
         <section className="card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-2xl">Deals</h2>
-            <Link className="text-sm text-teal" to={`/pipeline?new=1&company=${id}`}>Add deal</Link>
+            <Link className="text-sm text-ink" to={`/pipeline?new=1&company=${id}`}>Add deal</Link>
           </div>
           <ul className="mt-3 divide-y divide-line">
             {data.deals.map((deal) => (
@@ -95,7 +95,7 @@ export function CompanyDetail() {
                   <Link className="link" to={`/pipeline?deal=${deal.id}`}>{deal.title}</Link>
                   <span className="mt-1 block"><TrackChip track={deal.buyer_track} /></span>
                 </span>
-                <span className="text-right text-xs text-stone-500">
+                <span className="text-right text-xs text-muted">
                   {labels.stage(deal.stage)}
                   <br />
                   {deal.stage === 'won'
@@ -104,7 +104,7 @@ export function CompanyDetail() {
                 </span>
               </li>
             ))}
-            {data.deals.length === 0 ? <li className="py-2 text-sm text-stone-500">No deals yet.</li> : null}
+            {data.deals.length === 0 ? <li className="py-2 text-sm text-muted">No deals yet.</li> : null}
           </ul>
         </section>
       </div>

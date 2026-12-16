@@ -1,8 +1,9 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useApp } from '../context'
 import { Companies } from '../pages/Companies'
 import { CompanyDetail } from '../pages/CompanyDetail'
-import { Dashboard } from '../pages/Dashboard'
+import { Overview } from '../pages/Overview'
 import { Guide } from '../pages/Guide'
 import { ImportPage } from '../pages/Import'
 import { People } from '../pages/People'
@@ -13,30 +14,38 @@ import { Revenue } from '../pages/Revenue'
 import { Settings } from '../pages/Settings'
 import { Snippets } from '../pages/Snippets'
 import { Tasks } from '../pages/Tasks'
-import type { FounderView } from '../../shared/constants'
 
-const links = [
-  { to: '/', label: 'Today', end: true },
-  { to: '/pipeline', label: 'Pipeline', badge: 'deals' as const },
-  { to: '/tasks', label: 'Tasks', badge: 'tasks' as const },
-  { to: '/companies', label: 'Companies' },
-  { to: '/people', label: 'People' },
+type NavItem = { to: string; label: string; end?: boolean; badge?: 'deals' | 'tasks' }
+
+const links: NavItem[] = [
+  { to: '/', label: 'Overview', end: true },
+  { to: '/pipeline', label: 'Pipeline', badge: 'deals' },
+  { to: '/tasks', label: 'Tasks', badge: 'tasks' },
   { to: '/revenue', label: 'Revenue' },
-  { to: '/import', label: 'Import' },
-  { to: '/reports', label: 'Reports' },
-  { to: '/snippets', label: 'Snippets' },
-  { to: '/guide', label: 'How we use this' },
   { to: '/settings', label: 'Settings' },
 ]
 
+function useTheme() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  function toggle() {
+    const next = !document.documentElement.classList.contains('dark')
+    document.documentElement.classList.toggle('dark', next)
+    localStorage.setItem('palecx.theme', next ? 'dark' : 'light')
+    setDark(next)
+  }
+  return { dark, toggle }
+}
+
 export function Shell() {
   const app = useApp()
+  const theme = useTheme()
+  const location = useLocation()
   if (!app.settings) {
     return (
       <div className="grid min-h-screen place-items-center px-6">
-        <div className="max-w-md text-center">
+        <div className="pane max-w-md px-8 py-10 text-center">
           <p className="font-serif text-3xl">PALECX</p>
-          <p className="mt-2 text-sm text-stone-600">{app.error || 'Loading the CRM…'}</p>
+          <p className="mt-2 text-sm text-muted">{app.error || 'Loading…'}</p>
           {app.error ? (
             <button className="btn-primary mt-4" onClick={() => void app.reload()}>
               Try again
@@ -47,56 +56,37 @@ export function Shell() {
     )
   }
 
-  const names = {
-    founder_a: app.settings.founder_a_name,
-    founder_b: app.settings.founder_b_name,
-    both: 'Both',
-  }
-
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="border-b border-line bg-paper lg:min-h-screen lg:border-b-0 lg:border-r">
-        <div className="px-5 pb-3 pt-5">
+    <div className="flex min-h-screen flex-col gap-4 p-3 sm:p-4 lg:h-screen lg:flex-row lg:p-5">
+      <aside className="pane flex w-full shrink-0 flex-col px-4 py-5 lg:h-full lg:w-[248px] lg:overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 px-1">
           <div className="font-serif text-2xl leading-none tracking-tight">PalecX</div>
-          <div className="mt-1 text-[11px] uppercase tracking-[0.18em] text-stone-500">Local CRM</div>
+          <button type="button" className="btn-ghost px-2.5 py-1.5 text-xs" aria-pressed={theme.dark} onClick={theme.toggle}>
+            {theme.dark ? 'Light' : 'Dark'}
+          </button>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-6">
+        <nav className="mt-6 space-y-2">
           {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `navlink whitespace-nowrap ${isActive ? 'navlink-active' : ''}`}>
+            <NavLink key={link.to} to={link.to} end={link.end ?? false} className={({ isActive }) => `navlink ${isActive ? 'navlink-active' : ''}`}>
               <span>{link.label}</span>
               {link.badge === 'tasks' && app.alerts.overdueTasks > 0 ? <Badge n={app.alerts.overdueTasks} /> : null}
               {link.badge === 'deals' && app.alerts.overdueDeals > 0 ? <Badge n={app.alerts.overdueDeals} /> : null}
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-line p-3">
-          <p className="px-1 text-[11px] uppercase tracking-[0.16em] text-stone-500">Showing</p>
-          <div className="mt-2 grid grid-cols-3 gap-1 lg:grid-cols-1">
-            {(['founder_a', 'founder_b', 'both'] as FounderView[]).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={`truncate rounded-md px-2 py-1.5 text-left text-xs ${app.view === option ? 'bg-teal text-white' : 'bg-stone-100 text-stone-700'}`}
-                onClick={() => app.setView(option)}
-              >
-                {names[option]}
-              </button>
-            ))}
-          </div>
-        </div>
       </aside>
-      <div className="min-w-0">
+      <div className="pane flex min-h-[70vh] min-w-0 flex-1 flex-col lg:h-full lg:min-h-0 lg:overflow-hidden">
         {app.gdprVisible ? (
-          <div className="flex items-start justify-between gap-4 border-b border-amber-200 bg-[#f6efe2] px-5 py-2.5 text-sm text-stone-800 sm:px-8">
+          <div className="banner rounded-t-[28px]">
             <p>{app.settings.gdpr_banner}</p>
-            <button type="button" className="shrink-0 text-xs uppercase tracking-wide text-stone-600" onClick={app.dismissGdpr}>
+            <button type="button" className="shrink-0 text-xs uppercase tracking-wide text-muted" onClick={app.dismissGdpr}>
               Dismiss
             </button>
           </div>
         ) : null}
-        <main className="px-5 py-6 sm:px-8">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
+        <main key={location.pathname} className="page min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+          <Routes location={location}>
+            <Route path="/" element={<Overview />} />
             <Route path="/companies" element={<Companies />} />
             <Route path="/companies/:id" element={<CompanyDetail />} />
             <Route path="/people" element={<People />} />
@@ -109,7 +99,7 @@ export function Shell() {
             <Route path="/snippets" element={<Snippets />} />
             <Route path="/guide" element={<Guide />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<p className="text-sm text-stone-600">That page is not in the CRM.</p>} />
+            <Route path="*" element={<p className="text-sm text-muted">That page is not in the CRM.</p>} />
           </Routes>
         </main>
       </div>
@@ -118,5 +108,5 @@ export function Shell() {
 }
 
 function Badge({ n }: { n: number }) {
-  return <span className="ml-auto rounded-full bg-clay px-1.5 text-[10px] leading-4 text-white">{n}</span>
+  return <span className="ml-auto rounded-full bg-canvas px-1.5 text-[10px] leading-4 text-ink">{n}</span>
 }

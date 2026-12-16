@@ -4,22 +4,21 @@ import type { Deal, Person, Task } from '../../shared/types'
 import { todayISO } from '../../shared/dates'
 import { api, messageOf, useFetch } from '../api'
 import { Button, EmptyState, ErrorNote, Field, PageHeader, Select, useConfirm } from '../components/ui'
-import { useApp, useLabels } from '../context'
+import { useLabels } from '../context'
 import { formatDate } from '../format'
 
 export function Tasks() {
   const labels = useLabels()
-  const { view } = useApp()
   const [params] = useSearchParams()
   const tasks = useFetch<Task[]>('/api/tasks')
   const deals = useFetch<Deal[]>('/api/deals')
   const people = useFetch<Person[]>('/api/people')
   const confirm = useConfirm()
   const [showDone, setShowDone] = useState(false)
-  const [owner, setOwner] = useState(view === 'both' ? 'all' : view)
+  const [owner, setOwner] = useState('all')
   const [title, setTitle] = useState('')
   const [due, setDue] = useState(todayISO())
-  const [taskOwner, setTaskOwner] = useState(view === 'founder_b' ? 'founder_b' : 'founder_a')
+  const [taskOwner, setTaskOwner] = useState<'founder_a' | 'founder_b'>('founder_a')
   const [dealId, setDealId] = useState('')
   const [personId, setPersonId] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -55,7 +54,7 @@ export function Tasks() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Tasks" lede="The next concrete step. Overdue dates are marked in red." />
+      <PageHeader title="Tasks" />
       <ErrorNote>{tasks.error}</ErrorNote>
       <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2" onSubmit={(event) => void add(event)} autoComplete="off">
         <div className="sm:col-span-2">
@@ -86,7 +85,7 @@ export function Tasks() {
         </Field>
         <div className="sm:col-span-2"><ErrorNote>{error}</ErrorNote><Button type="submit">Add task</Button></div>
       </form>
-      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
+      <div className="card mb-4 flex flex-wrap items-center gap-3 p-4 text-sm">
         <Select className="max-w-[12rem]" value={owner} onChange={(event) => setOwner(event.target.value)}>
           <option value="all">Any owner</option>
           <option value="founder_a">{labels.owner('founder_a')}</option>
@@ -96,7 +95,7 @@ export function Tasks() {
           <input type="checkbox" checked={showDone} onChange={(event) => setShowDone(event.target.checked)} />
           Show done
         </label>
-        {params.get('due') === 'today' ? <Link className="text-teal" to="/tasks">Clear “due today”</Link> : null}
+        {params.get('due') === 'today' ? <Link className="text-ink" to="/tasks">Clear “due today”</Link> : null}
       </div>
       {tasks.data && rows.length === 0 ? (
         <EmptyState title="No tasks in this view" body="Add a follow-up, or clear the filters." />
@@ -106,8 +105,8 @@ export function Tasks() {
             <li key={task.id} className="flex items-start gap-3 px-4 py-3 text-sm">
               <input className="mt-1" type="checkbox" checked={task.done} onChange={() => void toggle(task)} aria-label={`Mark ${task.title} done`} />
               <div className="min-w-0 flex-1">
-                <p className={task.done ? 'text-stone-400 line-through' : ''}>{task.title}</p>
-                <p className={`text-xs ${task.overdue ? 'font-medium text-clay' : 'text-stone-500'}`}>
+                <p className={task.done ? 'text-muted line-through' : ''}>{task.title}</p>
+                <p className={`text-xs ${task.overdue ? 'font-medium text-danger' : 'text-muted'}`}>
                   {formatDate(task.due_date)} · {labels.owner(task.owner)}
                   {task.deal_title ? ` · ${task.deal_title}` : ''}
                   {task.person_name ? ` · ${task.person_name}` : ''}
@@ -115,7 +114,7 @@ export function Tasks() {
               </div>
               <button
                 type="button"
-                className="text-xs text-clay"
+                className="text-xs text-danger"
                 onClick={() =>
                   confirm.ask({
                     title: 'Delete this task?',

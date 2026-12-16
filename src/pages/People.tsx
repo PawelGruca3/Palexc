@@ -4,12 +4,11 @@ import { CHANNELS, OUTREACH_STATUSES } from '../../shared/constants'
 import type { Company, Person } from '../../shared/types'
 import { api, messageOf, useFetch } from '../api'
 import { PersonFields, emptyPerson, personPayload, type PersonDraft } from '../components/RecordForms'
-import { Button, DemoBadge, EmptyState, ErrorNote, Modal, PageHeader, Select } from '../components/ui'
-import { useApp, useLabels } from '../context'
+import { Button, EmptyState, ErrorNote, Modal, PageHeader, Select } from '../components/ui'
+import { useLabels } from '../context'
 
 export function People() {
   const labels = useLabels()
-  const { view } = useApp()
   const [params] = useSearchParams()
   const people = useFetch<Person[]>('/api/people')
   const companies = useFetch<Company[]>('/api/companies')
@@ -18,7 +17,7 @@ export function People() {
   const [owner, setOwner] = useState('all')
   const [channel, setChannel] = useState('all')
   const [open, setOpen] = useState(params.get('new') === '1')
-  const [draft, setDraft] = useState<PersonDraft>(emptyPerson(view === 'founder_b' ? 'founder_b' : 'founder_a', params.get('company') || ''))
+  const [draft, setDraft] = useState<PersonDraft>(emptyPerson('founder_a', params.get('company') || ''))
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -45,7 +44,7 @@ export function People() {
     try {
       await api('/api/people', { method: 'POST', body: JSON.stringify(personPayload(draft)) })
       setOpen(false)
-      setDraft(emptyPerson(view === 'founder_b' ? 'founder_b' : 'founder_a'))
+      setDraft(emptyPerson('founder_a'))
       people.reload()
     } catch (err) {
       setFormError(messageOf(err))
@@ -58,7 +57,7 @@ export function People() {
     <div>
       <PageHeader
         title="People"
-        lede="Only store what they made public or gave you."
+        lede=""
         actions={<Button type="button" onClick={() => setOpen(true)}>Add person</Button>}
       />
       <ErrorNote>{people.error || companies.error}</ErrorNote>
@@ -66,7 +65,7 @@ export function People() {
         <EmptyState title="No people yet" body="Add a contact or import a CSV." action={<Link className="btn-primary" to="/import">Import CSV</Link>} />
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
+          <div className="card mb-4 flex flex-wrap gap-2 p-4">
             <input className="input max-w-xs" placeholder="Search people" value={query} onChange={(event) => setQuery(event.target.value)} />
             <Select className="max-w-[12rem]" value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="all">Any status</option>
@@ -99,11 +98,10 @@ export function People() {
                   <tr key={person.id}>
                     <td>
                       <Link className="link font-medium" to={`/people/${person.id}`}>{person.name}</Link>
-                      {person.is_demo ? <span className="ml-2"><DemoBadge /></span> : null}
-                      <span className="block text-xs text-stone-500">{person.title}</span>
+                      <span className="block text-xs text-muted">{person.title}</span>
                     </td>
                     <td>{person.company_name || '—'}</td>
-                    <td className={person.outreach_status === 'opted_out' || person.outreach_status === 'do_not_contact' ? 'font-medium text-clay' : ''}>{labels.outreach(person.outreach_status)}</td>
+                    <td className={person.outreach_status === 'opted_out' || person.outreach_status === 'do_not_contact' ? 'font-medium text-danger' : ''}>{labels.outreach(person.outreach_status)}</td>
                     <td>{labels.channel(person.preferred_channel)}</td>
                     <td>{labels.owner(person.owner)}</td>
                   </tr>

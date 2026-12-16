@@ -30,4 +30,4 @@ Store only what the contact made public or gave you. Use a public business email
 
 ## Two founders, one database
 
-The sidebar switcher is a view, not a login. Both founders are admins. The owner field is who follows up. Share the database by copying `data/palecx.db` while only one person is writing, or by exchanging a JSON backup from Settings. Do not put the live database file in a folder that syncs while both of you have the app open.
+Both founders see the same records. The owner field is who follows up. Share the database by copying `data/palecx.db` while the app is closed, or by exchanging a JSON backup from Settings. Do not put the live database file in a folder that syncs while the app is open.

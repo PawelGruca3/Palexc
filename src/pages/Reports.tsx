@@ -1,5 +1,6 @@
 import type { ReportsData } from '../../shared/types'
 import { useFetch } from '../api'
+import { BarChart } from '../components/Charts'
 import { ErrorNote, PageHeader, TrackChip } from '../components/ui'
 import { useLabels } from '../context'
 import { formatEur } from '../format'
@@ -8,11 +9,11 @@ export function Reports() {
   const labels = useLabels()
   const { data, error } = useFetch<ReportsData>('/api/reports')
   if (error) return <ErrorNote>{error}</ErrorNote>
-  if (!data) return <p className="text-sm text-stone-500">Loading reports…</p>
+  if (!data) return <p className="text-sm text-muted">Loading reports…</p>
   const top = data.funnel[0]?.reached || 0
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
-      <PageHeader title="Reports" lede="A few counts. Open pipeline value is an estimate. Cash received is money already logged." />
+    <div className="space-y-4">
+      <PageHeader title="Reports" />
       <div className="grid gap-3 sm:grid-cols-3">
         <Callout label="Open pipeline" value={formatEur(data.pipelineValueEur)} />
         <Callout label="Contracted on won deals" value={formatEur(data.contractedWonEur)} />
@@ -22,9 +23,13 @@ export function Reports() {
           hint={`${data.response.replied} replied out of ${data.response.contacted} contacted`}
         />
       </div>
-      <section className="card overflow-x-auto p-4">
-        <h2 className="font-serif text-2xl">Conversion by stage</h2>
-        <p className="mt-1 text-sm text-stone-600">Reached means the deal is in this stage or further along. Lost and nurture sit outside that count. Lost: {data.lost}. Nurture: {data.nurture}.</p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BarChart title="Deals in each stage" items={data.funnel.filter((row) => row.inStage > 0).map((row) => ({ label: labels.stage(row.stage), value: row.inStage }))} />
+        <BarChart title="Cash by month" items={data.cashByMonth.map((row) => ({ label: row.month, value: row.amount, display: formatEur(row.amount) }))} />
+      </div>
+      <section className="card overflow-x-auto p-5">
+        <h2 className="font-serif text-xl">Stage detail</h2>
+        <p className="mt-1 text-sm text-muted">Reached is this stage or further. Lost {data.lost}. Nurture {data.nurture}.</p>
         <table className="data mt-3">
           <thead><tr><th>Stage</th><th>In stage</th><th>Reached</th><th>Share of funnel</th></tr></thead>
           <tbody>
@@ -47,6 +52,7 @@ export function Reports() {
             {data.bySource.map((row) => (
               <tr key={row.source}><td>{labels.source(row.source)}</td><td className="nums">{row.count}</td><td className="nums">{formatEur(row.estimated)}</td></tr>
             ))}
+            {data.bySource.length === 0 ? <tr><td colSpan={3}>No deals yet.</td></tr> : null}
           </tbody>
         </table>
       </section>
@@ -67,16 +73,6 @@ export function Reports() {
           </tbody>
         </table>
       </section>
-      <section className="card overflow-x-auto p-4">
-        <h2 className="font-serif text-2xl">Cash received by month</h2>
-        <table className="data mt-3">
-          <thead><tr><th>Month</th><th>Amount</th></tr></thead>
-          <tbody>
-            {data.cashByMonth.map((row) => <tr key={row.month}><td>{row.month}</td><td className="nums">{formatEur(row.amount)}</td></tr>)}
-            {data.cashByMonth.length === 0 ? <tr><td colSpan={2}>No payments yet.</td></tr> : null}
-          </tbody>
-        </table>
-      </section>
     </div>
   )
 }
@@ -84,9 +80,9 @@ export function Reports() {
 function Callout({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <section className="card p-4">
-      <p className="text-xs uppercase tracking-[0.14em] text-stone-500">{label}</p>
+      <p className="text-xs uppercase tracking-[0.14em] text-muted">{label}</p>
       <p className="nums mt-2 font-serif text-3xl">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-stone-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
     </section>
   )
 }

@@ -5,6 +5,8 @@ import {
   alerts,
   createActivity,
   createPayment,
+  createTemplate,
+  createTrackedPage,
   dashboard,
   deleteActivity,
   deleteCompany,
@@ -13,6 +15,7 @@ import {
   deletePayment,
   deletePerson,
   deleteTask,
+  deleteTrackedPage,
   exportCsv,
   exportDatabase,
   getCompany,
@@ -27,6 +30,8 @@ import {
   listPeople,
   listTasks,
   listTemplates,
+  listTrackedPages,
+  overview,
   reportsData,
   restoreDatabase,
   revenueReport,
@@ -132,9 +137,17 @@ export function registerRoutes(app: Hono) {
   })
 
   app.get('/api/templates', (c) => c.json(listTemplates(db())))
+  app.post('/api/templates', async (c) => c.json(createTemplate(db(), await readBody(c.req))))
   app.patch('/api/templates/:id', async (c) => c.json(updateTemplate(db(), c.req.param('id'), await readBody(c.req))))
 
   app.get('/api/dashboard', (c) => c.json(dashboard(db(), c.req.query('view'))))
+  app.get('/api/overview', (c) => c.json(overview(db())))
+  app.get('/api/pages', (c) => c.json(listTrackedPages(db())))
+  app.post('/api/pages', async (c) => c.json(createTrackedPage(db(), await readBody(c.req))))
+  app.delete('/api/pages/:id', (c) => {
+    deleteTrackedPage(db(), c.req.param('id'))
+    return c.json({ ok: true })
+  })
   app.get('/api/revenue', (c) => c.json(revenueReport(db())))
   app.get('/api/reports', (c) => c.json(reportsData(db())))
 

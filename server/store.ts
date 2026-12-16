@@ -46,6 +46,7 @@ import type {
   DashboardData,
   Deal,
   DocumentRef,
+  OverviewData,
   Payment,
   Person,
   ReportsData,
@@ -53,6 +54,7 @@ import type {
   Settings,
   Task,
   Template,
+  TrackedPage,
 } from '../shared/types'
 import type { Db } from './db'
 import { asBool, fail, isRecord, newId, nowIso, oneOf, optDate, optMoney, optStr, reqMoney, reqStr, round2, tagsOf } from './validate'
@@ -735,6 +737,17 @@ export function listTemplates(db: Db): Template[] {
   }))
 }
 
+export function createTemplate(db: Db, body: Record<string, unknown>): Template {
+  const name = reqStr(body.name, 'Name')
+  const textBody = reqStr(body.body, 'Snippet')
+  const id = newId('tpl')
+  const sort = num(db.prepare('select coalesce(max(sort_order), 0) + 1 as n from templates').get() as Row, 'n')
+  db.prepare('insert into templates (id, name, track, channel, body, sort_order) values (?, ?, null, null, ?, ?)').run(id, name, textBody, sort)
+  const saved = listTemplates(db).find((template) => template.id === id)
+  if (!saved) fail(400, 'The snippet could not be saved.')
+  return saved
+}
+
 export function updateTemplate(db: Db, id: string, body: Record<string, unknown>): Template {
   const current = listTemplates(db).find((template) => template.id === id)
   if (!current) fail(404, 'Snippet not found.')
@@ -742,6 +755,70 @@ export function updateTemplate(db: Db, id: string, body: Record<string, unknown>
   const textBody = pick(body, 'body', current.body, (value) => reqStr(value, 'Snippet'))
   db.prepare('update templates set name = ?, body = ? where id = ?').run(name, textBody, id)
   return listTemplates(db).find((template) => template.id === id)!
+}
+
+export function listTrackedPages(db: Db): TrackedPage[] {
+  return all(db, 'select * from tracked_pages order by created_at desc').map((row) => ({
+    id: text(row, 'id'),
+    label: text(row, 'label'),
+    url: text(row, 'url'),
+    created_at: text(row, 'created_at'),
+  }))
+}
+
+export function createTrackedPage(db: Db, body: Record<string, unknown>): TrackedPage {
+  const url = pageUrl(body.url)
+  const fallback = new URL(url).hostname.replace(/^www\./, '')
+  const label = optStr(body.label) || fallback
+  const id = newId('pg')
+  db.prepare('insert into tracked_pages (id, label, url, created_at) values (?, ?, ?, ?)').run(id, label, url, nowIso())
+  const saved = listTrackedPages(db).find((page) => page.id === id)
+  if (!saved) fail(400, 'The webpage could not be saved.')
+  return saved
+}
+
+export function deleteTrackedPage(db: Db, id: string) {
+  const result = db.prepare('delete from tracked_pages where id = ?').run(id)
+  if (result.changes === 0) fail(404, 'Webpage not found.')
+}
+
+function pageUrl(value: unknown): string {
+  const raw = reqStr(value, 'Webpage')
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    fail(400, 'Use a full address, starting with https://.')
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') fail(400, 'Use an http or https address.')
+  return url.toString()
+}
+
+export function overview(db: Db): OverviewData {
+  const today = todayISO()
+  const tasks = listTasks(db)
+  const deals = listDeals(db)
+  const payments = listPayments(db)
+  const openDeals = deals.filter((deal) => isOpenStage(deal.stage))
+  const month = today.slice(0, 7)
+  const won = deals.filter((deal) => deal.stage === 'won')
+  return {
+    tasks: {
+      open: tasks.filter((task) => !task.done).length,
+      done: tasks.filter((task) => task.done).length,
+      due: tasks.filter((task) => !task.done && task.due_date && task.due_date <= today).sort((a, b) => (a.due_date || '').localeCompare(b.due_date || '')),
+    },
+    stages: STAGES.map((stage) => ({ stage, count: deals.filter((deal) => deal.stage === stage).length })).filter((row) => row.count > 0),
+    conversations: openDeals.slice(0, 8),
+    followUps: openDeals.filter((deal) => !deal.next_action || (deal.next_action_due && deal.next_action_due <= today)).slice(0, 8),
+    revenue: {
+      receivedAllTime: sumPayments(payments),
+      receivedThisMonth: sumPayments(payments.filter((payment) => payment.paid_date.startsWith(month))),
+      outstandingOnWonEur: round2(won.reduce((sum, deal) => sum + outstanding(deal.contracted_value_eur, deal.payment_total), 0)),
+      cashGate: cashGate(db, sumPayments(payments)),
+    },
+    pages: listTrackedPages(db),
+  }
 }
 
 function cashGate(db: Db, received: number): CashGate {
@@ -881,7 +958,7 @@ export function reportsData(db: Db): ReportsData {
   }
 }
 
-const TABLES = ['companies', 'people', 'deals', 'payments', 'activities', 'tasks', 'documents', 'templates'] as const
+const TABLES = ['companies', 'people', 'deals', 'payments', 'activities', 'tasks', 'documents', 'templates', 'tracked_pages'] as const
 
 export function exportDatabase(db: Db) {
   const settings = Object.fromEntries(all(db, 'select key, value from settings').map((row) => [text(row, 'key'), text(row, 'value')]))
@@ -899,6 +976,7 @@ export function restoreDatabase(db: Db, payload: unknown) {
   if (!isRecord(payload.settings)) fail(400, 'The backup is missing settings.')
   const settings = payload.settings
   for (const table of TABLES) {
+    if (table === 'tracked_pages') continue
     if (!Array.isArray(payload[table])) fail(400, `The backup is missing ${table}.`)
   }
   const tx = db.transaction(() => {
@@ -910,6 +988,7 @@ export function restoreDatabase(db: Db, payload: unknown) {
     db.prepare('delete from people').run()
     db.prepare('delete from companies').run()
     db.prepare('delete from templates').run()
+    db.prepare('delete from tracked_pages').run()
     db.prepare('delete from settings').run()
     insertRows(db, 'companies', payload.companies as unknown[], [
       'id', 'name', 'website', 'country', 'linkedin_url', 'buyer_track', 'company_type', 'field_tags', 'notes', 'source', 'is_demo', 'created_at', 'updated_at',
@@ -925,11 +1004,15 @@ export function restoreDatabase(db: Db, payload: unknown) {
     insertRows(db, 'tasks', payload.tasks as unknown[], ['id', 'title', 'due_date', 'done', 'owner', 'deal_id', 'person_id', 'created_at', 'updated_at'])
     insertRows(db, 'documents', payload.documents as unknown[], ['id', 'label', 'url_or_path', 'deal_id', 'notes', 'created_at'])
     insertRows(db, 'templates', payload.templates as unknown[], ['id', 'name', 'track', 'channel', 'body', 'sort_order'])
+    if (Array.isArray(payload.tracked_pages)) {
+      insertRows(db, 'tracked_pages', payload.tracked_pages, ['id', 'label', 'url', 'created_at'])
+    }
     for (const [key, value] of Object.entries(settings)) {
       if (value == null) continue
       writeSetting(db, key, typeof value === 'string' ? value : JSON.stringify(value))
     }
     writeSetting(db, 'seeded', '1')
+    writeSetting(db, 'blank_slate', '1')
   })
   try {
     tx()

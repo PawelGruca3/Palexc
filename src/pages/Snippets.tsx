@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Template } from '../../shared/types'
 import { api, messageOf, useFetch } from '../api'
-import { Button, ErrorNote, PageHeader, SuccessNote } from '../components/ui'
+import { Button, EmptyState, ErrorNote, Field, PageHeader, SuccessNote } from '../components/ui'
 
 export function Snippets() {
   const { data, error, reload } = useFetch<Template[]>('/api/templates')
@@ -11,6 +11,9 @@ export function Snippets() {
   const [draft, setDraft] = useState('')
   const [name, setName] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newBody, setNewBody] = useState('')
 
   async function copy(template: Template) {
     setCopyError(null)
@@ -21,6 +24,20 @@ export function Snippets() {
     } catch {
       setCopied(null)
       setCopyError('The browser blocked the clipboard. Select the text and copy it yourself.')
+    }
+  }
+
+  async function create(event: React.FormEvent) {
+    event.preventDefault()
+    setFormError(null)
+    try {
+      await api('/api/templates', { method: 'POST', body: JSON.stringify({ name: newName, body: newBody }) })
+      setNewName('')
+      setNewBody('')
+      setCreating(false)
+      reload()
+    } catch (err) {
+      setFormError(messageOf(err))
     }
   }
 
@@ -37,15 +54,28 @@ export function Snippets() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Snippets" lede="Plain text you copy yourself. Nothing here is sent." />
+      <PageHeader
+        title="Snippets"
+        actions={<Button type="button" onClick={() => setCreating((open) => !open)}>{creating ? 'Close' : 'New snippet'}</Button>}
+      />
       <ErrorNote>{error || formError || copyError}</ErrorNote>
+      {creating ? (
+        <form className="card mb-4 space-y-3 p-5" onSubmit={(event) => void create(event)} autoComplete="off">
+          <Field label="Name"><input className="input" value={newName} onChange={(event) => setNewName(event.target.value)} required /></Field>
+          <Field label="Text"><textarea className="input min-h-32" value={newBody} onChange={(event) => setNewBody(event.target.value)} required /></Field>
+          <Button type="submit">Save</Button>
+        </form>
+      ) : null}
+      {data && data.length === 0 && !creating ? <EmptyState title="No snippets" body="Add wording you want to copy later." /> : null}
       <div className="space-y-4">
         {(data || []).map((template) => (
           <article key={template.id} className="card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-serif text-2xl">{template.name}</h2>
-                <p className="text-xs uppercase tracking-[0.14em] text-stone-500">{[template.track, template.channel].filter(Boolean).join(' · ')}</p>
+                {[template.track, template.channel].filter(Boolean).length ? (
+                  <p className="text-xs uppercase tracking-[0.14em] text-muted">{[template.track, template.channel].filter(Boolean).join(' · ')}</p>
+                ) : null}
               </div>
               <div className="flex gap-2">
                 <Button variant="ghost" type="button" onClick={() => void copy(template)}>{copied === template.id ? 'Copied' : 'Copy'}</Button>
@@ -72,9 +102,9 @@ export function Snippets() {
                 </div>
               </div>
             ) : (
-              <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-6 text-stone-800">{template.body}</pre>
+              <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-6 text-ink">{template.body}</pre>
             )}
-            {copied === template.id ? <SuccessNote>Copied. Paste it into your own email or reply.</SuccessNote> : null}
+            {copied === template.id ? <SuccessNote>Copied.</SuccessNote> : null}
           </article>
         ))}
       </div>

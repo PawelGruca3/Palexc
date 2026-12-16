@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Company } from '../../shared/types'
 import { api, messageOf, useFetch } from '../api'
 import { CompanyFields, companyPayload, emptyCompany, type CompanyDraft } from '../components/RecordForms'
-import { Button, DemoBadge, EmptyState, ErrorNote, Modal, PageHeader, TrackChip } from '../components/ui'
+import { Button, EmptyState, ErrorNote, Modal, PageHeader, TrackChip } from '../components/ui'
 import { useLabels } from '../context'
 
 export function Companies() {
@@ -39,7 +39,7 @@ export function Companies() {
     <div>
       <PageHeader
         title="Companies"
-        lede="Shared record of who we might sell to, and who introduces us."
+        lede=""
         actions={
           <Button
             type="button"
@@ -57,7 +57,9 @@ export function Companies() {
         <EmptyState title="No companies yet" body="Add the first company, or import a lead sheet." action={<Link className="btn-primary" to="/import">Import CSV</Link>} />
       ) : (
         <>
-          <input className="input mb-4 max-w-sm" placeholder="Search companies" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <div className="card mb-4 p-4">
+            <input className="input max-w-sm" placeholder="Search companies" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </div>
           <div className="card overflow-x-auto">
             <table className="data">
               <thead>
@@ -77,10 +79,9 @@ export function Companies() {
                       <Link className="link font-medium" to={`/companies/${company.id}`}>
                         {company.name}
                       </Link>
-                      {company.is_demo ? <span className="ml-2"><DemoBadge /></span> : null}
                     </td>
                     <td><TrackChip track={company.buyer_track} /></td>
-                    <td className="text-stone-600">{labels.type(company.company_type)}</td>
+                    <td className="text-muted">{labels.type(company.company_type)}</td>
                     <td>{company.country || '—'}</td>
                     <td className="nums">{company.people_count ?? 0}</td>
                     <td className="nums">{company.deals_count ?? 0}</td>

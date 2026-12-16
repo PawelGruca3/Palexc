@@ -9,37 +9,26 @@ import {
   SOURCE_LABELS,
   STAGE_LABELS,
   TRACK_LABELS,
-  type FounderView,
   type Stage,
 } from '../shared/constants'
 import type { Bootstrap, Settings } from '../shared/types'
 import { api, messageOf } from './api'
-
-const VIEW_KEY = 'palecx.founderView'
 
 type AppContextValue = {
   settings: Settings | null
   alerts: Bootstrap['alerts']
   error: string | null
   reload: () => Promise<void>
-  view: FounderView
-  setView: (view: FounderView) => void
   gdprVisible: boolean
   dismissGdpr: () => void
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
 
-function storedView(): FounderView {
-  const value = localStorage.getItem(VIEW_KEY)
-  return value === 'founder_a' || value === 'founder_b' ? value : 'both'
-}
-
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [alerts, setAlerts] = useState<Bootstrap['alerts']>({ dueToday: 0, overdueTasks: 0, overdueDeals: 0 })
   const [error, setError] = useState<string | null>(null)
-  const [view, setViewState] = useState<FounderView>(storedView)
   const [gdprVisible, setGdprVisible] = useState(() => sessionStorage.getItem('palecx.gdpr') !== 'off')
 
   const reload = useCallback(async () => {
@@ -58,11 +47,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     alerts,
     error,
     reload,
-    view,
-    setView: (next) => {
-      localStorage.setItem(VIEW_KEY, next)
-      setViewState(next)
-    },
     gdprVisible,
     dismissGdpr: () => {
       sessionStorage.setItem('palecx.gdpr', 'off')

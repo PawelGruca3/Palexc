@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PALECX — Get paid to teach your expertise</title>
-  <meta name="claude:search" content="Marketing website for PALECX, an early-stage European startup where students and professionals get paid to write and check hard questions that test AI in their own field. Matte black and ice grey design with a huge 3D PALECX title that tilts slightly toward the cursor, set behind a still chrome-helmet figure on pure matte black, liquid glass navigation, soft neumorphic cards, a four-step process, six role cards with pay, phone verification mock-up, FAQ and contact form. Also known as a landing page or company homepage.">
+  <meta name="claude:search" content="Marketing website for PALECX, an early-stage European startup where students and professionals get paid to write and check hard questions that test AI in their own field. Matte black and ice grey design with a huge 3D PALECX title that tilts slightly toward the cursor, set behind a still chrome-helmet figure on pure matte black, liquid glass navigation, soft neumorphic cards, role cards with pay, phone verification mock-up, FAQ and contact form. Language switcher for English, German, Italian and Polish. Also known as a landing page or company homepage.">
   <meta name="description" content="PALECX pays students and experts to write and check hard questions that test AI in their own field. Apply to work, or have your AI tested.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
   <noscript><style>.hero__fallback{display:block}</style></noscript>
 </head>
 <body>
-  <a class="skip t-label" href="#main">Skip to content</a>
+  <a class="skip t-label" href="#main" data-i18n="skip">Skip to content</a>
 
   <!-- NAV -->
   <header class="nav" id="nav">
@@ -20,14 +20,19 @@
       <div class="nav__bar glass">
         <nav class="tabs nav__tabs" id="menu" data-tabs aria-label="Main">
           <span class="tabs__glide" aria-hidden="true"></span>
-          <a class="tab t-label" href="#how" data-spy="how">How it works</a>
-          <a class="tab t-label" href="#roles" data-spy="roles">Roles &amp; pay</a>
-          <a class="tab t-label" href="#faq" data-spy="faq">FAQ</a>
-          <a class="tab t-label" href="#contact" data-spy="contact">Contact</a>
+          <a class="tab t-label" href="#roles" data-spy="roles" data-i18n="nav_roles">Roles &amp; pay</a>
+          <a class="tab t-label" href="#faq" data-spy="faq" data-i18n="nav_faq">FAQ</a>
+          <a class="tab t-label" href="#contact" data-spy="contact" data-i18n="nav_contact">Contact</a>
         </nav>
 
-        <button class="menu-btn t-label" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        <div class="lang">
+          <button class="lang__btn" type="button" id="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-magnetic>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+          </button>
+        </div>
+        <button class="menu-btn t-label" type="button" aria-expanded="false" aria-controls="menu" data-i18n="menu">Menu</button>
       </div>
+      <ul class="lang__menu glass" id="lang-menu" role="menu" aria-label="Language" hidden></ul>
     </div>
   </header>
 
@@ -42,58 +47,14 @@
       <div class="wrap hero__wrap">
         <div class="grid">
           <div class="c-6 hero__copy">
-            <p class="t-headline hook">Get paid to teach your <span class="hook__u">expertise.</span></p>
-            <p class="t-body hook__sub">Write and check hard questions in your own field. Paid per accepted item.</p>
+            <p class="t-headline hook" data-i18n="hook" data-i18n-html>Get paid to teach your <span class="hook__u">expertise.</span></p>
+            <p class="t-body hook__sub" data-i18n="hook_sub">Write and check hard questions in your own field. Paid per accepted item.</p>
             <div class="actions">
-              <a class="btn btn--ring t-label" href="#contact" data-role="work">Apply to work</a>
-              <a class="btn t-label" href="#contact" data-role="company">Test your AI</a>
+              <a class="btn btn--ring t-label" href="#contact" data-role="work" data-i18n="join">Join waitlist</a>
+              <a class="btn t-label" href="#contact" data-role="company" data-i18n="test_ai">Test your AI</a>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section class="section page" id="how">
-      <div class="wrap grid">
-        <div class="c-12 head">
-          <p class="t-label muted">How it works</p>
-          <h2 class="t-headline">Written. Solved blind. Certified.</h2>
-        </div>
-
-        <div class="c-12">
-          <div class="tabs tabs--solid" data-tabs role="tablist" aria-label="Example field" id="ex-tabs">
-            <span class="tabs__glide" aria-hidden="true"></span>
-            <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-ex="law" data-magnetic>Law</button>
-            <button class="tab t-label" type="button" role="tab" aria-selected="false" data-ex="medicine" data-magnetic>Medicine</button>
-            <button class="tab t-label" type="button" role="tab" aria-selected="false" data-ex="finance" data-magnetic>Finance</button>
-          </div>
-        </div>
-
-        <ol class="c-12 flow grid" id="flow">
-          <li class="c-3 step neu">
-            <p class="t-label muted"><span class="step__n">01</span> Student A</p>
-            <h3 class="t-title">Writes it</h3>
-            <p class="t-body" data-f="q">Q. A mother on parental leave is dismissed because the whole plant closes. Is normal notice enough?</p>
-            <p class="t-body" data-f="a">A. No. The state authority must approve first (§ 18 BEEG).</p>
-          </li>
-          <li class="c-3 step neu">
-            <p class="t-label muted"><span class="step__n">02</span> Student B</p>
-            <h3 class="t-title">Solves it blind</h3>
-            <p class="t-body" data-f="b">B. Yes. A plant closure allows normal notice.</p>
-            <p class="t-label step__flag">Mismatch. Goes to an expert.</p>
-          </li>
-          <li class="c-3 step neu">
-            <p class="t-label muted"><span class="step__n">03</span> Expert · <span data-f="role">Lawyer</span></p>
-            <h3 class="t-title">Certifies it</h3>
-            <p class="t-body" data-f="e">Confirmed. Ordinary dismissal needs prior approval from the state authority.</p>
-          </li>
-          <li class="c-3 step neu step--end">
-            <p class="t-label muted"><span class="step__n">04</span> Everyone</p>
-            <h3 class="t-title">Gets paid</h3>
-            <p class="t-body">Accepted items are paid. Rejected ones are not.</p>
-          </li>
-        </ol>
       </div>
     </section>
 
@@ -101,49 +62,48 @@
     <section class="section" id="roles">
       <div class="wrap grid">
         <div class="c-12 head">
-          <p class="t-label muted">Roles &amp; pay</p>
-          <h2 class="t-headline">Pick a role. See the pay.</h2>
+          <p class="t-label muted" data-i18n="nav_roles">Roles &amp; pay</p>
+          <h2 class="t-headline" data-i18n="roles_h">Pick a role. See the pay.</h2>
         </div>
 
         <a class="c-4 role neu" href="#contact" data-role="work">
-          <div class="role__top"><h3 class="t-title">Law question writer</h3><span class="tag t-label">Law</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">€5–8</span><span class="t-label muted">per accepted item</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_law_w">Law question writer</h3><span class="tag t-label" data-i18n="tag_law">Law</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">€5–8</span><span class="t-label muted" data-i18n="u_item">per accepted item</span></div>
         </a>
         <a class="c-4 role neu" href="#contact" data-role="work">
-          <div class="role__top"><h3 class="t-title">Medicine question writer</h3><span class="tag t-label">Medicine</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">€5–8</span><span class="t-label muted">per accepted item</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_med_w">Medicine question writer</h3><span class="tag t-label" data-i18n="tag_med">Medicine</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">€5–8</span><span class="t-label muted" data-i18n="u_item">per accepted item</span></div>
         </a>
         <a class="c-4 role neu" href="#contact" data-role="work">
-          <div class="role__top"><h3 class="t-title">Law peer reviewer</h3><span class="tag t-label">Law</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">€2–3</span><span class="t-label muted">per review</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_law_r">Law peer reviewer</h3><span class="tag t-label" data-i18n="tag_law">Law</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">€2–3</span><span class="t-label muted" data-i18n="u_review">per review</span></div>
         </a>
         <a class="c-4 role neu" href="#contact" data-role="work">
-          <div class="role__top"><h3 class="t-title">Medicine peer reviewer</h3><span class="tag t-label">Medicine</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">€2–3</span><span class="t-label muted">per review</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_med_r">Medicine peer reviewer</h3><span class="tag t-label" data-i18n="tag_med">Medicine</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">€2–3</span><span class="t-label muted" data-i18n="u_review">per review</span></div>
         </a>
         <a class="c-4 role neu" href="#contact" data-role="work">
-          <div class="role__top"><h3 class="t-title">Lawyer auditor</h3><span class="tag t-label">Law</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">~€100</span><span class="t-label muted">per hour</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_law_a">Lawyer auditor</h3><span class="tag t-label" data-i18n="tag_law">Law</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">~€100</span><span class="t-label muted" data-i18n="u_hour">per hour</span></div>
         </a>
         <a class="c-4 role neu" href="#contact" data-role="work">
-          <div class="role__top"><h3 class="t-title">Physician auditor</h3><span class="tag t-label">Medicine</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">~€100</span><span class="t-label muted">per hour</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_med_a">Physician auditor</h3><span class="tag t-label" data-i18n="tag_med">Medicine</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">~€100</span><span class="t-label muted" data-i18n="u_hour">per hour</span></div>
         </a>
         <a class="c-4 role neu role--extra" href="#contact" data-role="work" hidden>
-          <div class="role__top"><h3 class="t-title">Finance question writer</h3><span class="tag t-label">Finance</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">€5–8</span><span class="t-label muted">per accepted item</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_fin_w">Finance question writer</h3><span class="tag t-label" data-i18n="tag_fin">Finance</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">€5–8</span><span class="t-label muted" data-i18n="u_item">per accepted item</span></div>
         </a>
         <a class="c-4 role neu role--extra" href="#contact" data-role="work" hidden>
-          <div class="role__top"><h3 class="t-title">Finance peer reviewer</h3><span class="tag t-label">Finance</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">€2–3</span><span class="t-label muted">per review</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_fin_r">Finance peer reviewer</h3><span class="tag t-label" data-i18n="tag_fin">Finance</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">€2–3</span><span class="t-label muted" data-i18n="u_review">per review</span></div>
         </a>
         <a class="c-4 role neu role--extra" href="#contact" data-role="work" hidden>
-          <div class="role__top"><h3 class="t-title">Accountant auditor</h3><span class="tag t-label">Finance</span></div>
-          <div class="role__pay"><span class="role__amt t-headline">~€100</span><span class="t-label muted">per hour</span></div>
+          <div class="role__top"><h3 class="t-title" data-i18n="r_fin_a">Accountant auditor</h3><span class="tag t-label" data-i18n="tag_fin">Finance</span></div>
+          <div class="role__pay"><span class="role__amt t-headline">~€100</span><span class="t-label muted" data-i18n="u_hour">per hour</span></div>
         </a>
 
-        <p class="c-12 t-body muted">Students: expected €12–18 an hour effective when tasks are available. Hours are not guaranteed.</p>
-        <div class="c-12 roles__more"><button class="btn t-label" type="button" id="more-roles" aria-expanded="false" data-magnetic>Show all roles</button></div>
+        <div class="c-12 roles__more"><button class="btn t-label" type="button" id="more-roles" aria-expanded="false" data-magnetic data-i18n="show_all">Show all roles</button></div>
       </div>
     </section>
 
@@ -152,52 +112,38 @@
       <div class="verify__rings" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="wrap grid">
         <div class="c-5 verify__copy">
-          <p class="t-label muted">Verification</p>
-          <h2 class="t-headline">Verified before you start.</h2>
+          <p class="t-label muted" data-i18n="verify_label">Verification</p>
+          <h2 class="t-headline" data-i18n="verify_h">Verified before you start.</h2>
           <ol class="verify__list">
-            <li class="t-title">University email</li>
-            <li class="t-title">ID check</li>
-            <li class="t-title">Three short tasks</li>
+            <li class="t-title" data-i18n="v1">University email</li>
+            <li class="t-title" data-i18n="v2">ID check</li>
+            <li class="t-title" data-i18n="v3">Three short tasks</li>
           </ol>
         </div>
 
         <div class="c-7 verify__stage">
-          <div class="phone glass" role="img" aria-label="Phone showing a three-step verification checklist">
+          <div class="phone glass" role="img" aria-label="Phone showing a three-step verification checklist" data-i18n-aria="phone_aria">
             <div class="phone__screen">
               <p class="t-label muted phone__top">PALECX</p>
-              <p class="t-title">Almost there</p>
+              <p class="t-title" data-i18n="phone_title">Almost there</p>
               <ul class="phone__steps">
-                <li class="p-step is-done"><span class="p-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body">University email</span></li>
-                <li class="p-step is-done"><span class="p-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body">ID check</span></li>
-                <li class="p-step"><span class="p-ico"></span><span class="t-body">Short tasks</span><span class="t-label muted p-count">1 / 3</span></li>
+                <li class="p-step is-done"><span class="p-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body" data-i18n="v1">University email</span></li>
+                <li class="p-step is-done"><span class="p-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body" data-i18n="v2">ID check</span></li>
+                <li class="p-step"><span class="p-ico"></span><span class="t-body" data-i18n="p_short">Short tasks</span><span class="t-label muted p-count">1 / 3</span></li>
               </ul>
               <div class="phone__bar neu-in" aria-hidden="true"><i></i></div>
-              <button class="btn t-label phone__btn" type="button" data-magnetic>Continue</button>
+              <button class="btn t-label phone__btn" type="button" data-magnetic data-i18n="p_continue">Continue</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- LANGUAGES -->
-    <section class="section" id="languages">
-      <div class="wrap grid">
-        <div class="c-12 head">
-          <p class="t-label muted">Languages</p>
-          <h2 class="t-headline">Your language. Not translated.</h2>
-        </div>
-        <article class="c-3 lang neu"><h3 class="t-title">Kündigungsschutz</h3><p class="t-label muted">German · Now</p></article>
-        <article class="c-3 lang neu"><h3 class="t-title">Licenciement économique</h3><p class="t-label muted">French · Soon</p></article>
-        <article class="c-3 lang neu"><h3 class="t-title">Giusta causa</h3><p class="t-label muted">Italian · Soon</p></article>
-        <article class="c-3 lang neu"><h3 class="t-title">Wypowiedzenie umowy</h3><p class="t-label muted">Polish · Soon</p></article>
-      </div>
-    </section>
-
     <!-- TEAM -->
     <section class="section section--tight" id="team">
       <div class="wrap grid">
-        <p class="c-3 t-label muted">Who we are</p>
-        <p class="c-9 t-title">We're two students at CODE University in Berlin. We started PALECX because people who study a subject see mistakes AI misses.</p>
+        <p class="c-3 t-label muted" data-i18n="team_label">Who we are</p>
+        <p class="c-9 t-title" data-i18n="team_text">We're two students at CODE University in Berlin. We started PALECX because people who study a subject see mistakes AI misses.</p>
       </div>
     </section>
 
@@ -205,16 +151,16 @@
     <section class="section" id="faq">
       <div class="wrap grid">
         <div class="c-4 head">
-          <p class="t-label muted">FAQ</p>
-          <h2 class="t-headline">Questions.</h2>
+          <p class="t-label muted" data-i18n="nav_faq">FAQ</p>
+          <h2 class="t-headline" data-i18n="faq_h">Questions.</h2>
         </div>
         <div class="c-8 faq">
-          <details><summary class="t-title">Who can apply?</summary><p class="t-body">Enrolled students in the EU and qualified professionals. Law first, more fields soon.</p></details>
-          <details><summary class="t-title">How much will I earn?</summary><p class="t-body">Students are paid per accepted item. We expect €12–18 an hour effective when tasks are available. Hours are not guaranteed.</p></details>
-          <details><summary class="t-title">How flexible is it?</summary><p class="t-body">Fully remote with no fixed shifts. You work when tasks are open.</p></details>
-          <details><summary class="t-title">When do I get paid?</summary><p class="t-body">We aim to pay weekly by SEPA or Wise, for accepted work only.</p></details>
-          <details><summary class="t-title">Do I need AI experience?</summary><p class="t-body">No. You need to know your subject.</p></details>
-          <details><summary class="t-title">I run a company. Can you test our AI?</summary><p class="t-body">Yes. Choose “Test your AI” below and tell us what to check.</p></details>
+          <details><summary class="t-title" data-i18n="q1">Who can apply?</summary><p class="t-body" data-i18n="a1">Enrolled students in the EU and qualified professionals. Law first, more fields soon.</p></details>
+          <details><summary class="t-title" data-i18n="q2">How much will I earn?</summary><p class="t-body" data-i18n="a2">Students are paid per accepted item. We expect €12–18 an hour effective when tasks are available. Hours are not guaranteed.</p></details>
+          <details><summary class="t-title" data-i18n="q3">How flexible is it?</summary><p class="t-body" data-i18n="a3">Fully remote with no fixed shifts. You work when tasks are open.</p></details>
+          <details><summary class="t-title" data-i18n="q4">When do I get paid?</summary><p class="t-body" data-i18n="a4">We aim to pay weekly by SEPA or Wise, for accepted work only.</p></details>
+          <details><summary class="t-title" data-i18n="q5">Do I need AI experience?</summary><p class="t-body" data-i18n="a5">No. You need to know your subject.</p></details>
+          <details><summary class="t-title" data-i18n="q6">I run a company. Can you test our AI?</summary><p class="t-body" data-i18n="a6">Yes. Choose “Test my AI” in the form below and tell us what to check.</p></details>
         </div>
       </div>
     </section>
@@ -223,22 +169,22 @@
     <section class="section" id="contact">
       <div class="wrap grid">
         <div class="c-5 head">
-          <p class="t-label muted">Contact</p>
-          <h2 class="t-headline">Start here.</h2>
+          <p class="t-label muted" data-i18n="nav_contact">Contact</p>
+          <h2 class="t-headline" data-i18n="contact_h">Start here.</h2>
         </div>
         <div class="c-7">
           <form class="form neu" id="contact-form" novalidate>
             <div class="tabs tabs--solid" data-tabs role="tablist" aria-label="I want to" id="role-tabs">
               <span class="tabs__glide" aria-hidden="true"></span>
-              <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-role-tab="work" data-magnetic>Work with us</button>
-              <button class="tab t-label" type="button" role="tab" aria-selected="false" data-role-tab="company" data-magnetic>Test my AI</button>
+              <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-role-tab="work" data-magnetic data-i18n="tab_work">Work with us</button>
+              <button class="tab t-label" type="button" role="tab" aria-selected="false" data-role-tab="company" data-magnetic data-i18n="tab_company">Test my AI</button>
             </div>
-            <label class="t-label muted">Name <input class="t-body neu-in" name="name" autocomplete="name" required></label>
-            <label class="t-label muted">Email <input class="t-body neu-in" name="email" type="email" autocomplete="email" required></label>
-            <label class="t-label muted"><span id="org-label">Field of study or profession</span> <input class="t-body neu-in" name="org" required></label>
-            <label class="t-label muted" id="msg-wrap" hidden>What should we test? <textarea class="t-body neu-in" name="message" rows="3"></textarea></label>
-            <button class="btn t-label" type="submit" data-magnetic>Send</button>
-            <p class="t-label muted" id="form-note" role="status" aria-live="polite">Opens your email app. Or write to <span id="mail-text">hello@palecx.example</span>.</p>
+            <label class="t-label muted"><span data-i18n="f_name">Name</span> <input class="t-body neu-in" name="name" autocomplete="name" required></label>
+            <label class="t-label muted"><span data-i18n="f_email">Email</span> <input class="t-body neu-in" name="email" type="email" autocomplete="email" required></label>
+            <label class="t-label muted"><span id="org-label" data-i18n="f_org_work">Field of study or profession</span> <input class="t-body neu-in" name="org" required></label>
+            <label class="t-label muted" id="msg-wrap" hidden><span data-i18n="f_msg">What should we test?</span> <textarea class="t-body neu-in" name="message" rows="3"></textarea></label>
+            <button class="btn t-label" type="submit" data-magnetic data-i18n="send">Send</button>
+            <p class="t-label muted" id="form-note" role="status" aria-live="polite"></p>
           </form>
         </div>
       </div>
@@ -248,16 +194,16 @@
   <footer class="footer">
     <div class="wrap grid footer__top">
       <nav class="c-8 footer__links" aria-label="Footer">
-        <a class="t-label" href="#how">How it works</a>
-        <a class="t-label" href="#roles">Roles &amp; pay</a>
-        <a class="t-label" href="#faq">FAQ</a>
-        <a class="t-label" href="#contact">Contact</a>
+        <a class="t-label" href="#roles" data-i18n="nav_roles">Roles &amp; pay</a>
+        <a class="t-label" href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a class="t-label" href="#contact" data-i18n="nav_contact">Contact</a>
       </nav>
       <p class="c-4 t-label muted footer__r">© <span id="year">2026</span> · Berlin</p>
     </div>
     <div class="footer__mark t-display" aria-hidden="true">PALECX</div>
   </footer>
 
+  <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
   <script defer src="hero3d.bundle.js" onerror="document.body.classList.add('no-webgl')"></script>
 </body>

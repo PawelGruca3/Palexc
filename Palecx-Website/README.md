@@ -18,6 +18,7 @@ Open http://127.0.0.1:8765
 - Check claims: language status ("Now"/"Soon"), pay lines, ~EUR 100/h auditor rate, CODE University line.
 
 ## Notes
+- Languages (English, German, Italian, Polish): English text is in `index.html` (elements with `data-i18n`), the other languages in `i18n.js`. Have a native speaker review the German, Italian and Polish before launch.
 - 3D title: source in `src/hero3d.js`, bundled to `hero3d.bundle.js` with `tools/build-hero.sh` (classic script, no import map, so it also runs in Safari). If WebGL fails or takes over 5 s, an HTML PALECX title appears instead.
 - Title font data: `src/title-font.js` (from `tools/make-title-font.mjs`).
 - Five text styles only: `.t-display .t-headline .t-title .t-body .t-label`. Spacing scale `--s1..--s5`, 12-column `.grid`. Dark mode only.

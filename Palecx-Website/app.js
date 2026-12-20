@@ -6,7 +6,6 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
 // TODO: replace with the real PALECX inbox before publishing.
 const CONTACT_EMAIL = 'hello@palecx.example';
-$('#mail-text').textContent = CONTACT_EMAIL;
 $('#year').textContent = new Date().getFullYear();
 
 /* ---------- 3D title: if it cannot start, an HTML title takes its place ---------- */
@@ -86,7 +85,7 @@ menuBtn.addEventListener('click', () => {
 menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
 
 /* ---------- Scroll spy for the nav tabs ---------- */
-const spyMap = { how: 'how', roles: 'roles', verify: 'roles', languages: 'roles', team: 'team', faq: 'faq', contact: 'contact' };
+const spyMap = { roles: 'roles', verify: 'roles', team: 'team', faq: 'faq', contact: 'contact' };
 const spyTabs = $$('[data-spy]');
 const sections = Object.keys(spyMap).map((id) => document.getElementById(id));
 let spyRaf = 0;
@@ -109,59 +108,77 @@ moreBtn.addEventListener('click', () => {
   const open = moreBtn.getAttribute('aria-expanded') !== 'true';
   extras.forEach((c) => { c.hidden = !open; });
   moreBtn.setAttribute('aria-expanded', String(open));
-  $('.mag__in', moreBtn).textContent = open ? 'Show fewer' : 'Show all roles';
+  moreBtn.dataset.i18n = open ? 'show_less' : 'show_all';
+  applyLang();
 });
-
-/* ---------- How it works: example swap ---------- */
-const EX = {
-  law: {
-    role: 'Lawyer',
-    q: 'Q. A mother on parental leave is dismissed because the whole plant closes. Is normal notice enough?',
-    a: 'A. No. The state authority must approve first (§ 18 BEEG).',
-    b: 'B. Yes. A plant closure allows normal notice.',
-    e: 'Confirmed. Ordinary dismissal needs prior approval from the state authority.',
-  },
-  medicine: {
-    role: 'Physician',
-    q: 'Q. 72 years old, 58 kg, creatinine 1.6 mg/dL, on apixaban 5 mg twice daily for AF. Adjust the dose?',
-    a: 'A. Yes. Reduce to 2.5 mg twice daily: two of three criteria are met.',
-    b: 'B. No. Under 80, so keep 5 mg.',
-    e: 'Confirmed. Weight ≤ 60 kg and creatinine ≥ 1.5 mg/dL meet two of the three criteria.',
-  },
-  finance: {
-    role: 'Accountant',
-    q: 'Q. A lessee gives up 40% of its leased floor space mid-term. How is that accounted for under IFRS 16?',
-    a: 'A. Partial termination. Reduce asset and liability proportionally; book the difference in profit or loss.',
-    b: 'B. Remeasure the liability only. Adjust the asset by the same amount.',
-    e: 'Confirmed. Proportional reduction, difference to P&L, then remeasure the remainder.',
-  },
-};
-const flow = $('#flow');
-$$('#ex-tabs .tab').forEach((t) => t.addEventListener('click', () => {
-  const tabs = $$('#ex-tabs .tab');
-  tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
-  $('#ex-tabs')._rest();
-  const d = EX[t.dataset.ex];
-  flow.classList.add('is-swap');
-  setTimeout(() => {
-    $$('[data-f]', flow).forEach((n) => { n.textContent = d[n.dataset.f]; });
-    flow.classList.remove('is-swap');
-  }, reduce ? 0 : 220);
-}));
 
 /* ---------- Verification: play when in view ---------- */
 const verify = $('#verify');
 new IntersectionObserver(([en], o) => { if (en.isIntersecting) { verify.classList.add('in'); o.disconnect(); } }, { threshold: 0.35 }).observe(verify);
 
+/* ---------- Language switcher ---------- */
+const I = window.PALECX_I18N;
+const EN = { ...I.en };
+const target = (el) => $('.mag__in', el) || el;
+$$('[data-i18n]').forEach((el) => { if (!(el.dataset.i18n in EN)) EN[el.dataset.i18n] = target(el).innerHTML; });
+EN.show_less = 'Show fewer';
+EN.f_org_work = EN.f_org_work || 'Field of study or profession';
+let lang = 'en';
+try { const s = localStorage.getItem('palecx-lang'); if (I.langs.some((l) => l.code === s)) lang = s; } catch {}
+const tr = (key) => (I[lang] && I[lang][key]) ?? EN[key] ?? '';
+let noteState = 'default';
+const noteEl = $('#form-note');
+function renderNote() { noteEl.textContent = tr('note_' + noteState).replace('{mail}', CONTACT_EMAIL); }
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$('[data-i18n]').forEach((el) => { target(el).innerHTML = tr(el.dataset.i18n); });
+  $$('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', tr(el.dataset.i18nAria)));
+  document.title = tr('title');
+  renderNote();
+  $$('.lang__item').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.code === lang)));
+  $$('[data-tabs]').forEach((c) => c._rest && c._rest());
+}
+const lBtn = $('#lang-btn'), lMenu = $('#lang-menu');
+I.langs.forEach((l) => {
+  const li = document.createElement('li'); li.role = 'none';
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'lang__item t-label'; b.role = 'menuitemradio'; b.dataset.code = l.code; b.textContent = l.name;
+  b.setAttribute('lang', l.code);
+  li.appendChild(b); lMenu.appendChild(li);
+});
+function setMenu(open) {
+  lMenu.hidden = !open;
+  lBtn.setAttribute('aria-expanded', String(open));
+  if (open) (lMenu.querySelector('[aria-checked="true"]') || lMenu.querySelector('button')).focus();
+}
+lBtn.addEventListener('click', () => setMenu(lMenu.hidden));
+lMenu.addEventListener('click', (e) => {
+  const b = e.target.closest('.lang__item'); if (!b) return;
+  lang = b.dataset.code;
+  try { localStorage.setItem('palecx-lang', lang); } catch {}
+  applyLang(); setMenu(false); lBtn.focus();
+});
+document.addEventListener('pointerdown', (e) => { if (!lMenu.hidden && !lMenu.contains(e.target) && !lBtn.contains(e.target)) setMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (lMenu.hidden) return;
+  if (e.key === 'Escape') { setMenu(false); lBtn.focus(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const items = $$('.lang__item'); const i = items.indexOf(document.activeElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+  }
+});
+
 /* ---------- Contact form ---------- */
-const form = $('#contact-form'), note = $('#form-note');
+const form = $('#contact-form');
 let role = 'work';
 const orgLabel = $('#org-label'), msgWrap = $('#msg-wrap');
 function setRole(r) {
   role = r;
   $$('#role-tabs .tab').forEach((t) => { const on = t.dataset.roleTab === r; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', String(on)); });
   $('#role-tabs')._rest();
-  orgLabel.textContent = r === 'work' ? 'Field of study or profession' : 'Company and product';
+  orgLabel.dataset.i18n = r === 'work' ? 'f_org_work' : 'f_org_company';
+  orgLabel.innerHTML = tr(orgLabel.dataset.i18n);
   msgWrap.hidden = r === 'work';
 }
 $$('#role-tabs .tab').forEach((t) => t.addEventListener('click', () => setRole(t.dataset.roleTab)));
@@ -177,10 +194,12 @@ form.addEventListener('submit', (e) => {
     f.setAttribute('aria-invalid', String(bad));
     if (bad) ok = false;
   }
-  if (!ok) { note.textContent = 'Please fill in the marked fields.'; $('[aria-invalid="true"]', form).focus(); return; }
+  if (!ok) { noteState = 'fill'; renderNote(); $('[aria-invalid="true"]', form).focus(); return; }
   const d = Object.fromEntries(new FormData(form));
-  const subject = role === 'work' ? 'PALECX application' : 'PALECX: test our AI';
+  const subject = role === 'work' ? 'PALECX waitlist / application' : 'PALECX: test our AI';
   const body = `${d.message ? d.message + '\n\n' : ''}${d.org}\n— ${d.name} (${d.email})`;
   location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  note.textContent = 'Opening your email app. If nothing happens, write to ' + CONTACT_EMAIL + '.';
+  noteState = 'open'; renderNote();
 });
+
+applyLang();

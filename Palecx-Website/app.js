@@ -153,15 +153,6 @@ $$('#ex-tabs .tab').forEach((t) => t.addEventListener('click', () => {
 const verify = $('#verify');
 new IntersectionObserver(([en], o) => { if (en.isIntersecting) { verify.classList.add('in'); o.disconnect(); } }, { threshold: 0.35 }).observe(verify);
 
-/* ---------- Hero figure parallax ---------- */
-const fig = $('.hero__figure');
-if (fine && !reduce) {
-  addEventListener('pointermove', (e) => {
-    const x = (e.clientX / innerWidth - 0.5) * -18, y = (e.clientY / innerHeight - 0.5) * -10;
-    fig.style.setProperty('--px', x.toFixed(1) + 'px'); fig.style.setProperty('--py', y.toFixed(1) + 'px');
-  }, { passive: true });
-}
-
 /* ---------- Contact form ---------- */
 const form = $('#contact-form'), note = $('#form-note');
 let role = 'work';

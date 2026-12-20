@@ -32,12 +32,12 @@ const fill = new THREE.PointLight(0xdfe7f0, 18, 30, 2);
 fill.position.set(0, 0, 5);
 scene.add(fill);
 
-// Obsidian metal with a clearcoat: dark letters against the pale sky.
+// Matte ice-grey letters: soft shading, no mirror shine.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0x0d0f12, metalness: 0.7, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 1.5,
+  color: 0x8d96a1, metalness: 0.1, roughness: 0.8, clearcoat: 0, envMapIntensity: 0.3,
 });
-key.intensity = 2.2;
-fill.intensity = 26;
+key.intensity = 1.6;
+fill.intensity = 9;
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
 const font = new Font(fontData);
@@ -74,6 +74,7 @@ const worldSize = box.getSize(new THREE.Vector3());
 inner.position.set(-centre.x, -centre.y, 0);
 
 // Fit to the head page: title spans the width and sits in the upper half, behind the figure.
+const TITLE_Y = 0.03;   // title centre sits this fraction of the page height above the middle
 let fitScale = 1, fitX = 0, fitY = 0, visW = 1, visH = 1;
 function resize() {
   const w = hero.clientWidth, h = hero.clientHeight;
@@ -83,9 +84,9 @@ function resize() {
   camera.updateProjectionMatrix();
   visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
   visW = visH * camera.aspect;
-  fitScale = (visW * (camera.aspect > 1 ? 0.8 : 0.92)) / worldSize.x;
-  fitX = camera.aspect > 1 ? -visW * 0.08 : 0;
-  fitY = visH * 0.17;
+  fitScale = (visW * (camera.aspect > 1 ? 0.8 : 0.94)) / worldSize.x;
+  fitX = 0;                                  // centred
+  fitY = visH * (camera.aspect > 1 ? TITLE_Y : 0.2);
   group.scale.setScalar(fitScale);
   group.position.set(fitX, fitY, 0);
   render();

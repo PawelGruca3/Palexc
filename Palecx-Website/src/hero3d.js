@@ -35,15 +35,15 @@ scene.add(fill);
 // Satin silver: a neutral grey metal with a soft sheen. The sides (extrusion and bevel) are lit from the front and above
 // so they read as mid-grey metal, not a dark slab; the face keeps a gentle gradient.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xa9adb3, metalness: 0.9, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.5,
+  color: 0xb0b4ba, metalness: 0.9, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.5,
 });
-scene.environmentIntensity = 0.22;
+scene.environmentIntensity = 0.32;
 key.color.set(0xffffff);
-key.intensity = 0.38;
+key.intensity = 0.62;
 key.position.set(-3, 4, 8);
 fill.color.set(0xffffff);
 fill.intensity = 0;
-const rim = new THREE.DirectionalLight(0xffffff, 0.3);
+const rim = new THREE.DirectionalLight(0xffffff, 0.4);
 rim.position.set(5, -2, 4);
 scene.add(rim);
 

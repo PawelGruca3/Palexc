@@ -291,7 +291,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .footer__links a{color:var(--muted);transition:color .2s ease}
 .footer__links a:hover{color:var(--text)}
 .footer__r{text-align:right}
-.footer__mark{display:block;margin-top:var(--s4);text-align:center;white-space:nowrap;line-height:.78;letter-spacing:-.04em;font-size:min(23.4vw,420px);
+.footer__mark{display:block;margin-top:var(--s4);text-align:center;white-space:nowrap;font-family:"Audiowide","Plus Jakarta Sans",system-ui,sans-serif;font-weight:400;line-height:.9;letter-spacing:-.02em;font-size:min(20.6vw,370px);
   color:rgba(232,236,240,.2);padding-bottom:.02em;user-select:none;pointer-events:none;
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.6) 50%,transparent 96%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.6) 50%,transparent 96%)}
 

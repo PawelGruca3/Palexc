@@ -34,9 +34,9 @@ scene.add(fill);
 
 // Satin silver: soft sheen from the environment alone, no hot spots.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xc3cad3, metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.4,
+  color: 0xb1b8c2, metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.4,
 });
-scene.environmentIntensity = 0.22;
+scene.environmentIntensity = 0.2;
 key.intensity = 0.3;
 fill.intensity = 0;
 
@@ -123,10 +123,10 @@ function render() {
   pivots.forEach((p, i) => {
     p.pivot.getWorldPosition(tmp);
     const dx = targetX - tmp.x, dy = targetY - (tmp.y);
-    const dz = 6;
-    // only a slight tilt (about 7 degrees at most) so the letters stay readable
-    const yaw = THREE.MathUtils.clamp(Math.atan2(dx, dz) * 0.22, -0.12, 0.12);
-    const pitch = THREE.MathUtils.clamp(-Math.atan2(dy, dz) * 0.22, -0.08, 0.08);
+    // Each letter turns by its own amount: the farther it is from the cursor, the more it turns toward it.
+    // A letter right under the cursor stays square; letters far away lean in (soft limit, about 15 degrees).
+    const yaw = Math.tanh(dx / (visW * 0.2)) * 0.26;
+    const pitch = -Math.tanh(dy / (visH * 0.35)) * 0.12;
     const k = 0.07 - i * 0.004;
     p.ry += (yaw - p.ry) * k;
     p.rx += (pitch - p.rx) * k;

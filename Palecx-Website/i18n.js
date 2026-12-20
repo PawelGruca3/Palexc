@@ -136,6 +136,8 @@ window.PALECX_I18N = {
     type_w: 'Fragenerstellung',
     type_r: 'Peer-Review',
     type_a: 'Prüfung',
+    rp_role: 'Rolle',
+    pay_k_p2: 'Promovierte und Graduierte',
   },
   it: {
     steps_aria: 'Come funziona', step_apply: 'Candidati', step_qualify: 'Qualificati', step_work: 'Lavora e vieni pagato',
@@ -256,6 +258,8 @@ window.PALECX_I18N = {
     type_w: 'Redazione domande',
     type_r: 'Revisione tra pari',
     type_a: 'Verifica',
+    rp_role: 'Ruolo',
+    pay_k_p2: 'Dottori di ricerca e laureati',
   },
   pl: {
     steps_aria: 'Jak to działa', step_apply: 'Aplikuj', step_qualify: 'Zakwalifikuj się', step_work: 'Pracuj i zarabiaj',
@@ -376,5 +380,7 @@ window.PALECX_I18N = {
     type_w: 'Tworzenie pytań',
     type_r: 'Recenzja',
     type_a: 'Weryfikacja',
+    rp_role: 'Rola',
+    pay_k_p2: 'Doktoranci i absolwenci',
   },
 };

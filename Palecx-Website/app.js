@@ -145,7 +145,7 @@ function spinIn(ms) {
 }
 
 // a little shock, as if the phone buzzed in the hand
-function shockPhone(strength = 1) {
+function shockPhone(strength = .3) {
   if (reduced) return;
   const k = strength;
   pump.animate([
@@ -157,7 +157,7 @@ function shockPhone(strength = 1) {
     { transform: 'scale(1) rotate(0)' }
   ], { duration: 620, easing: 'cubic-bezier(.3,.7,.3,1)' });
   shock.animate([
-    { opacity: .55, transform: 'scale(1)' },
+    { opacity: .3, transform: 'scale(1)' },
     { opacity: 0, transform: `scale(${1 + .28 * k})` }
   ], { duration: 760, easing: 'ease-out' });
 }
@@ -180,7 +180,7 @@ function playVerify() {
   const t = reduced ? 0 : 1;
   if (reduced) pose(0, 0, 1, 0); else spinIn(2100);
   at(1500 * t, () => phone.classList.add('is-awake'));
-  at(2100 * t, () => shockPhone(.55));                    // lands on its front
+  at(2100 * t, () => shockPhone(.15));                    // lands on its front
   steps.forEach((st, i) => {
     const on = 2200 + i * 1000;
     at(on * t, () => st.classList.add('is-on'));

@@ -139,32 +139,58 @@
             <div class="phone-tilt">
               <div class="phone-pump">
                 <span class="phone__shock" aria-hidden="true"></span>
-                <div class="phone glass" role="img" aria-label="Phone showing a three-step verification checklist" data-i18n-aria="phone_aria">
-                  <span class="phone__side phone__side--l1" aria-hidden="true"></span>
-                  <span class="phone__side phone__side--l2" aria-hidden="true"></span>
-                  <span class="phone__side phone__side--r" aria-hidden="true"></span>
-                  <div class="phone__screen">
-                    <span class="phone__island" aria-hidden="true"></span>
-                    <div class="phone__status" aria-hidden="true">
-                      <span>9:41</span>
-                      <span class="phone__sys">
-                        <svg viewBox="0 0 18 12" width="16" height="11" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-                        <svg viewBox="0 0 26 12" width="24" height="11" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg>
-                      </span>
+                <div class="phone3d" role="img" aria-label="Phone showing a three-step verification checklist" data-i18n-aria="phone_aria">
+                  <span class="rail" aria-hidden="true"></span><span class="rail" aria-hidden="true"></span><span class="rail" aria-hidden="true"></span><span class="rail" aria-hidden="true"></span>
+                  <span class="rail rail--mid" aria-hidden="true">
+                    <i class="phone__side phone__side--l1"></i><i class="phone__side phone__side--l2"></i><i class="phone__side phone__side--r"></i>
+                  </span>
+                  <span class="rail" aria-hidden="true"></span><span class="rail" aria-hidden="true"></span><span class="rail" aria-hidden="true"></span><span class="rail" aria-hidden="true"></span>
+
+                  <div class="phone__back" aria-hidden="true">
+                    <div class="plateau">
+                      <span class="lens lens--a"><i></i></span><span class="lens lens--b"><i></i></span><span class="lens lens--c"><i></i></span>
+                      <span class="flash"></span><span class="lidar"></span>
                     </div>
-                    <div class="phone__body">
-                      <p class="t-label muted phone__top">PALECX</p>
-                      <p class="t-title phone__title" data-i18n="phone_title">Almost there</p>
-                      <ul class="phone__steps">
-                        <li class="p-step"><span class="p-ico"><i class="p-spin"></i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body" data-i18n="v1">University email</span></li>
-                        <li class="p-step"><span class="p-ico"><i class="p-spin"></i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body" data-i18n="v2">ID check</span></li>
-                        <li class="p-step p-step--todo"><span class="p-ico"><i class="p-spin"></i></span><span class="t-body" data-i18n="p_short">Short tasks</span><span class="t-label muted p-count">1 / 3</span></li>
-                      </ul>
-                      <div class="phone__bar neu-in" aria-hidden="true"><i></i></div>
-                      <button class="btn t-label phone__btn" type="button" data-magnetic data-i18n="p_continue">Continue</button>
+                    <span class="back__mark">PALECX</span>
+                  </div>
+
+                  <div class="phone">
+                    <div class="phone__screen">
+                      <span class="phone__island" aria-hidden="true"></span>
+                      <div class="phone__status" aria-hidden="true">
+                        <span>9:41</span>
+                        <span class="phone__sys">
+                          <svg viewBox="0 0 18 12" width="16" height="11" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                          <svg viewBox="0 0 26 12" width="24" height="11" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg>
+                        </span>
+                      </div>
+                      <div class="phone__body">
+                        <div class="app__bar">
+                          <p class="t-label phone__top">PALECX</p>
+                          <span class="app__avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19.5c1-3.4 3.6-5 6.5-5s5.5 1.6 6.5 5"/></svg></span>
+                        </div>
+                        <div class="app__hero">
+                          <div class="ring" aria-hidden="true">
+                            <svg viewBox="0 0 80 80" width="80" height="80"><circle class="ring__bg" cx="40" cy="40" r="33"/><circle class="ring__v" cx="40" cy="40" r="33" transform="rotate(-90 40 40)"/></svg>
+                            <span class="t-title ring__n">0%</span>
+                          </div>
+                          <div class="app__heroTxt">
+                            <p class="t-label muted" data-i18n="verify_label">Verification</p>
+                            <p class="t-title phone__title" data-i18n="phone_title">Almost there</p>
+                            <p class="t-body muted" data-i18n="p_sub">Finish three short tasks to start earning.</p>
+                          </div>
+                        </div>
+                        <ul class="phone__steps">
+                          <li class="p-step"><span class="p-tile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 8 8 5.5L20 8"/></svg></span><span class="p-txt"><span class="t-body p-name" data-i18n="v1">University email</span><span class="t-body p-sub muted" data-i18n="p_s1">Student email confirmed</span></span><span class="p-ico"><i class="p-spin"></i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></li>
+                          <li class="p-step"><span class="p-tile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.7-1.6 2-2.3 3-2.3s2.3.7 3 2.3M14.5 10h4M14.5 13.5h3"/></svg></span><span class="p-txt"><span class="t-body p-name" data-i18n="v2">ID check</span><span class="t-body p-sub muted" data-i18n="p_s2">Identity confirmed</span></span><span class="p-ico"><i class="p-spin"></i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></li>
+                          <li class="p-step p-step--todo"><span class="p-tile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/></svg></span><span class="p-txt"><span class="t-body p-name" data-i18n="p_short">Short tasks</span><span class="t-body p-sub muted" data-i18n="p_s3">Task 1 of 3</span></span><span class="p-ico"><i class="p-spin"></i></span></li>
+                        </ul>
+                        <p class="t-body muted app__note"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-i18n="p_note">About 10 minutes left</span></p>
+                        <button class="phone__cta t-label" type="button" tabindex="-1" data-i18n="p_continue">Continue</button>
+                      </div>
+                      <span class="phone__home" aria-hidden="true"></span>
+                      <span class="phone__glare" aria-hidden="true"></span>
                     </div>
-                    <span class="phone__home" aria-hidden="true"></span>
-                    <span class="phone__glare" aria-hidden="true"></span>
                   </div>
                 </div>
               </div>

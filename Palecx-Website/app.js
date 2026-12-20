@@ -112,16 +112,37 @@ moreBtn.addEventListener('click', () => {
   applyLang();
 });
 
-/* ---------- Verification: the phone plays when it scrolls into view ---------- */
+/* ---------- Verification: the phone turns from its back to its front, then the app runs ---------- */
 const verify = $('#verify');
 const phone = $('.phone', verify);
+const phone3d = $('.phone3d', verify);
 const pump = $('.phone-pump', verify);
 const shock = $('.phone__shock', verify);
 const tilt = $('.phone-tilt', verify);
 const steps = $$('.p-step', verify);
+const ringNum = $('.ring__n', verify);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let timers = [];
+let timers = [], raf = 0, pctNow = 0;
 const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeOutBack = (t, c = 1.25) => 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+function pose(a, x, s, y) {
+  phone3d.style.setProperty('--a', a.toFixed(2));
+  phone3d.style.transform = `translateY(${y.toFixed(1)}px) rotateY(${a.toFixed(2)}deg) rotateX(${x.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+}
+// the reveal: back of the phone -> spin -> lands on its front with a soft overshoot
+function spinIn(ms) {
+  cancelAnimationFrame(raf);
+  const t0 = performance.now();
+  const frame = now => {
+    const t = Math.min(1, (now - t0) / ms);
+    const e = easeOutBack(t), c = easeOutCubic(t);
+    pose(-172 * (1 - e), 12 * (1 - c), .88 + .12 * c, 50 * (1 - c));
+    if (t < 1) raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
 
 // a little shock, as if the phone buzzed in the hand
 function shockPhone(strength = 1) {
@@ -141,23 +162,40 @@ function shockPhone(strength = 1) {
   ], { duration: 760, easing: 'ease-out' });
 }
 
+function setPct(p) {
+  phone.style.setProperty('--pct', p);
+  const from = pctNow, t0 = performance.now(), ms = reduced ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / ms);
+    pctNow = Math.round(from + (p - from) * easeOutCubic(t));
+    ringNum.textContent = pctNow + '%';
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 function playVerify() {
   timers.forEach(clearTimeout); timers = [];
   verify.classList.add('in', 'is-live');
   const t = reduced ? 0 : 1;
-  at(900 * t, () => phone.classList.add('is-awake'));
+  if (reduced) pose(0, 0, 1, 0); else spinIn(2100);
+  at(1500 * t, () => phone.classList.add('is-awake'));
+  at(2100 * t, () => shockPhone(.55));                    // lands on its front
   steps.forEach((st, i) => {
-    const on = 1500 + i * 1000;
+    const on = 2200 + i * 1000;
     at(on * t, () => st.classList.add('is-on'));
-    if (i < 2) at((on + 650) * t, () => { st.classList.add('is-checked'); shockPhone(); });
+    if (i < 2) at((on + 650) * t, () => { st.classList.add('is-checked'); setPct(33 * (i + 1) + (i ? 1 : 0)); shockPhone(); });
   });
-  at(3700 * t, () => phone.classList.add('is-progress'));
+  at(4900 * t, () => phone.classList.add('is-progress'));
 }
 function resetVerify() {
   timers.forEach(clearTimeout); timers = [];
+  cancelAnimationFrame(raf);
   verify.classList.remove('in', 'is-live');
   phone.classList.remove('is-awake', 'is-progress');
   steps.forEach(st => st.classList.remove('is-on', 'is-checked'));
+  phone.style.setProperty('--pct', 0); pctNow = 0; ringNum.textContent = '0%';
+  pose(-172, 12, .88, 50);
 }
 let verifyOn = false;
 new IntersectionObserver(([en]) => {
@@ -171,7 +209,7 @@ if (fine && !reduced) {
   stage.addEventListener('pointermove', e => {
     const r = stage.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    tilt.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
+    tilt.style.setProperty('--ry', (x * 12).toFixed(2) + 'deg');
     tilt.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
   });
   stage.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });

@@ -3,7 +3,7 @@
 Static site, no build step.
 
 ## Preview
-ES modules and fonts do not load from `file://`, so serve it:
+Serve it over http (fonts and the 3D title do not load from `file://`):
 
 ```bash
 cd Palecx-Website && python3 -m http.server 8765
@@ -13,12 +13,12 @@ Open http://127.0.0.1:8765
 
 ## Before launch
 - `app.js`: set `CONTACT_EMAIL` (currently a placeholder).
-- `assets/hero.png`: placeholder silhouette. Replace with a real transparent PNG cutout (about 1000x1400, subject cropped at the bottom).
-- Reviews section: sample quotes, replace with real ones.
+- `assets/hero.png`: cut-out of the supplied figure (`tools/make-hero-cutout.py`). `assets/dunes.jpg` is the head-page background.
+- Roles: the three Finance cards (shown under "Show all roles") reuse the general rates. Confirm or remove.
 - Check claims: language status ("Now"/"Soon"), pay lines, ~EUR 100/h auditor rate, CODE University line.
 
 ## Notes
-- 3D title: `hero3d.js` (three.js, vendored in `vendor/`), font data in `title-font.js`. Regenerate with `node tools/make-title-font.mjs`.
-- Hero figure placeholder: `python3 tools/make-hero-figure.py`.
-- Five text styles only: `.t-display .t-headline .t-title .t-body .t-label`. Spacing scale `--s1..--s5`, 12-column `.grid`.
-- Fonts are SIL OFL (Bricolage Grotesque, Instrument Sans, Geist Mono).
+- 3D title: source in `src/hero3d.js`, bundled to `hero3d.bundle.js` with `tools/build-hero.sh` (classic script, no import map, so it also runs in Safari). If WebGL fails or takes over 5 s, an HTML PALECX title appears instead.
+- Title font data: `src/title-font.js` (from `tools/make-title-font.mjs`).
+- Five text styles only: `.t-display .t-headline .t-title .t-body .t-label`. Spacing scale `--s1..--s5`, 12-column `.grid`. Dark mode only.
+- Fonts (SIL OFL): Plus Jakarta Sans (site), Bricolage Grotesque 800 (PALECX wordmark).

@@ -9,26 +9,11 @@ const CONTACT_EMAIL = 'hello@palecx.example';
 $('#mail-text').textContent = CONTACT_EMAIL;
 $('#year').textContent = new Date().getFullYear();
 
-/* ---------- 3D title (optional: page works without WebGL) ---------- */
-import('./hero3d.js').catch((err) => { console.warn('3D title unavailable', err); document.body.classList.add('no-webgl'); });
-
-/* ---------- Theme toggle with squash ---------- */
-const themeBtn = $('#theme');
-const thumb = $('.toggle__thumb');
-function setTheme(mode, animate) {
-  root.dataset.theme = mode;
-  themeBtn.setAttribute('aria-checked', String(mode === 'dark'));
-  themeBtn.setAttribute('aria-label', mode === 'dark' ? 'Dark mode' : 'Light mode');
-  $('meta[name="theme-color"]').content = mode === 'dark' ? '#0a0b0d' : '#e4e8ec';
-  if (animate && !reduce) {
-    thumb.classList.remove('is-squash'); void thumb.offsetWidth; thumb.classList.add('is-squash');
-  }
-  try { localStorage.setItem('palecx-theme', mode); } catch {}
-  dispatchEvent(new Event('themechange'));
-}
-let saved = null; try { saved = localStorage.getItem('palecx-theme'); } catch {}
-setTheme(saved === 'light' ? 'light' : 'dark', false);
-themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+/* ---------- 3D title: if it cannot start, an HTML title takes its place ---------- */
+const body = document.body;
+const titleTimer = setTimeout(() => body.classList.add('no-webgl'), 5000);
+addEventListener('palecx:title-ready', () => { clearTimeout(titleTimer); body.classList.remove('no-webgl'); });
+addEventListener('palecx:title-failed', () => { clearTimeout(titleTimer); body.classList.add('no-webgl'); });
 
 /* ---------- Magnetic buttons: the button leans, the label leads ---------- */
 const mags = $$('.btn, [data-magnetic]');
@@ -47,16 +32,16 @@ if (fine && !reduce) {
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const dx = ev.clientX - cx, dy = ev.clientY - cy;
-      const reach = Math.max(r.width, r.height) / 2 + 56;
+      const reach = Math.max(r.width, r.height) / 2 + 24;
       const dist = Math.hypot(dx, dy);
       if (dist < reach) {
-        const pull = 1 - dist / reach * 0.35;
+        const cl = (v, m) => Math.max(-m, Math.min(m, v));
         el.classList.add('is-magnet');
-        el.style.setProperty('--mx', (dx * 0.22 * pull).toFixed(1) + 'px');
-        el.style.setProperty('--my', (dy * 0.3 * pull).toFixed(1) + 'px');
+        el.style.setProperty('--mx', cl(dx * 0.06, 3).toFixed(1) + 'px');
+        el.style.setProperty('--my', cl(dy * 0.08, 3).toFixed(1) + 'px');
         const l = $('.mag__in', el);
-        l.style.setProperty('--lx', (dx * 0.14).toFixed(1) + 'px');
-        l.style.setProperty('--ly', (dy * 0.2).toFixed(1) + 'px');
+        l.style.setProperty('--lx', cl(dx * 0.1, 5).toFixed(1) + 'px');
+        l.style.setProperty('--ly', cl(dy * 0.12, 4).toFixed(1) + 'px');
       } else if (el.classList.contains('is-magnet')) {
         el.classList.remove('is-magnet');
         el.style.removeProperty('--mx'); el.style.removeProperty('--my');
@@ -101,7 +86,7 @@ menuBtn.addEventListener('click', () => {
 menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
 
 /* ---------- Scroll spy for the nav tabs ---------- */
-const spyMap = { how: 'how', roles: 'roles', verify: 'roles', languages: 'roles', reviews: 'reviews', team: 'reviews', faq: 'faq', contact: 'contact' };
+const spyMap = { how: 'how', roles: 'roles', verify: 'roles', languages: 'roles', team: 'team', faq: 'faq', contact: 'contact' };
 const spyTabs = $$('[data-spy]');
 const sections = Object.keys(spyMap).map((id) => document.getElementById(id));
 let spyRaf = 0;
@@ -117,55 +102,15 @@ function spy() {
 addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true });
 spy();
 
-/* ---------- Search expand ---------- */
-const search = $('#search'), sBtn = $('.search__btn'), sField = $('#search-field'), sList = $('#search-results');
-const INDEX = [
-  ['How it works', '#how', 'process steps blind review expert certify'],
-  ['Roles & pay', '#roles', 'pay earn money roles income'],
-  ['Question writer', '#roles', 'student writer draft'],
-  ['Peer reviewer', '#roles', 'student review blind'],
-  ['Expert auditor', '#roles', 'lawyer doctor finance expert hourly'],
-  ['Verification', '#verify', 'verify identity id university email phone'],
-  ['Languages', '#languages', 'german french italian polish native translated'],
-  ['Reviews', '#reviews', 'testimonials quotes'],
-  ['Who we are', '#team', 'team code university berlin founders'],
-  ['FAQ', '#faq', 'questions help'],
-  ['Apply to work', '#contact', 'apply join work student'],
-  ['Test your AI', '#contact', 'company test evaluate ai product'],
-];
-let sel = -1, shown = [];
-function openSearch() { search.classList.add('is-open'); $('#nav').classList.add('search-open'); sBtn.setAttribute('aria-expanded', 'true'); sField.tabIndex = 0; setTimeout(() => sField.focus(), 120); }
-function closeSearch() { search.classList.remove('is-open'); $('#nav').classList.remove('search-open'); sBtn.setAttribute('aria-expanded', 'false'); sField.tabIndex = -1; sField.value = ''; sList.hidden = true; sel = -1; }
-function go(i) {
-  const hit = shown[i]; if (!hit) return;
-  closeSearch();
-  document.querySelector(hit[1])?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-}
-function renderResults() {
-  const q = sField.value.trim().toLowerCase();
-  shown = q ? INDEX.filter(([l, , k]) => (l + ' ' + k).toLowerCase().includes(q)).slice(0, 5) : [];
-  sList.innerHTML = '';
-  shown.forEach(([l], i) => {
-    const li = document.createElement('li'); li.role = 'option'; li.textContent = l;
-    li.addEventListener('pointerdown', (e) => { e.preventDefault(); go(i); });
-    sList.appendChild(li);
-  });
-  sel = shown.length ? 0 : -1;
-  [...sList.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
-  sList.hidden = !shown.length;
-}
-sBtn.addEventListener('click', () => (search.classList.contains('is-open') ? closeSearch() : openSearch()));
-sField.addEventListener('input', renderResults);
-sField.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeSearch(); sBtn.focus(); }
-  else if (e.key === 'Enter') { e.preventDefault(); go(Math.max(sel, 0)); }
-  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    e.preventDefault(); if (!shown.length) return;
-    sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length;
-    [...sList.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
-  }
+/* ---------- Roles: show all ---------- */
+const moreBtn = $('#more-roles');
+const extras = $$('.role--extra');
+moreBtn.addEventListener('click', () => {
+  const open = moreBtn.getAttribute('aria-expanded') !== 'true';
+  extras.forEach((c) => { c.hidden = !open; });
+  moreBtn.setAttribute('aria-expanded', String(open));
+  $('.mag__in', moreBtn).textContent = open ? 'Show fewer' : 'Show all roles';
 });
-document.addEventListener('pointerdown', (e) => { if (!search.contains(e.target) && search.classList.contains('is-open')) closeSearch(); });
 
 /* ---------- How it works: example swap ---------- */
 const EX = {

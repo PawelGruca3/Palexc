@@ -8,7 +8,11 @@ const canvas = document.getElementById('title3d');
 const hero = document.getElementById('top');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+const fail = (err) => { console.warn('3D title unavailable', err); dispatchEvent(new Event('palecx:title-failed')); };
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (err) { fail(err); throw err; }
 renderer.setClearColor(0x000000, 0);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
@@ -16,7 +20,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+try { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; } catch (err) { console.warn('environment map skipped', err); }
 
 const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 camera.position.set(0, 0, 12);
@@ -28,20 +32,12 @@ const fill = new THREE.PointLight(0xdfe7f0, 18, 30, 2);
 fill.position.set(0, 0, 5);
 scene.add(fill);
 
-// Materials follow the theme: polished ice-metal on obsidian, obsidian on ice grey.
-const mat = new THREE.MeshPhysicalMaterial({ metalness: 0.95, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.15 });
-function applyTheme() {
-  const light = document.documentElement.dataset.theme === 'light';
-  mat.color.set(light ? 0x0d0f12 : 0xa3acb8);
-  mat.metalness = light ? 0.7 : 1;
-  mat.roughness = light ? 0.26 : 0.34;
-  mat.clearcoat = light ? 1 : 0.5;
-  mat.envMapIntensity = light ? 1.5 : 0.7;
-  key.intensity = light ? 2.2 : 0.9;
-  fill.intensity = light ? 26 : 10;
-}
-applyTheme();
-addEventListener('themechange', applyTheme);
+// Obsidian metal with a clearcoat: dark letters against the pale sky.
+const mat = new THREE.MeshPhysicalMaterial({
+  color: 0x0d0f12, metalness: 0.7, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 1.5,
+});
+key.intensity = 2.2;
+fill.intensity = 26;
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
 const font = new Font(fontData);
@@ -123,9 +119,10 @@ function render() {
     p.pivot.getWorldPosition(tmp);
     const dx = targetX - tmp.x, dy = targetY - (tmp.y);
     const dz = 6;
-    const yaw = THREE.MathUtils.clamp(Math.atan2(dx, dz) * 0.85, -0.6, 0.6);
-    const pitch = THREE.MathUtils.clamp(-Math.atan2(dy, dz) * 0.85, -0.38, 0.38);
-    const k = 0.07 - i * 0.004;                       // slight lag per letter gives a flowing follow
+    // only a slight tilt (about 7 degrees at most) so the letters stay readable
+    const yaw = THREE.MathUtils.clamp(Math.atan2(dx, dz) * 0.22, -0.12, 0.12);
+    const pitch = THREE.MathUtils.clamp(-Math.atan2(dy, dz) * 0.22, -0.08, 0.08);
+    const k = 0.07 - i * 0.004;
     p.ry += (yaw - p.ry) * k;
     p.rx += (pitch - p.rx) * k;
     p.pivot.rotation.set(p.rx, p.ry, 0);
@@ -144,11 +141,11 @@ function loop() {
   const tick = () => {
     if (!visible || document.hidden) { raf = 0; return; }
     render();
-    if (!ready) { ready = true; canvas.classList.add('is-ready'); }
+    if (!ready) { ready = true; canvas.classList.add('is-ready'); dispatchEvent(new Event('palecx:title-ready')); }
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
 resize();
-if (reduce) { canvas.classList.add('is-ready'); } else { loop(); }
+if (reduce) { canvas.classList.add('is-ready'); dispatchEvent(new Event('palecx:title-ready')); } else { loop(); }

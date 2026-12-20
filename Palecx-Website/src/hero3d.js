@@ -49,7 +49,7 @@ scene.add(rim);
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
 const font = new Font(fontData);
-const TEXT = 'PALECX', SIZE = 1, DEPTH = 0.42;
+const TEXT = 'PALECX', SIZE = 1, DEPTH = 0.16;
 const inner = new THREE.Group();
 const group = new THREE.Group();
 group.add(inner);

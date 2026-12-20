@@ -34,7 +34,7 @@ scene.add(fill);
 
 // Satin silver: soft sheen from the environment alone, no hot spots.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xb1b8c2, metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.4,
+  color: 0xb1b8c2, metalness: 1, roughness: 0.42, clearcoat: 0.24, clearcoatRoughness: 0.5,
 });
 scene.environmentIntensity = 0.2;
 key.intensity = 0.3;

@@ -34,7 +34,7 @@ scene.add(fill);
 
 // Matte ice-grey letters: soft shading, no mirror shine.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0x8d96a1, metalness: 0.1, roughness: 0.8, clearcoat: 0, envMapIntensity: 0.3,
+  color: 0x3f454d, metalness: 0.1, roughness: 0.8, clearcoat: 0, envMapIntensity: 0.3,
 });
 key.intensity = 1.6;
 fill.intensity = 9;
@@ -74,7 +74,7 @@ const worldSize = box.getSize(new THREE.Vector3());
 inner.position.set(-centre.x, -centre.y, 0);
 
 // Fit to the head page: title spans the width and sits in the upper half, behind the figure.
-const TITLE_Y = 0.03;   // title centre sits this fraction of the page height above the middle
+const TITLE_Y = 0.09;   // title centre sits this fraction of the page height above the middle
 let fitScale = 1, fitX = 0, fitY = 0, visW = 1, visH = 1;
 function resize() {
   const w = hero.clientWidth, h = hero.clientHeight;

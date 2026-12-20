@@ -130,6 +130,10 @@ window.PALECX_I18N = {
     d1_t: 'Ein Produkt ausprobieren.',
     d2_t: 'Aufschreiben, was fehlschlägt.',
     d3_t: 'Deinen Bericht von einer zweiten Person prüfen lassen.',
+    pay_k_s: 'Studierende',
+    pay_unc: 'unbestätigt',
+    pay_rng: '€18 bis €25',
+    u_hr: '/Std.',
   },
   it: {
     steps_aria: 'Come funziona', step_apply: 'Candidati', step_qualify: 'Qualificati', step_work: 'Lavora e vieni pagato',
@@ -244,6 +248,10 @@ window.PALECX_I18N = {
     d1_t: 'Provare un prodotto.',
     d2_t: 'Annotare cosa non funziona.',
     d3_t: 'Far rivedere il tuo report a una seconda persona.',
+    pay_k_s: 'Studenti',
+    pay_unc: 'non confermato',
+    pay_rng: 'da €18 a €25',
+    u_hr: '/h',
   },
   pl: {
     steps_aria: 'Jak to działa', step_apply: 'Aplikuj', step_qualify: 'Zakwalifikuj się', step_work: 'Pracuj i zarabiaj',
@@ -358,5 +366,9 @@ window.PALECX_I18N = {
     d1_t: 'Wypróbować produkt.',
     d2_t: 'Zapisać, co zawodzi.',
     d3_t: 'Poddać swój raport sprawdzeniu przez drugą osobę.',
+    pay_k_s: 'Studenci',
+    pay_unc: 'niepotwierdzone',
+    pay_rng: '€18 do €25',
+    u_hr: '/godz.',
   },
 };

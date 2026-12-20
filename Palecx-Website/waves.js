@@ -20,11 +20,11 @@ void main(){
   float a=sin(u.x*5.2+u.y*3.1+t*.35);
   float b=sin(u.y*6.4-u.x*2.3+t*.28+a*1.3);
   float c=sin((u.x+u.y)*3.6-t*.22+b);
-  vec2 d=vec2(a*.5+c*.5,b*.5+a*.3)*.0085;
+  vec2 d=vec2(a*.5+c*.5,b*.5+a*.3)*.021;
   vec2 uv=(u+d-.5)*sc+.5+off;
   vec3 col=texture2D(tex,vec2(uv.x,1.-uv.y)).rgb;
   // Light slides across the folds a little as they move.
-  col*=1.+(b*.5+c*.5)*.12;
+  col*=1.+(b*.5+c*.5)*.28+a*.06;
   gl_FragColor=vec4(col,1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -50,16 +50,16 @@ void main(){
     w = Math.max(1, Math.round(r.width * dpr)); h = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
-    // background-size: cover, centred; the 2% inset keeps the rippled edges inside the picture.
+    // background-size: cover, centred; the 4% inset keeps the rippled edges inside the picture.
     const k = Math.max(w / iw, h / ih), vis = [w / (iw * k), h / (ih * k)];
-    gl.uniform2f(uSc, vis[0] * 0.96, vis[1] * 0.96);
+    gl.uniform2f(uSc, vis[0] * 0.92, vis[1] * 0.92);
     gl.uniform2f(uOff, 0, 0);
   };
   let raf = 0, on = true, t0 = performance.now();
   const frame = (now) => {
     raf = 0;
     if (!on || document.hidden) return;
-    gl.uniform1f(uT, (now - t0) / 1000);
+    gl.uniform1f(uT, (now - t0) / 1000 * 1.8);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     raf = requestAnimationFrame(frame);
   };

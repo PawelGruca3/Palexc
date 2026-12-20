@@ -175,7 +175,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .verify__copy{display:grid;gap:var(--s3);align-content:center}
 .verify__list{display:grid;gap:var(--s2);counter-reset:v}
 .verify__list li{counter-increment:v;display:flex;align-items:baseline;gap:var(--s2);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
-.verify__list li::before{content:"0" counter(v);font:600 11px/1 var(--font);letter-spacing:.14em;color:var(--muted)}
+.verify__list li::before{content:"0" counter(v);font:600 11px/1 var(--font);letter-spacing:.14em;color:var(--red)}
 .verify__stage{display:grid;place-items:center;position:relative;min-height:560px}
 .verify__rings{position:absolute;inset:0;pointer-events:none}
 .verify__rings i{position:absolute;right:12%;top:50%;border:1px solid var(--line);border-radius:50%;translate:50% -50%}

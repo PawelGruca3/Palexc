@@ -133,6 +133,8 @@ ol,ul{list-style:none;padding:0;margin:0}
 
 /* ---------- Head page ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:end;overflow:hidden;padding-bottom:var(--s4);padding-top:calc(var(--s5) * 2);background:var(--bg) url(assets/waves.jpg) center/cover no-repeat}
+.hero__waves{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.hero__waves.is-ready{opacity:1}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:1}
 .hero__title{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease;-webkit-filter:drop-shadow(0 0 40px var(--glow));filter:drop-shadow(0 0 40px var(--glow))}
 .hero__title.is-ready{opacity:1}

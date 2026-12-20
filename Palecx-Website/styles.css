@@ -183,22 +183,20 @@ ol,ul{list-style:none;padding:0;margin:0}
 .phone3d{--a:-172;--w:min(310px,76vw);position:relative;width:var(--w);aspect-ratio:9/18;transform-style:preserve-3d;transform:rotateY(-172deg) rotateX(12deg) scale(.88);will-change:transform}
 .phone3d>*{position:absolute;inset:0;border-radius:46px}
 .rail{background:linear-gradient(180deg,#e9ecf0 0%,#9aa0a9 30%,#c9cdd4 52%,#838993 78%,#d3d7dd 100%);background-size:100% 300%;background-position:0 calc(50% + var(--a)*.35%)}
-.rail:nth-of-type(1){transform:translateZ(-5px)}.rail:nth-of-type(2){transform:translateZ(-3.8px)}.rail:nth-of-type(3){transform:translateZ(-2.6px)}.rail:nth-of-type(4){transform:translateZ(-1.4px)}
-.rail--mid{transform:translateZ(0)!important}
-.rail:nth-of-type(6){transform:translateZ(1.4px)}.rail:nth-of-type(7){transform:translateZ(2.6px)}.rail:nth-of-type(8){transform:translateZ(3.8px)}.rail:nth-of-type(9){transform:translateZ(5px)}
-.phone__side{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#7e848d,#e4e7ec 50%,#9aa0aa)}
-.phone__side--l1{left:-3px;top:17%;height:26px}.phone__side--l2{left:-3px;top:25%;height:46px}
-.phone__side--r{right:-3px;top:23%;height:68px;background:linear-gradient(270deg,#7e848d,#e4e7ec 50%,#9aa0aa)}
+.rail{transform:translateZ(calc((var(--i) - 6) * 1.4px))}
+.phone__side{position:absolute;width:5px;border-radius:2px;background:linear-gradient(90deg,#7e848d,#e4e7ec 50%,#9aa0aa)}
+.phone__side--l1{left:-4px;top:17%;height:26px}.phone__side--l2{left:-4px;top:25%;height:46px}
+.phone__side--r{right:-4px;top:23%;height:68px;background:linear-gradient(270deg,#7e848d,#e4e7ec 50%,#9aa0aa)}
 
 .phone,.phone__back{padding:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:linear-gradient(135deg,#f1f3f6 0%,#b9bec6 22%,#8e949d 48%,#c9cdd4 74%,#9ea4ad 100%);
   box-shadow:inset 0 0 0 1px rgba(60,64,72,.55),inset 0 2px 1px rgba(255,255,255,.9),inset 0 -2px 2px rgba(40,44,52,.45)}
-.phone{transform:translateZ(5.5px)}
+.phone{transform:translateZ(9px)}
 .phone::before,.phone__back::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
   background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.7) 48%,rgba(255,255,255,.12) 56%,transparent 66%);background-size:260% 100%;background-position:calc(50% + var(--a)*1.1%) 0;mix-blend-mode:soft-light}
 
 /* back: matte aluminium with the camera plateau */
-.phone__back{transform:rotateY(180deg) translateZ(5.5px);background:linear-gradient(150deg,#dfe2e7 0%,#b4b9c1 38%,#9aa0a9 62%,#c3c7ce 100%);overflow:hidden}
+.phone__back{transform:rotateY(180deg) translateZ(9px);background:linear-gradient(150deg,#dfe2e7 0%,#b4b9c1 38%,#9aa0a9 62%,#c3c7ce 100%);overflow:hidden}
 .plateau{position:absolute;top:10px;left:10px;right:10px;height:27%;border-radius:36px 36px 26px 26px;
   background:linear-gradient(160deg,#eceef1,#c4c8cf 55%,#aeb3bb);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 4px rgba(50,54,62,.35),0 6px 14px -6px rgba(0,0,0,.5)}
 .lens{position:absolute;width:21%;aspect-ratio:1;border-radius:50%;background:linear-gradient(160deg,#f4f5f7,#8a9099);box-shadow:inset 0 0 0 1px rgba(40,44,52,.4),0 3px 6px -2px rgba(0,0,0,.55)}

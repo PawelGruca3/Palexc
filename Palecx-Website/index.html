@@ -3,205 +3,248 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PALECX — Verified European testers and expert-built eval data</title>
-  <meta name="claude:search" content="Marketing website for PALECX, a two-founder European startup. One-page site with a hero, two service tracks (expert-built AI eval data and structured product testing by verified students and experts), a how-it-works section, principles, FAQ and contact form. Teal and cream editorial look with serif headlines. Also known as a landing page or company homepage.">
-  <meta name="description" content="PALECX supplies AI teams with expert-built eval and gold sets, and gives startups structured product feedback from verified European students and experts.">
-  <meta name="theme-color" content="#0f4c4c">
+  <title>PALECX — Audited evaluation packs for European legal AI</title>
+  <meta name="claude:search" content="Marketing website for PALECX, an early-stage European startup selling lawyer-audited evaluation packs (hard test questions with checkable gold answers, a failure report and provenance) for legal AI, starting with German law. Dark navy and gold editorial design with serif headlines; sections for buyers, how a pack is made, a pilot ladder, a student and lawyer waitlist, FAQ and a contact form. Also known as a landing page or company homepage.">
+  <meta name="description" content="PALECX builds audited evaluation packs for European legal AI: hard questions written by verified students, certified by lawyers, delivered with a failure report and full provenance. German law first.">
+  <meta name="theme-color" content="#0b1f33">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="nav">
+  <header class="nav" id="top">
     <div class="wrap nav__in">
-      <a class="brand" href="#top" aria-label="PALECX home">
-        <img src="favicon.svg" alt="" width="28" height="28">
-        <span>PALECX</span>
-      </a>
+      <a class="wordmark" href="#top" aria-label="PALECX home">PALE<span>C</span>X</a>
       <button class="nav__toggle" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav id="menu" class="nav__links" aria-label="Main">
-        <a href="#tracks">What we do</a>
+        <a href="#problem">The problem</a>
         <a href="#how">How it works</a>
-        <a href="#principles">Principles</a>
+        <a href="#pilots">Pilots</a>
+        <a href="#people">Students &amp; lawyers</a>
         <a href="#faq">FAQ</a>
-        <a class="btn btn--small" href="#contact">Talk to us</a>
+        <a class="btn btn--small" href="#contact" data-role="company">Talk to us</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="ghost" aria-hidden="true">
+        <span>§ 626 BGB — Fristlose Kündigung</span><span>Art. 6 GDPR — lawful basis</span><span>§ 15 KSchG — Kündigungsschutz</span>
+        <span>Art. 10 AI Act — data governance</span><span>§ 35 VwVfG — Verwaltungsakt</span><span>VAT reverse charge — § 13b UStG</span>
+        <span>§ 626 BGB — Fristlose Kündigung</span><span>Art. 6 GDPR — lawful basis</span><span>§ 15 KSchG — Kündigungsschutz</span>
+        <span>Art. 10 AI Act — data governance</span><span>§ 35 VwVfG — Verwaltungsakt</span><span>VAT reverse charge — § 13b UStG</span>
+        <span>§ 626 BGB — Fristlose Kündigung</span><span>Art. 6 GDPR — lawful basis</span><span>§ 15 KSchG — Kündigungsschutz</span>
+        <span>Art. 10 AI Act — data governance</span><span>§ 35 VwVfG — Verwaltungsakt</span><span>VAT reverse charge — § 13b UStG</span>
+      </div>
       <div class="wrap hero__in">
-        <p class="eyebrow">Two founders · Europe · Early pilots open</p>
-        <h1>Real people and expert judgment, <em>on demand</em> for AI and product teams.</h1>
-        <p class="lead">PALECX builds evaluation data that models are actually tested against, and puts your product in front of verified European students and experts who give structured, honest feedback.</p>
+        <p class="eyebrow">Audited evaluation packs · German law first</p>
+        <h1>Experts who <em>teach&nbsp;AI.</em></h1>
+        <p class="lead">Legal AI sounds sure of itself and is wrong where it matters. PALECX writes the hard questions your product fails, has a lawyer certify every answer, and hands you the file and the failure report.</p>
         <div class="hero__cta">
-          <a class="btn" href="#contact">Start a pilot</a>
-          <a class="btn btn--ghost" href="#tracks">See the two tracks</a>
+          <a class="btn btn--gold" href="#contact" data-role="company">Start with a 20-item calibration</a>
+          <a class="btn btn--ghost" href="#how">See how a pack is made</a>
         </div>
+        <p class="hero__note">Early stage. Taking a small number of design-partner pilots.</p>
       </div>
     </section>
 
-    <section class="band" aria-label="At a glance">
-      <ul class="wrap glance">
-        <li><strong>Verified</strong><span>European students and domain experts</span></li>
-        <li><strong>Structured</strong><span>Findings you can act on, not a pile of opinions</span></li>
-        <li><strong>Paid pilots</strong><span>Small, scoped, with a clear definition of done</span></li>
-        <li><strong>Public-contact only</strong><span>We reach out where you invited it</span></li>
-      </ul>
-    </section>
-
-    <section id="tracks" class="section">
-      <div class="wrap">
-        <p class="eyebrow">What we do</p>
-        <h2>Two ways to work with us.</h2>
-        <p class="section__lead">Pick the one that matches the problem you have today. Some teams need both.</p>
-
-        <div class="cards">
-          <article class="card" id="data">
-            <span class="tag">Track 1</span>
-            <h3>Data &amp; eval</h3>
-            <p>For AI companies, LegalTech teams, labs and platforms that need to know whether a model is good, not just fluent.</p>
-            <ul class="ticks">
-              <li>Gold sets written and checked by domain experts</li>
-              <li>Eval and test sets built around your use case</li>
-              <li>Failure reports: where the model breaks, with examples</li>
-              <li>Training data with documented provenance</li>
-            </ul>
-            <p class="card__note"><strong>Early example:</strong> German-law gold sets. It is where we started, not where we stop.</p>
-            <a class="link" href="#contact">Ask for a sample →</a>
-          </article>
-
-          <article class="card" id="testing">
-            <span class="tag">Track 2</span>
-            <h3>Product testing</h3>
-            <p>For startups that want real people to use the product, say what confused them, and show where they dropped off.</p>
-            <ul class="ticks">
-              <li>Verified European students and experts as testers</li>
-              <li>Tasks written for your product and your audience</li>
-              <li>Structured feedback: what happened, why, how serious</li>
-              <li>Prioritised findings you can take straight to your backlog</li>
-            </ul>
-            <p class="card__note"><strong>Good fit:</strong> pre-launch and early-stage products asking for testers and honest feedback.</p>
-            <a class="link" href="#contact">Book a test round →</a>
-          </article>
+    <!-- PROBLEM -->
+    <section id="problem" class="section">
+      <div class="wrap problem">
+        <div class="stat">
+          <p class="stat__num">1<i>in</i>6</p>
+          <p class="stat__text">or more answers contained a hallucination, in legal AI research tools built specifically for lawyers.</p>
+          <p class="stat__src">Magesh et al., Stanford RegLab / HAI (2024; J. Empirical Legal Studies, 2025)</p>
         </div>
-      </div>
-    </section>
-
-    <section id="how" class="section section--tint">
-      <div class="wrap">
-        <p class="eyebrow">How it works</p>
-        <h2>From first message to usable results.</h2>
-        <ol class="steps">
-          <li>
-            <h3>Talk</h3>
-            <p>A short call or a written brief. We ask what decision the results should help you make.</p>
-          </li>
-          <li>
-            <h3>Sample</h3>
-            <p>You see a small piece of the real work first: a slice of an eval set, or a pilot task list.</p>
-          </li>
-          <li>
-            <h3>Paid pilot</h3>
-            <p>Scoped, time-boxed, with agreed output and price. Early pilots exist so both sides learn quickly.</p>
-          </li>
-          <li>
-            <h3>Deliver</h3>
-            <p>Clean files and a written summary. If it was useful, we repeat or move to a license.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="principles" class="section">
-      <div class="wrap split">
         <div>
-          <p class="eyebrow">Principles</p>
-          <h2>How we work, in plain words.</h2>
-          <p class="section__lead">Small team, so the rules are simple and we keep them.</p>
+          <p class="eyebrow">The problem</p>
+          <h2>Fluent is not the same as <em>correct.</em></h2>
+          <ul class="rows">
+            <li><h3>Mistakes hide in expert fields</h3><p>In law a wrong answer reads right to anyone who isn't a specialist. Invented citations and missed local exceptions are the typical failures.</p></li>
+            <li><h3>German and EU law is local</h3><p>Generic English benchmarks don't test jurisdiction-specific rules, statute numbers or procedure. Your users' questions do.</p></li>
+            <li><h3>AI can't grade itself</h3><p>An LLM judge can't tell you whether a legal answer is true. A qualified person has to sign it.</p></li>
+          </ul>
         </div>
-        <dl class="principles">
-          <div>
-            <dt>Verified people</dt>
-            <dd>Testers and experts are checked before they work on your project.</dd>
-          </div>
-          <div>
-            <dt>Public contact only</dt>
-            <dd>We use public business contacts, public posts or introductions. No guessed personal emails, no bulk DMs, and an easy opt-out every time.</dd>
-          </div>
-          <div>
-            <dt>Honest scope</dt>
-            <dd>We say what a pilot can and cannot tell you. An estimate is not a contract, and we do not dress one up as the other.</dd>
-          </div>
-          <div>
-            <dt>Your data stays yours</dt>
-            <dd>What you share is used for your project and nothing else.</dd>
-          </div>
-        </dl>
       </div>
     </section>
 
-    <section id="faq" class="section section--tint">
+    <!-- WHAT YOU GET -->
+    <section class="section section--sand" aria-labelledby="get-h">
+      <div class="wrap get">
+        <div>
+          <p class="eyebrow">What you get</p>
+          <h2 id="get-h">A pack you can <em>test against.</em></h2>
+          <p class="section__lead">One finished set of hard items for your product, with everything you need to run it, read it and trust it.</p>
+          <ul class="ticks">
+            <li><strong>Item file (JSON / CSV).</strong> Question, gold answer, primary statute cite, difficulty tag and a short rationale.</li>
+            <li><strong>Failure report.</strong> Where your model broke, grouped by error type, with examples.</li>
+            <li><strong>Provenance sheet.</strong> Who drafted, who peer-reviewed and who audited each item.</li>
+            <li><strong>Import-ready format</strong> for your eval harness, on request.</li>
+          </ul>
+        </div>
+        <figure class="item" aria-label="Illustrative example of one item">
+          <figcaption><span>Item 17</span><span class="badge">Illustrative example</span></figcaption>
+          <blockquote>“An employee sits on the youth representation. Can the employer dismiss them with normal notice during a restructuring?”</blockquote>
+          <dl>
+            <div class="bad"><dt>✕ AI said</dt><dd>“Yes, with the normal notice period.”</dd></div>
+            <div><dt>Reviewer flag</dt><dd>Misses the special protection for youth representatives (§ 15 KSchG).</dd></div>
+            <div class="good"><dt>✓ Gold answer</dt><dd><strong>Normally no — ordinary dismissal is excluded.</strong></dd></div>
+            <div><dt>Certified by</dt><dd>Qualified lawyer (Volljurist)</dd></div>
+          </dl>
+        </figure>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section id="how" class="section section--navy">
+      <div class="wrap">
+        <p class="eyebrow eyebrow--mint">How a pack is made</p>
+        <h2>Students write. Lawyers certify. <em>You get the file.</em></h2>
+        <ol class="chain">
+          <li><span>01</span><h3>Brief &amp; seeds</h3><p>You tell us the domain and share about ten anonymised failures. We rewrite from them, so items hit your product, not exam trivia.</p></li>
+          <li><span>02</span><h3>Student draft</h3><p>Screened, verified European students draft the question, the answer and the citation, before ever seeing a model answer.</p></li>
+          <li><span>03</span><h3>Blind peer review</h3><p>A second student scores and fixes each item without knowing the answer. Hidden known-good items catch careless review.</p></li>
+          <li class="is-key"><span>04</span><h3>Lawyer audit</h3><p>A Referendar or lawyer checks the gold answer against the law and certifies it, or sends it back.</p></li>
+          <li><span>05</span><h3>Report &amp; provenance</h3><p>We run the items against your product, classify the misses and record who did what.</p></li>
+          <li><span>06</span><h3>Delivery</h3><p>JSON/CSV, failure report and provenance, with acceptance tests agreed up front.</p></li>
+        </ol>
+        <p class="chain__note">AI helps with format checks. It never certifies legal truth. <em>People give the judgement.</em></p>
+      </div>
+    </section>
+
+    <!-- PILOTS -->
+    <section id="pilots" class="section">
+      <div class="wrap">
+        <p class="eyebrow">Pilots</p>
+        <h2>Start small. <em>Prove it on your own product.</em></h2>
+        <p class="section__lead">Fixed scope, fixed price quoted before work starts, deposit on signing. Packs are priced per accepted item.</p>
+        <div class="ladder">
+          <article class="step">
+            <span class="step__n">20</span>
+            <h3>Calibration</h3>
+            <p>A small taste test to check quality and fit before you commit to a full pack.</p>
+          </article>
+          <article class="step">
+            <span class="step__n">100</span>
+            <h3>Pilot</h3>
+            <p>A first real pack for a single domain, when you want to move with less volume.</p>
+          </article>
+          <article class="step step--lead">
+            <span class="step__tag">Most teams start here</span>
+            <span class="step__n">200</span>
+            <h3>Pilot A</h3>
+            <p>The default pilot: enough items to measure your failure rate and prioritise fixes.</p>
+          </article>
+          <article class="step">
+            <span class="step__n">300</span>
+            <h3>Extended pilot</h3>
+            <p>Larger coverage once reviewer capacity for your delivery window is confirmed.</p>
+          </article>
+        </div>
+        <div class="two">
+          <div>
+            <h3>What we ask from you</h3>
+            <ul class="ticks">
+              <li>About ten anonymised failed conversations, plus must-cover topics</li>
+              <li>Permission to run your model against candidate items (optional but useful)</li>
+              <li>A named person who signs the statement of work</li>
+            </ul>
+          </div>
+          <div>
+            <h3>What we commit to</h3>
+            <ul class="ticks">
+              <li>Typical turnaround of 3–6 weeks once seeds and reviewers are set</li>
+              <li>A delivery date only after reviewer capacity is confirmed</li>
+              <li>EU-based processing, IP assigned to you, no training on your prompts without written consent</li>
+            </ul>
+          </div>
+        </div>
+        <p class="fine">Starting with German employment and related law. Medicine follows. Other EU languages and jurisdictions come once the first packs have proven out.</p>
+      </div>
+    </section>
+
+    <!-- PEOPLE -->
+    <section id="people" class="section section--sand">
+      <div class="wrap">
+        <p class="eyebrow">Students &amp; lawyers</p>
+        <h2>Your degree knows things <em>AI doesn't.</em></h2>
+        <p class="section__lead">We're building a verified bench of European students and legal professionals. Join the waitlist and we'll be in touch as projects open.</p>
+        <div class="people">
+          <article class="who">
+            <h3>Students</h3>
+            <p>Help test European AI products. Write hard domain questions with sources and peer-review other students' work.</p>
+            <ul class="ticks">
+              <li>Paid per accepted item: about €5–8 per draft, €2–3 per peer review</li>
+              <li>Expected €12–18 an hour effective <em>when tasks are available</em></li>
+              <li>Not a guaranteed hourly wage and no promised weekly hours</li>
+              <li>You need to be an enrolled student in the EU, with strong writing and subject knowledge</li>
+              <li>Screening is three short tasks (about 45 minutes)</li>
+            </ul>
+            <a class="btn btn--small btn--dark" href="#contact" data-role="student">Join the student waitlist</a>
+          </article>
+          <article class="who">
+            <h3>Referendare &amp; lawyers</h3>
+            <p>Check gold answers against the law, spot-check sources and certify what ships. Remote, in German law first.</p>
+            <ul class="ticks">
+              <li>Roughly 10 minutes per item on a first pass</li>
+              <li>Fee around €100 an hour, depending on the project</li>
+              <li>Freelance statement of work with clear deliverables</li>
+              <li>Short unpaid qualification test first</li>
+              <li>Referendare, Assessoren and Rechtsanwälte welcome</li>
+            </ul>
+            <a class="btn btn--small btn--dark" href="#contact" data-role="lawyer">Join the reviewer list</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
       <div class="wrap faq">
         <div>
           <p class="eyebrow">FAQ</p>
-          <h2>Questions people ask first.</h2>
+          <h2>Questions teams ask <em>first.</em></h2>
         </div>
         <div>
-          <details>
-            <summary>Who are the testers and experts?</summary>
-            <p>Verified students and professionals based in Europe. For eval work we match domain to task, for example legal experts for legal data.</p>
-          </details>
-          <details>
-            <summary>What does a pilot cost?</summary>
-            <p>It depends on scope. We quote a fixed price before work starts, so there are no surprises. Tell us your goal and timeline and we will propose a size.</p>
-          </details>
-          <details>
-            <summary>Can we see something before we commit?</summary>
-            <p>Yes. A sample is the normal first step, either a slice of an eval set or a draft test plan for your product.</p>
-          </details>
-          <details>
-            <summary>Do you only work on legal AI?</summary>
-            <p>No. German-law gold sets are an early example. The method applies to any domain where expert judgment decides what “correct” means.</p>
-          </details>
-          <details>
-            <summary>How do you contact people?</summary>
-            <p>Only through contact details people made public for that purpose, or through introductions. If you do not want to hear from us, say so and we stop.</p>
-          </details>
+          <details><summary>Why students at all?</summary><p>Students lower cost and raise throughput compared with paying a lawyer to draft every item from scratch. You are paying for trust in the answer, so a qualified lawyer certifies the gold answers before anything ships.</p></details>
+          <details><summary>Can't we just have our own lawyers do this?</summary><p>You can. Teams without a data-ops function often find it slow and costly. We bring a screened student bench, templates, blind review and a failure report, so your lawyers don't have to invent every item.</p></details>
+          <details><summary>Do you need access to our model?</summary><p>It helps. Running your model lets us drop items it already gets right and focus on real failures. If you can't share access, we work from your anonymised failures and topic list.</p></details>
+          <details><summary>What data do you handle?</summary><p>By default, public statutes, synthetic cases and anonymised failures. We don't take real client or patient files unless separately contracted. Processing is EU-based.</p></details>
+          <details><summary>Is it only German law?</summary><p>German employment and related law comes first, with medicine next. Other EU languages and jurisdictions follow as capacity grows.</p></details>
+          <details><summary>What does a pack cost?</summary><p>It depends on the number of items and the audit depth. We quote a fixed price before work starts, with a deposit on signing. <a href="#contact" data-role="company">Tell us the scope</a> and we'll send a proposal.</p></details>
+          <details><summary>Do you run a marketplace?</summary><p>No. We deliver finished, audited packs. Hourly expert placement is not the product.</p></details>
         </div>
       </div>
     </section>
 
+    <!-- CONTACT -->
     <section id="contact" class="section cta">
       <div class="wrap cta__in">
         <div>
-          <p class="eyebrow eyebrow--light">Contact</p>
-          <h2>Tell us what you need to find out.</h2>
-          <p class="section__lead">A few lines is enough. We reply personally, usually within two working days.</p>
+          <p class="eyebrow eyebrow--mint">Contact</p>
+          <h2>Tell us where your <em>AI fails.</em></h2>
+          <p class="section__lead">A few lines is enough. We reply personally. If you're a student or lawyer, pick your role and say what you study or practise.</p>
         </div>
         <form id="contact-form" class="form" novalidate>
-          <label>Name
-            <input name="name" autocomplete="name" required>
-          </label>
-          <label>Email
-            <input name="email" type="email" autocomplete="email" required>
-          </label>
-          <label>I am interested in
-            <select name="track">
-              <option>Data &amp; eval</option>
-              <option>Product testing</option>
-              <option>Both / not sure</option>
+          <label>I am a
+            <select name="role" id="role">
+              <option value="company">Company / product team</option>
+              <option value="student">Student</option>
+              <option value="lawyer">Referendar / lawyer</option>
+              <option value="other">Something else</option>
             </select>
           </label>
-          <label>What do you want to learn?
-            <textarea name="message" rows="4" required></textarea>
-          </label>
-          <button class="btn btn--light" type="submit">Send message</button>
+          <label>Name <input name="name" autocomplete="name" required></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required></label>
+          <label id="org-label">Company and product <input name="org" autocomplete="organization"></label>
+          <label id="msg-label">What should we test? <textarea name="message" rows="4" required></textarea></label>
+          <button class="btn btn--gold" type="submit">Send message</button>
           <p class="form__note" id="form-note" role="status" aria-live="polite">This opens your email app with the message filled in. Or write to <span id="mail-text">hello@palecx.example</span>.</p>
         </form>
       </div>
@@ -210,8 +253,8 @@
 
   <footer class="footer">
     <div class="wrap footer__in">
-      <span class="brand brand--foot"><img src="favicon.svg" alt="" width="24" height="24"> PALECX</span>
-      <span>© <span id="year">2026</span> PALECX. Built in Europe.</span>
+      <a class="wordmark wordmark--foot" href="#top">PALE<span>C</span>X</a>
+      <span>© <span id="year">2026</span> PALECX · Based in Germany</span>
     </div>
   </footer>
 

@@ -152,7 +152,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 }
 
 /* ---------- Roles ---------- */
-.role{display:grid;grid-template-rows:auto 1fr auto;gap:var(--s3);padding:var(--s3);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.role{display:grid;grid-template-rows:auto 1fr auto auto;gap:var(--s3);padding:var(--s3);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .role:hover{transform:translateY(-4px)}
 .role[hidden]{display:none}
 .role__txt{display:grid;gap:var(--s1);align-content:start}
@@ -346,6 +346,36 @@ ol,ul{list-style:none;padding:0;margin:0}
 @media (max-width:900px){
   .co__checks{grid-template-columns:1fr}
   .co__checks--two{grid-template-columns:1fr}
+}
+
+/* ---------- Role pages ---------- */
+.nav--static .tab.is-active{background:rgba(255,255,255,.14)}
+.rp{padding:calc(var(--s5) + var(--s3)) 0 var(--s5)}
+.rp__head{display:grid;gap:var(--s2);justify-items:start;margin-bottom:var(--s3)}
+.rp__back{transition:color .2s ease}
+.rp__back:hover{color:var(--text)}
+.rp__main{display:grid;gap:var(--s4);align-content:start}
+.rp__sec{display:grid;gap:var(--s2);padding-bottom:var(--s4);border-bottom:1px solid var(--line)}
+.rp__sec:last-child{border-bottom:0;padding-bottom:0}
+.rp__list{display:grid;gap:var(--s1)}
+.rp__list li{position:relative;padding-left:var(--s3)}
+.rp__list li::before{content:"";position:absolute;left:0;top:.7em;width:10px;height:2px;background:var(--red)}
+.rp__steps{display:grid;gap:var(--s3)}
+.rp__steps li{display:grid;grid-template-columns:28px 1fr;gap:var(--s2);align-items:baseline}
+.rp__n{color:var(--red);letter-spacing:.14em}
+.rp__side{position:sticky;top:calc(var(--s5) - var(--s1));align-self:start;display:grid;gap:var(--s3);padding:var(--s4)}
+.rp__pay{display:grid;gap:var(--s1)}
+.rp__facts{display:grid;margin:0;border-top:1px solid var(--line)}
+.rp__facts div{display:grid;grid-template-columns:auto 1fr;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.rp__facts dd{margin:0;text-align:right}
+.rp__side .btn{width:100%}
+.role__more{display:flex;align-items:center;gap:var(--s1);transition:color .25s ease}
+.role__more::after{content:"\2192";transition:transform .3s var(--ease)}
+.role:hover .role__more{color:var(--text)}
+.role:hover .role__more::after{transform:translateX(4px);color:var(--red)}
+@media (max-width:900px){
+  .rp__head{order:-2}
+  .rp__side{order:-1;position:static;padding:var(--s3);margin-bottom:var(--s2)}
 }
 
 /* ---------- Legal pages ---------- */

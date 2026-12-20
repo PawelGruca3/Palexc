@@ -274,6 +274,8 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-role]');
   if (a) setRole(a.dataset.role);
 });
+const roleParam = new URLSearchParams(location.search).get('role');
+if (roleParam === 'work' || roleParam === 'company') setRole(roleParam);
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   let ok = true;

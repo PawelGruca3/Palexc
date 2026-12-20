@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes one detail page per role (role-<slug>.html) and links the role cards in index.html.
+"""Writes one detail page per role (role-<slug>.html). The role links in index.html are written by hand.
 Run from the site folder: python3 tools/build-roles.py"""
 import re, html
 
@@ -153,14 +153,4 @@ def page(slug, nk, name, tk, tag, typ, who, pay):
 for r in ROLES:
     open(f'role-{r[0]}.html', 'w', encoding='utf-8').write(page(*r))
 
-# link the cards in index.html (idempotent)
-for slug, nk, *_ in ROLES:
-    pat = re.compile(r'<a class="(c-4 role neu)" href="[^"]*"(?: data-role="work")?>(\s*<div class="role__top"><h3 class="t-title" data-i18n="%s">)' % nk)
-    idx, n = pat.subn(lambda m: f'<a class="{m.group(1)}" href="role-{slug}.html">{m.group(2)}', idx)
-    assert n == 1, (slug, n)
-idx = re.sub(r'(<div class="role__pay">.*?</div>)(\n        </a>)', lambda m: m.group(1) + ('' if 'role__more' in m.group(1) else '') + m.group(2), idx, flags=re.S)
-if 'role__more' not in idx:
-    idx = re.sub(r'(<div class="role__pay">(?:(?!</div>).)*</div>)(\n        </a>)',
-                 r'\1\n          <span class="role__more t-label muted" data-i18n="rp_view">View role</span>\2', idx, flags=re.S)
-open('index.html', 'w', encoding='utf-8').write(idx)
-print('ok', len(ROLES), idx.count('role__more'))
+print('ok', len(ROLES))

@@ -34,10 +34,10 @@ scene.add(fill);
 
 // Satin silver: soft sheen from the environment alone, no hot spots.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xb1b8c2, metalness: 1, roughness: 0.42, clearcoat: 0.24, clearcoatRoughness: 0.5,
+  color: 0xa3aab4, metalness: 1, roughness: 0.42, clearcoat: 0.24, clearcoatRoughness: 0.5,
 });
-scene.environmentIntensity = 0.2;
-key.intensity = 0.3;
+scene.environmentIntensity = 0.17;
+key.intensity = 0.2;
 fill.intensity = 0;
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
@@ -135,7 +135,7 @@ function render() {
     p.pivot.position.y = -(1 - intro) * 0.9;
     p.pivot.scale.setScalar(0.7 + 0.3 * intro);
   });
-  key.position.set(targetX * 0.5 + 2, targetY * 0.5 + 3, 7);
+  key.position.set(targetX * 0.3 + 2, targetY * 0.3 + 3, 7);
   fill.position.set(targetX * 0.7, targetY * 0.7, 5);
   renderer.render(scene, camera);
 }

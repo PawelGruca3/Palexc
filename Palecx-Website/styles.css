@@ -155,11 +155,11 @@ ol,ul{list-style:none;padding:0;margin:0}
 .role{display:grid;grid-template-rows:auto 1fr auto;gap:var(--s2);padding:var(--s3);min-height:200px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .role:hover{transform:translateY(-4px)}
 .role[hidden]{display:none}
+#roles .head{margin-bottom:var(--s2)}
 .role__pay{display:grid;gap:4px;align-self:end}
 .role__amt{white-space:nowrap;font-size:clamp(24px,2.7vw,34px)}
 .role__amt--txt{font-size:inherit;white-space:normal}
 .role__unit{font-weight:600}
-.role--wide{grid-column:1/-1;min-height:0}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .role__top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
 .tag{flex:none;padding:4px var(--s1);border-radius:6px;background:rgba(255,255,255,.07);color:var(--muted)}

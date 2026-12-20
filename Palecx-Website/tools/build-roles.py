@@ -155,7 +155,7 @@ for r in ROLES:
 
 # link the cards in index.html (idempotent)
 for slug, nk, *_ in ROLES:
-    pat = re.compile(r'<a class="(c-4 role neu(?: role--wide)?)" href="[^"]*"(?: data-role="work")?>(\s*<div class="role__top"><h3 class="t-title" data-i18n="%s">)' % nk)
+    pat = re.compile(r'<a class="(c-4 role neu)" href="[^"]*"(?: data-role="work")?>(\s*<div class="role__top"><h3 class="t-title" data-i18n="%s">)' % nk)
     idx, n = pat.subn(lambda m: f'<a class="{m.group(1)}" href="role-{slug}.html">{m.group(2)}', idx)
     assert n == 1, (slug, n)
 idx = re.sub(r'(<div class="role__pay">.*?</div>)(\n        </a>)', lambda m: m.group(1) + ('' if 'role__more' in m.group(1) else '') + m.group(2), idx, flags=re.S)

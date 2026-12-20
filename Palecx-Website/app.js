@@ -101,17 +101,6 @@ function spy() {
 addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true });
 spy();
 
-/* ---------- Roles: show all ---------- */
-const moreBtn = $('#more-roles');
-const extras = $$('.role--extra');
-moreBtn.addEventListener('click', () => {
-  const open = moreBtn.getAttribute('aria-expanded') !== 'true';
-  extras.forEach((c) => { c.hidden = !open; });
-  moreBtn.setAttribute('aria-expanded', String(open));
-  moreBtn.dataset.i18n = open ? 'show_less' : 'show_all';
-  applyLang();
-});
-
 /* ---------- Verification: the phone turns from its back to its front, then the app runs ---------- */
 const verify = $('#verify');
 const phone = $('.phone', verify);

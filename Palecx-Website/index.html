@@ -265,14 +265,16 @@
           <h2 class="t-headline" data-i18n="contact_h">Start here.</h2>
         </div>
         <div class="c-7">
-          <form class="form neu" id="contact-form" novalidate>
+          <form class="form" id="contact-form" novalidate>
             <div class="tabs tabs--solid" data-tabs role="tablist" aria-label="I want to" id="role-tabs">
               <span class="tabs__glide" aria-hidden="true"></span>
               <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-role-tab="work" data-magnetic data-i18n="tab_work">Work with us</button>
               <button class="tab t-label" type="button" role="tab" aria-selected="false" data-role-tab="company" data-magnetic data-i18n="tab_company">Test my AI</button>
             </div>
-            <label class="t-label muted"><span data-i18n="f_name">Name</span> <input class="t-body neu-in" name="name" autocomplete="name" required></label>
-            <label class="t-label muted"><span data-i18n="f_email">Email</span> <input class="t-body neu-in" name="email" type="email" autocomplete="email" required></label>
+            <div class="form__row">
+              <label class="t-label muted"><span data-i18n="f_name">Name</span> <input class="t-body neu-in" name="name" autocomplete="name" required></label>
+              <label class="t-label muted"><span data-i18n="f_email">Email</span> <input class="t-body neu-in" name="email" type="email" autocomplete="email" required></label>
+            </div>
             <label class="t-label muted"><span id="org-label" data-i18n="f_org_work">Field of study or profession</span> <input class="t-body neu-in" name="org" required></label>
             <label class="t-label muted" id="msg-wrap" hidden><span data-i18n="f_msg">What should we test?</span> <textarea class="t-body neu-in" name="message" rows="3"></textarea></label>
             <button class="btn btn--ring t-label" type="submit" data-magnetic data-i18n="send">Send</button>

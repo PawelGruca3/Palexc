@@ -285,12 +285,27 @@ ol,ul{list-style:none;padding:0;margin:0}
 .faq details p{margin-top:var(--s2);color:var(--muted);max-width:56ch}
 
 /* ---------- Form ---------- */
-.form{display:grid;gap:var(--s3);padding:var(--s4)}
-.form label{display:grid;gap:var(--s1)}
-.form input,.form textarea{width:100%;padding:var(--s2) var(--s2);color:var(--text);resize:vertical}
-.form input::placeholder{color:var(--muted)}
-.form [aria-invalid="true"]{outline:2px solid var(--muted);outline-offset:2px}
-.form .btn{justify-self:start}
+.form{display:grid;gap:var(--s2);padding:var(--s3);border-radius:28px;
+  background:linear-gradient(165deg,#141518 0%,#0b0c0e 60%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.05),0 40px 70px -40px #000,0 0 0 1px rgba(0,0,0,.6)}
+.form .tabs--solid{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border-radius:16px}
+.form .tabs--solid .tabs__glide{border-radius:12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px -8px #000}
+.form__row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+/* every field is one soft rounded box: small label on top, the input underneath */
+.form label{position:relative;display:grid;gap:6px;padding:14px var(--s2) 12px;border-radius:20px;overflow:hidden;cursor:text;
+  background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .25s ease,box-shadow .25s ease}
+.form label::after{content:"";position:absolute;left:var(--s2);right:var(--s2);bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.form label:hover{background:rgba(255,255,255,.06)}
+.form label:focus-within{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 10px 30px -18px rgba(0,0,0,.9)}
+.form label:focus-within::after{transform:scaleX(1)}
+.form label:has([aria-invalid="true"]){box-shadow:inset 0 0 0 1px rgba(225,6,0,.65)}
+.form input,.form textarea{width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;color:var(--text);resize:vertical;font-size:16px}
+.form textarea{min-height:112px}
+.form input::placeholder,.form textarea::placeholder{color:var(--muted)}
+.form input:-webkit-autofill{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 100px #1a1b1e inset;caret-color:var(--text)}
+.form [aria-invalid="true"]{outline:0}
+.form .btn{justify-self:stretch;width:100%;margin-top:var(--s1)}
+.form #form-note{text-align:center;min-height:1.4em}
 .form label[hidden]{display:none}
 
 /* ---------- Footer ---------- */
@@ -319,7 +334,8 @@ ol,ul{list-style:none;padding:0;margin:0}
 }
 @media (max-width:560px){
   .c-3{grid-column:1/-1}
-  .form{padding:var(--s3)}
+  .form{padding:var(--s2)}
+  .form__row{grid-template-columns:1fr}
   .footer__r{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){

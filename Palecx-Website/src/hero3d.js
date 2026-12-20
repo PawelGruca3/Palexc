@@ -124,9 +124,9 @@ function render() {
     p.pivot.getWorldPosition(tmp);
     const dx = targetX - tmp.x, dy = targetY - (tmp.y);
     // Each letter turns by its own amount: the farther it is from the cursor, the more it turns toward it.
-    // A letter right under the cursor stays square; letters far away lean in (soft limit, about 7 degrees).
-    const yaw = Math.tanh(dx / (visW * 0.2)) * 0.122;
-    const pitch = -Math.tanh(dy / (visH * 0.35)) * 0.056;
+    // A letter right under the cursor stays square; letters far away lean in (soft limit, about 2 degrees).
+    const yaw = Math.tanh(dx / (visW * 0.2)) * 0.035;
+    const pitch = -Math.tanh(dy / (visH * 0.35)) * 0.017;
     const k = 0.07 - i * 0.004;
     p.ry += (yaw - p.ry) * k;
     p.rx += (pitch - p.rx) * k;

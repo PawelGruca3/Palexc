@@ -21,7 +21,7 @@
   --line:rgba(255,255,255,.09);
   --nd:rgba(0,0,0,.85); --nl:rgba(255,255,255,.055);
   --glass:rgba(10,11,13,.8); --glass-line:rgba(255,255,255,.18); --glass-hi:rgba(255,255,255,.22); --glass-lo:rgba(0,0,0,.35);
-  --glow:rgba(190,202,218,.16);
+  --glow:rgba(212,173,98,.2);
   --on-btn:#e8ecf0;
 }
 
@@ -95,8 +95,16 @@ ol,ul{list-style:none;padding:0;margin:0}
 .btn{display:inline-grid;place-items:center;min-height:48px;padding:0 var(--s3);border:0;border-radius:var(--s2);background:var(--surf);color:var(--on-btn);
   box-shadow:8px 8px 18px var(--nd),-6px -6px 14px var(--nl);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px;transition:box-shadow .2s ease,transform .18s ease-out}
 .btn:active{box-shadow:inset 4px 4px 10px var(--nd),inset -3px -3px 8px var(--nl)}
-.btn--red{background:var(--red);color:#fff;box-shadow:8px 8px 18px var(--nd),-4px -4px 12px var(--nl)}
-.btn--red:active{box-shadow:inset 4px 4px 10px rgba(0,0,0,.4)}
+/* outline button: a bright arc rests on the rim; on hover a red arc slides around it */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.btn--ring{position:relative;min-height:56px;padding:0 var(--s4);border-radius:999px;background:#000;box-shadow:none;outline:0;isolation:isolate;color:#fff}
+.btn--ring::before,.btn--ring::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn--ring::before{background:conic-gradient(from 225deg,rgba(255,255,255,.06),rgba(255,255,255,.95) 50%,rgba(255,255,255,.06) 100%)}
+.btn--ring::after{background:conic-gradient(from var(--a),transparent 0 50%,rgba(225,6,0,.3) 70%,var(--red) 96%,transparent 100%);opacity:0;transition:opacity .35s ease}
+.btn--ring:hover::after,.btn--ring:focus-visible::after{opacity:1;animation:ring 1.6s linear infinite}
+.btn--ring:active{box-shadow:none}
+@keyframes ring{to{--a:360deg}}
 [data-magnetic],.btn{transform:translate(var(--mx,0),var(--my,0))}
 .mag__in{display:inline-grid;place-items:center;transform:translate(var(--lx,0),var(--ly,0));transition:transform .18s ease-out;pointer-events:none}
 .is-magnet{transition:transform .1s linear,box-shadow .2s ease!important}
@@ -107,7 +115,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:1}
 .hero__title{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease;-webkit-filter:drop-shadow(0 0 40px var(--glow));filter:drop-shadow(0 0 40px var(--glow))}
 .hero__title.is-ready{opacity:1}
-.hero__fallback{display:none;position:absolute;left:0;right:0;top:30%;text-align:center;color:#7d858f;text-shadow:0 0 40px var(--glow);pointer-events:none}
+.hero__fallback{display:none;position:absolute;left:0;right:0;top:30%;text-align:center;color:#c9a45c;text-shadow:0 0 40px var(--glow);pointer-events:none}
 .no-webgl .hero__fallback{display:block}
 .no-webgl .hero__title{display:none}
 /* the figure never moves and is fully opaque; it sits in front of the title */

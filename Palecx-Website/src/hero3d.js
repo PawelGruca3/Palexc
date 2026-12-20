@@ -32,12 +32,13 @@ const fill = new THREE.PointLight(0xdfe7f0, 18, 30, 2);
 fill.position.set(0, 0, 5);
 scene.add(fill);
 
-// Matte ice-grey letters: soft shading, no mirror shine.
+// Satin gold: soft sheen from the environment alone, no hot spots.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0x3f454d, metalness: 0.1, roughness: 0.8, clearcoat: 0, envMapIntensity: 0.3,
+  color: 0xd4ad62, metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.4,
 });
-key.intensity = 1.6;
-fill.intensity = 9;
+scene.environmentIntensity = 0.25;
+key.intensity = 0.3;
+fill.intensity = 0;
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
 const font = new Font(fontData);
@@ -78,7 +79,10 @@ const TITLE_Y = 0.09;   // title centre sits this fraction of the page height ab
 let fitScale = 1, fitX = 0, fitY = 0, visW = 1, visH = 1;
 function resize() {
   const w = hero.clientWidth, h = hero.clientHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  // Supersample: always render at least 2x (capped by pixel count) so the letter edges stay crisp even on 1x screens.
+  let pr = Math.min(Math.max(devicePixelRatio || 1, 2), 3);
+  while (pr > 1 && w * h * pr * pr > 9e6) pr -= 0.25;
+  renderer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();

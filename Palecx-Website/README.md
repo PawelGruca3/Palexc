@@ -13,7 +13,7 @@ Open http://127.0.0.1:8765
 
 ## Before launch
 - `app.js`: set `CONTACT_EMAIL` (currently a placeholder).
-- `assets/hero.png`: cut-out of the supplied figure (BiRefNet matte via rembg; the head contour is smoothed, torso filled). It is opaque and does not move. `assets/waves.jpg` is the head-page background (3840x2160, AI-upscaled from the supplied image with EDSR x4 and darkened). 
+- `assets/hero.png`: cut-out of the supplied figure (BiRefNet matte via rembg; the head contour is smoothed, torso filled). It is opaque and does not move. `assets/waves.jpg` is the head-page background (3840x2160, upscaled from the supplied 2000px image, sharpened lightly and darkened). 
 - Roles: the three Finance cards (shown under "Show all roles") reuse the general rates. Confirm or remove.
 - Check claims: language status ("Now"/"Soon"), pay lines, ~EUR 100/h auditor rate, CODE University line.
 

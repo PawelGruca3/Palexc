@@ -85,7 +85,7 @@ menuBtn.addEventListener('click', () => {
 menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
 
 /* ---------- Scroll spy for the nav tabs ---------- */
-const spyMap = { roles: 'roles', verify: 'roles', team: 'team', faq: 'faq', contact: 'contact' };
+const spyMap = { roles: 'roles', verify: 'roles', companies: 'companies', team: 'team', faq: 'faq', contact: 'contact' };
 const spyTabs = $$('[data-spy]');
 const sections = Object.keys(spyMap).map((id) => document.getElementById(id));
 let spyRaf = 0;

@@ -338,6 +338,43 @@ ol,ul{list-style:none;padding:0;margin:0}
   .form__row{grid-template-columns:1fr}
   .footer__r{text-align:left}
 }
+/* ---------- For companies ---------- */
+.co__intro{max-width:62ch}
+#companies .head{margin-bottom:var(--s3)}
+.co__test{display:grid;gap:var(--s3);align-content:start}
+.co__list{display:grid;gap:var(--s3)}
+.co__list li{display:grid;gap:var(--s1);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+.co__list li:last-child{border-bottom:0;padding-bottom:0}
+.co__sample{display:grid;gap:var(--s3);padding:var(--s4);margin:0;align-content:start}
+.co__qa{display:grid;gap:var(--s1)}
+.co__k{color:var(--red)}
+.co__meta{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line);margin:0}
+.co__meta div{display:grid;gap:4px}
+.co__meta dd{margin:0}
+.co__status{display:grid;gap:var(--s1)}
+.co__status li{display:flex;align-items:center;gap:var(--s1);color:var(--muted)}
+.co__status svg{color:var(--red);flex:none}
+.co__checksHead{margin-top:var(--s3)}
+.co__checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.co__checks li{display:grid;gap:var(--s1);align-content:start;padding:var(--s3)}
+.co__n{color:var(--red);letter-spacing:.14em}
+.co__cta{display:flex;margin-top:var(--s2)}
+@media (max-width:900px){
+  .co__checks{grid-template-columns:1fr}
+  .co__sample{padding:var(--s3)}
+}
+@media (max-width:560px){.co__meta{grid-template-columns:1fr}}
+
+/* ---------- Legal pages ---------- */
+.legal{padding:var(--s5) 0}
+.legal__in{max-width:760px;margin-inline:auto;display:grid;gap:var(--s3)}
+.legal__back{color:var(--muted);transition:color .2s ease;justify-self:start}
+.legal__back:hover{color:var(--text)}
+.legal__draft{padding:var(--s2) var(--s3);border-radius:var(--s2);outline:1px solid rgba(225,6,0,.5);outline-offset:-1px;color:var(--text)}
+.legal h2{margin-top:var(--s2)}
+.legal p,.legal li{color:var(--muted)}
+.legal ul{display:grid;gap:var(--s1);padding-left:var(--s3);list-style:disc}
+.legal a:not(.legal__back){text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}

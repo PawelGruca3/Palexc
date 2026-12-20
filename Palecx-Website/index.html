@@ -21,6 +21,7 @@
         <nav class="tabs nav__tabs" id="menu" data-tabs aria-label="Main">
           <span class="tabs__glide" aria-hidden="true"></span>
           <a class="tab t-label" href="#roles" data-spy="roles" data-i18n="nav_roles">Roles &amp; pay</a>
+          <a class="tab t-label" href="#companies" data-spy="companies" data-i18n="nav_companies">Companies</a>
           <a class="tab t-label" href="#faq" data-spy="faq" data-i18n="nav_faq">FAQ</a>
           <a class="tab t-label" href="#contact" data-spy="contact" data-i18n="nav_contact">Contact</a>
         </nav>
@@ -231,6 +232,60 @@
       </div>
     </section>
 
+    <!-- FOR COMPANIES -->
+    <section class="section" id="companies">
+      <div class="wrap grid">
+        <div class="c-12 head">
+          <p class="t-label muted" data-i18n="nav_companies">Companies</p>
+          <h2 class="t-headline" data-i18n="co_h">Test your AI on questions experts have verified.</h2>
+          <p class="t-body muted co__intro" data-i18n="co_intro">German law first, medicine next. Every item is written by a student, solved blind by a second student and certified by a licensed lawyer or doctor.</p>
+        </div>
+
+        <div class="c-5 co__test">
+          <p class="t-label muted" data-i18n="co_test_label">What we test</p>
+          <ul class="co__list">
+            <li><p class="t-title" data-i18n="co_t1">Applied reasoning</p><p class="t-body muted" data-i18n="co_t1d">Cases that need several rules applied in order, not recall of a single paragraph.</p></li>
+            <li><p class="t-title" data-i18n="co_t2">Gold answers with sources</p><p class="t-body muted" data-i18n="co_t2d">Every answer cites the statute or ruling it rests on, so a result can be checked.</p></li>
+            <li><p class="t-title" data-i18n="co_t3">German law, then medicine</p><p class="t-body muted" data-i18n="co_t3d">We start in German law and add medicine next. Other fields follow demand.</p></li>
+          </ul>
+        </div>
+
+        <figure class="c-7 co__sample neu" aria-labelledby="co-sample-l">
+          <figcaption class="t-label muted" id="co-sample-l" data-i18n="co_sample_label">Sample item (illustrative)</figcaption>
+          <div class="co__qa">
+            <p class="t-label co__k" data-i18n="co_q_label">Question</p>
+            <p class="t-title" data-i18n="co_q">A Berlin landlord&rsquo;s residential lease says the full three-month deposit is due on the day the keys are handed over. Is the clause valid?</p>
+          </div>
+          <div class="co__qa">
+            <p class="t-label co__k" data-i18n="co_a_label">Gold answer</p>
+            <p class="t-body" data-i18n="co_a">No, not as written. The tenant may pay the deposit in three equal monthly instalments, the first due at the start of the tenancy (&sect;&nbsp;551 (2) BGB). A clause that requires the full amount at once departs from this to the tenant&rsquo;s disadvantage and is ineffective (&sect;&nbsp;551 (4) BGB). The three-month cap on the deposit itself (&sect;&nbsp;551 (1) BGB) is respected.</p>
+          </div>
+          <dl class="co__meta">
+            <div><dt class="t-label muted" data-i18n="co_field_l">Field</dt><dd class="t-body" data-i18n="co_field">German tenancy law</dd></div>
+            <div><dt class="t-label muted" data-i18n="co_src_l">Sources</dt><dd class="t-body">&sect;&nbsp;551 BGB</dd></div>
+          </dl>
+          <ul class="co__status">
+            <li class="t-body"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="co_s1">Drafted by a student</span></li>
+            <li class="t-body"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="co_s2">Solved blind by a second student</span></li>
+            <li class="t-body"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="co_s3">Certified by a licensed lawyer</span></li>
+          </ul>
+        </figure>
+
+        <div class="c-12 co__checksHead">
+          <p class="t-label muted" data-i18n="co_checks_label">How the three checks work</p>
+        </div>
+        <ol class="c-12 co__checks">
+          <li class="neu"><span class="co__n t-label" aria-hidden="true">01</span><p class="t-title" data-i18n="co_c1">Draft</p><p class="t-body muted" data-i18n="co_c1d">A student writes a hard question and a gold answer, with the sources it rests on.</p></li>
+          <li class="neu"><span class="co__n t-label" aria-hidden="true">02</span><p class="t-title" data-i18n="co_c2">Solve blind</p><p class="t-body muted" data-i18n="co_c2d">A second student answers it without seeing the gold answer. Weak or ambiguous items are sent back.</p></li>
+          <li class="neu"><span class="co__n t-label" aria-hidden="true">03</span><p class="t-title" data-i18n="co_c3">Certify</p><p class="t-body muted" data-i18n="co_c3d">A licensed lawyer or doctor signs off the final question and answer.</p></li>
+        </ol>
+
+        <div class="c-12 co__cta">
+          <a class="btn btn--ring t-label" href="#contact" data-role="company" data-i18n="test_ai">Test your AI</a>
+        </div>
+      </div>
+    </section>
+
     <!-- TEAM -->
     <section class="section section--tight" id="team">
       <div class="wrap grid">
@@ -289,8 +344,11 @@
     <div class="wrap grid footer__top">
       <nav class="c-8 footer__links" aria-label="Footer">
         <a class="t-label" href="#roles" data-i18n="nav_roles">Roles &amp; pay</a>
+        <a class="t-label" href="#companies" data-i18n="nav_companies">Companies</a>
         <a class="t-label" href="#faq" data-i18n="nav_faq">FAQ</a>
         <a class="t-label" href="#contact" data-i18n="nav_contact">Contact</a>
+        <a class="t-label" href="impressum.html" data-i18n="foot_imprint">Impressum</a>
+        <a class="t-label" href="datenschutz.html" data-i18n="foot_privacy">Privacy policy</a>
       </nav>
       <p class="c-4 t-label muted footer__r">© <span id="year">2026</span> · Berlin</p>
     </div>

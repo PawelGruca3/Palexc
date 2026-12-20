@@ -1,263 +1,279 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PALECX — Audited evaluation packs for European legal AI</title>
-  <meta name="claude:search" content="Marketing website for PALECX, an early-stage European startup selling lawyer-audited evaluation packs (hard test questions with checkable gold answers, a failure report and provenance) for legal AI, starting with German law. Dark navy and gold editorial design with serif headlines; sections for buyers, how a pack is made, a pilot ladder, a student and lawyer waitlist, FAQ and a contact form. Also known as a landing page or company homepage.">
-  <meta name="description" content="PALECX builds audited evaluation packs for European legal AI: hard questions written by verified students, certified by lawyers, delivered with a failure report and full provenance. German law first.">
-  <meta name="theme-color" content="#0b1f33">
+  <title>PALECX — Get paid to teach your expertise</title>
+  <meta name="claude:search" content="Marketing website for PALECX, an early-stage European startup where students and professionals get paid to write and check hard questions that test AI in their own field. Dark obsidian and ice grey design with a huge 3D PALECX title that turns to face the cursor, liquid glass navigation, soft neumorphic cards, light and dark toggle, a four-step process, roles with pay, phone verification mock-up, FAQ and contact form. Also known as a landing page or company homepage.">
+  <meta name="description" content="PALECX pays students and experts to write and check hard questions that test AI in their own field. Apply to work, or have your AI tested.">
+  <meta name="theme-color" content="#0a0b0d">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+  </script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip t-label" href="#main">Skip to content</a>
 
-  <header class="nav" id="top">
-    <div class="wrap nav__in">
-      <a class="wordmark" href="#top" aria-label="PALECX home">PALE<span>C</span>X</a>
-      <button class="nav__toggle" aria-expanded="false" aria-controls="menu">Menu</button>
-      <nav id="menu" class="nav__links" aria-label="Main">
-        <a href="#problem">The problem</a>
-        <a href="#how">How it works</a>
-        <a href="#pilots">Pilots</a>
-        <a href="#people">Students &amp; lawyers</a>
-        <a href="#faq">FAQ</a>
-        <a class="btn btn--small" href="#contact" data-role="company">Talk to us</a>
-      </nav>
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <div class="nav__bar glass">
+        <a class="nav__brand t-label" href="#top" aria-label="PALECX, back to top">PALECX</a>
+
+        <nav class="tabs nav__tabs" id="menu" data-tabs aria-label="Main">
+          <span class="tabs__glide" aria-hidden="true"></span>
+          <a class="tab t-label" href="#how" data-spy="how">How it works</a>
+          <a class="tab t-label" href="#roles" data-spy="roles">Roles &amp; pay</a>
+          <a class="tab t-label" href="#reviews" data-spy="reviews">Reviews</a>
+          <a class="tab t-label" href="#faq" data-spy="faq">FAQ</a>
+          <a class="tab t-label" href="#contact" data-spy="contact">Contact</a>
+        </nav>
+
+        <div class="nav__actions">
+          <div class="search" id="search">
+            <button class="icon-btn search__btn" type="button" aria-label="Search" aria-expanded="false" aria-controls="search-field" data-magnetic>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            </button>
+            <input class="search__field t-body" id="search-field" type="search" placeholder="Search" aria-label="Search the site" autocomplete="off" tabindex="-1">
+            <ul class="search__results glass" id="search-results" role="listbox" hidden></ul>
+          </div>
+
+          <button class="toggle" id="theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode" data-magnetic>
+            <span class="toggle__track">
+              <span class="toggle__thumb">
+                <svg class="toggle__ico toggle__ico--moon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+                <svg class="toggle__ico toggle__ico--sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+              </span>
+            </span>
+          </button>
+
+          <button class="icon-btn menu-btn t-label" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main id="main">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="ghost" aria-hidden="true">
-        <span>§ 626 BGB — Fristlose Kündigung</span><span>Art. 6 GDPR — lawful basis</span><span>§ 15 KSchG — Kündigungsschutz</span>
-        <span>Art. 10 AI Act — data governance</span><span>§ 35 VwVfG — Verwaltungsakt</span><span>VAT reverse charge — § 13b UStG</span>
-        <span>§ 626 BGB — Fristlose Kündigung</span><span>Art. 6 GDPR — lawful basis</span><span>§ 15 KSchG — Kündigungsschutz</span>
-        <span>Art. 10 AI Act — data governance</span><span>§ 35 VwVfG — Verwaltungsakt</span><span>VAT reverse charge — § 13b UStG</span>
-        <span>§ 626 BGB — Fristlose Kündigung</span><span>Art. 6 GDPR — lawful basis</span><span>§ 15 KSchG — Kündigungsschutz</span>
-        <span>Art. 10 AI Act — data governance</span><span>§ 35 VwVfG — Verwaltungsakt</span><span>VAT reverse charge — § 13b UStG</span>
-      </div>
-      <div class="wrap hero__in">
-        <p class="eyebrow">Audited evaluation packs · German law first</p>
-        <h1>Experts who <em>teach&nbsp;AI.</em></h1>
-        <p class="lead">Legal AI sounds sure of itself and is wrong where it matters. PALECX writes the hard questions your product fails, has a lawyer certify every answer, and hands you the file and the failure report.</p>
-        <div class="hero__cta">
-          <a class="btn btn--gold" href="#contact" data-role="company">Start with a 20-item calibration</a>
-          <a class="btn btn--ghost" href="#how">See how a pack is made</a>
-        </div>
-        <p class="hero__note">Early stage. Taking a small number of design-partner pilots.</p>
-      </div>
-    </section>
+    <!-- HEAD PAGE -->
+    <section class="hero" id="top">
+      <canvas class="hero__title" id="title3d" aria-hidden="true"></canvas>
+      <h1 class="sr t-display">PALECX</h1>
+      <img class="hero__figure" src="assets/hero.png" alt="" width="1000" height="1400" fetchpriority="high">
 
-    <!-- PROBLEM -->
-    <section id="problem" class="section">
-      <div class="wrap problem">
-        <div class="stat">
-          <p class="stat__num">1<i>in</i>6</p>
-          <p class="stat__text">or more answers contained a hallucination, in legal AI research tools built specifically for lawyers.</p>
-          <p class="stat__src">Magesh et al., Stanford RegLab / HAI (2024; J. Empirical Legal Studies, 2025)</p>
-        </div>
-        <div>
-          <p class="eyebrow">The problem</p>
-          <h2>Fluent is not the same as <em>correct.</em></h2>
-          <ul class="rows">
-            <li><h3>Mistakes hide in expert fields</h3><p>In law a wrong answer reads right to anyone who isn't a specialist. Invented citations and missed local exceptions are the typical failures.</p></li>
-            <li><h3>German and EU law is local</h3><p>Generic English benchmarks don't test jurisdiction-specific rules, statute numbers or procedure. Your users' questions do.</p></li>
-            <li><h3>AI can't grade itself</h3><p>An LLM judge can't tell you whether a legal answer is true. A qualified person has to sign it.</p></li>
-          </ul>
+      <div class="wrap hero__wrap">
+        <div class="grid">
+          <div class="c-6 hero__copy">
+            <p class="t-headline hook">Get paid to teach your <span class="hook__u">expertise.</span></p>
+            <p class="t-body hook__sub">Write and check hard questions in your own field. Paid per accepted item.</p>
+            <div class="actions">
+              <a class="btn btn--red t-label" href="#contact" data-role="work">Apply to work</a>
+              <a class="btn t-label" href="#contact" data-role="company">Test your AI</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- WHAT YOU GET -->
-    <section class="section section--sand" aria-labelledby="get-h">
-      <div class="wrap get">
-        <div>
-          <p class="eyebrow">What you get</p>
-          <h2 id="get-h">A pack you can <em>test against.</em></h2>
-          <p class="section__lead">One finished set of hard items for your product, with everything you need to run it, read it and trust it.</p>
-          <ul class="ticks">
-            <li><strong>Item file (JSON / CSV).</strong> Question, gold answer, primary statute cite, difficulty tag and a short rationale.</li>
-            <li><strong>Failure report.</strong> Where your model broke, grouped by error type, with examples.</li>
-            <li><strong>Provenance sheet.</strong> Who drafted, who peer-reviewed and who audited each item.</li>
-            <li><strong>Import-ready format</strong> for your eval harness, on request.</li>
-          </ul>
+    <!-- HOW IT WORKS -->
+    <section class="section page" id="how">
+      <div class="wrap grid">
+        <div class="c-12 head">
+          <p class="t-label muted">How it works</p>
+          <h2 class="t-headline">Written. Solved blind. Certified.</h2>
         </div>
-        <figure class="item" aria-label="Illustrative example of one item">
-          <figcaption><span>Item 17</span><span class="badge">Illustrative example</span></figcaption>
-          <blockquote>“An employee sits on the youth representation. Can the employer dismiss them with normal notice during a restructuring?”</blockquote>
-          <dl>
-            <div class="bad"><dt>✕ AI said</dt><dd>“Yes, with the normal notice period.”</dd></div>
-            <div><dt>Reviewer flag</dt><dd>Misses the special protection for youth representatives (§ 15 KSchG).</dd></div>
-            <div class="good"><dt>✓ Gold answer</dt><dd><strong>Normally no — ordinary dismissal is excluded.</strong></dd></div>
-            <div><dt>Certified by</dt><dd>Qualified lawyer (Volljurist)</dd></div>
-          </dl>
-        </figure>
-      </div>
-    </section>
 
-    <!-- HOW -->
-    <section id="how" class="section section--navy">
-      <div class="wrap">
-        <p class="eyebrow eyebrow--mint">How a pack is made</p>
-        <h2>Students write. Lawyers certify. <em>You get the file.</em></h2>
-        <ol class="chain">
-          <li><span>01</span><h3>Brief &amp; seeds</h3><p>You tell us the domain and share about ten anonymised failures. We rewrite from them, so items hit your product, not exam trivia.</p></li>
-          <li><span>02</span><h3>Student draft</h3><p>Screened, verified European students draft the question, the answer and the citation, before ever seeing a model answer.</p></li>
-          <li><span>03</span><h3>Blind peer review</h3><p>A second student scores and fixes each item without knowing the answer. Hidden known-good items catch careless review.</p></li>
-          <li class="is-key"><span>04</span><h3>Lawyer audit</h3><p>A Referendar or lawyer checks the gold answer against the law and certifies it, or sends it back.</p></li>
-          <li><span>05</span><h3>Report &amp; provenance</h3><p>We run the items against your product, classify the misses and record who did what.</p></li>
-          <li><span>06</span><h3>Delivery</h3><p>JSON/CSV, failure report and provenance, with acceptance tests agreed up front.</p></li>
+        <div class="c-12">
+          <div class="tabs tabs--solid" data-tabs role="tablist" aria-label="Example field" id="ex-tabs">
+            <span class="tabs__glide" aria-hidden="true"></span>
+            <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-ex="law" data-magnetic>Law</button>
+            <button class="tab t-label" type="button" role="tab" aria-selected="false" data-ex="medicine" data-magnetic>Medicine</button>
+            <button class="tab t-label" type="button" role="tab" aria-selected="false" data-ex="finance" data-magnetic>Finance</button>
+          </div>
+        </div>
+
+        <ol class="c-12 flow grid" id="flow">
+          <li class="c-3 step neu">
+            <p class="t-label muted"><span class="step__n">01</span> Student A</p>
+            <h3 class="t-title">Writes it</h3>
+            <p class="t-body" data-f="q">Q. A mother on parental leave is dismissed because the whole plant closes. Is normal notice enough?</p>
+            <p class="t-body" data-f="a">A. No. The state authority must approve first (§ 18 BEEG).</p>
+          </li>
+          <li class="c-3 step neu">
+            <p class="t-label muted"><span class="step__n">02</span> Student B</p>
+            <h3 class="t-title">Solves it blind</h3>
+            <p class="t-body" data-f="b">B. Yes. A plant closure allows normal notice.</p>
+            <p class="t-label step__flag">Mismatch. Goes to an expert.</p>
+          </li>
+          <li class="c-3 step neu">
+            <p class="t-label muted"><span class="step__n">03</span> Expert · <span data-f="role">Lawyer</span></p>
+            <h3 class="t-title">Certifies it</h3>
+            <p class="t-body" data-f="e">Confirmed. Ordinary dismissal needs prior approval from the state authority.</p>
+          </li>
+          <li class="c-3 step neu step--end">
+            <p class="t-label muted"><span class="step__n">04</span> Everyone</p>
+            <h3 class="t-title">Gets paid</h3>
+            <p class="t-body">Accepted items are paid. Rejected ones are not.</p>
+          </li>
         </ol>
-        <p class="chain__note">AI helps with format checks. It never certifies legal truth. <em>People give the judgement.</em></p>
       </div>
     </section>
 
-    <!-- PILOTS -->
-    <section id="pilots" class="section">
-      <div class="wrap">
-        <p class="eyebrow">Pilots</p>
-        <h2>Start small. <em>Prove it on your own product.</em></h2>
-        <p class="section__lead">Fixed scope, fixed price quoted before work starts, deposit on signing. Packs are priced per accepted item.</p>
-        <div class="ladder">
-          <article class="step">
-            <span class="step__n">20</span>
-            <h3>Calibration</h3>
-            <p>A small taste test to check quality and fit before you commit to a full pack.</p>
-          </article>
-          <article class="step">
-            <span class="step__n">100</span>
-            <h3>Pilot</h3>
-            <p>A first real pack for a single domain, when you want to move with less volume.</p>
-          </article>
-          <article class="step step--lead">
-            <span class="step__tag">Most teams start here</span>
-            <span class="step__n">200</span>
-            <h3>Pilot A</h3>
-            <p>The default pilot: enough items to measure your failure rate and prioritise fixes.</p>
-          </article>
-          <article class="step">
-            <span class="step__n">300</span>
-            <h3>Extended pilot</h3>
-            <p>Larger coverage once reviewer capacity for your delivery window is confirmed.</p>
-          </article>
+    <!-- ROLES & PAY -->
+    <section class="section" id="roles">
+      <div class="wrap grid">
+        <div class="c-12 head">
+          <p class="t-label muted">Roles &amp; pay</p>
+          <h2 class="t-headline">Pick a role. See the pay.</h2>
         </div>
-        <div class="two">
-          <div>
-            <h3>What we ask from you</h3>
-            <ul class="ticks">
-              <li>About ten anonymised failed conversations, plus must-cover topics</li>
-              <li>Permission to run your model against candidate items (optional but useful)</li>
-              <li>A named person who signs the statement of work</li>
-            </ul>
-          </div>
-          <div>
-            <h3>What we commit to</h3>
-            <ul class="ticks">
-              <li>Typical turnaround of 3–6 weeks once seeds and reviewers are set</li>
-              <li>A delivery date only after reviewer capacity is confirmed</li>
-              <li>EU-based processing, IP assigned to you, no training on your prompts without written consent</li>
-            </ul>
-          </div>
-        </div>
-        <p class="fine">Starting with German employment and related law. Medicine follows. Other EU languages and jurisdictions come once the first packs have proven out.</p>
+
+        <article class="c-12 role neu">
+          <div class="c-4"><h3 class="t-title">Question writer</h3><p class="t-label muted">Students · any field</p></div>
+          <p class="c-4 t-body">Write hard questions with sources in your own subject.</p>
+          <div class="c-2 role__pay"><p class="t-headline">€5–8</p><p class="t-label muted">per accepted item</p></div>
+          <div class="c-2 role__go"><a class="btn t-label" href="#contact" data-role="work">Apply</a></div>
+        </article>
+
+        <article class="c-12 role neu">
+          <div class="c-4"><h3 class="t-title">Peer reviewer</h3><p class="t-label muted">Students · any field</p></div>
+          <p class="c-4 t-body">Solve another student's question blind and score it.</p>
+          <div class="c-2 role__pay"><p class="t-headline">€2–3</p><p class="t-label muted">per review</p></div>
+          <div class="c-2 role__go"><a class="btn t-label" href="#contact" data-role="work">Apply</a></div>
+        </article>
+
+        <article class="c-12 role neu">
+          <div class="c-4"><h3 class="t-title">Expert auditor</h3><p class="t-label muted">Lawyers · doctors · finance</p></div>
+          <p class="c-4 t-body">Certify the hard answers and send back the wrong ones.</p>
+          <div class="c-2 role__pay"><p class="t-headline">~€100</p><p class="t-label muted">per hour</p></div>
+          <div class="c-2 role__go"><a class="btn t-label" href="#contact" data-role="work">Apply</a></div>
+        </article>
+
+        <p class="c-12 t-body muted">Students: expected €12–18 an hour effective when tasks are available. Hours are not guaranteed.</p>
       </div>
     </section>
 
-    <!-- PEOPLE -->
-    <section id="people" class="section section--sand">
-      <div class="wrap">
-        <p class="eyebrow">Students &amp; lawyers</p>
-        <h2>Your degree knows things <em>AI doesn't.</em></h2>
-        <p class="section__lead">We're building a verified bench of European students and legal professionals. Join the waitlist and we'll be in touch as projects open.</p>
-        <div class="people">
-          <article class="who">
-            <h3>Students</h3>
-            <p>Help test European AI products. Write hard domain questions with sources and peer-review other students' work.</p>
-            <ul class="ticks">
-              <li>Paid per accepted item: about €5–8 per draft, €2–3 per peer review</li>
-              <li>Expected €12–18 an hour effective <em>when tasks are available</em></li>
-              <li>Not a guaranteed hourly wage and no promised weekly hours</li>
-              <li>You need to be an enrolled student in the EU, with strong writing and subject knowledge</li>
-              <li>Screening is three short tasks (about 45 minutes)</li>
-            </ul>
-            <a class="btn btn--small btn--dark" href="#contact" data-role="student">Join the student waitlist</a>
-          </article>
-          <article class="who">
-            <h3>Referendare &amp; lawyers</h3>
-            <p>Check gold answers against the law, spot-check sources and certify what ships. Remote, in German law first.</p>
-            <ul class="ticks">
-              <li>Roughly 10 minutes per item on a first pass</li>
-              <li>Fee around €100 an hour, depending on the project</li>
-              <li>Freelance statement of work with clear deliverables</li>
-              <li>Short unpaid qualification test first</li>
-              <li>Referendare, Assessoren and Rechtsanwälte welcome</li>
-            </ul>
-            <a class="btn btn--small btn--dark" href="#contact" data-role="lawyer">Join the reviewer list</a>
-          </article>
+    <!-- VERIFICATION -->
+    <section class="section verify" id="verify">
+      <div class="verify__rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wrap grid">
+        <div class="c-5 verify__copy">
+          <p class="t-label muted">Verification</p>
+          <h2 class="t-headline">Verified before you start.</h2>
+          <ol class="verify__list">
+            <li class="t-title">University email</li>
+            <li class="t-title">ID check</li>
+            <li class="t-title">Three short tasks</li>
+          </ol>
         </div>
+
+        <div class="c-7 verify__stage">
+          <div class="phone glass" role="img" aria-label="Phone showing a three-step verification checklist">
+            <div class="phone__screen">
+              <p class="t-label muted phone__top">PALECX</p>
+              <p class="t-title">Almost there</p>
+              <ul class="phone__steps">
+                <li class="p-step is-done"><span class="p-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body">University email</span></li>
+                <li class="p-step is-done"><span class="p-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="t-body">ID check</span></li>
+                <li class="p-step"><span class="p-ico"></span><span class="t-body">Short tasks</span><span class="t-label muted p-count">1 / 3</span></li>
+              </ul>
+              <div class="phone__bar neu-in" aria-hidden="true"><i></i></div>
+              <button class="btn t-label phone__btn" type="button" data-magnetic>Continue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGUAGES -->
+    <section class="section" id="languages">
+      <div class="wrap grid">
+        <div class="c-12 head">
+          <p class="t-label muted">Languages</p>
+          <h2 class="t-headline">Your language. Not translated.</h2>
+        </div>
+        <article class="c-3 lang neu"><h3 class="t-title">Kündigungsschutz</h3><p class="t-label muted">German · Now</p></article>
+        <article class="c-3 lang neu"><h3 class="t-title">Licenciement économique</h3><p class="t-label muted">French · Soon</p></article>
+        <article class="c-3 lang neu"><h3 class="t-title">Giusta causa</h3><p class="t-label muted">Italian · Soon</p></article>
+        <article class="c-3 lang neu"><h3 class="t-title">Wypowiedzenie umowy</h3><p class="t-label muted">Polish · Soon</p></article>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="section reviews" id="reviews">
+      <div class="wrap grid">
+        <div class="c-12 head">
+          <p class="t-label muted">Reviews</p>
+          <h2 class="t-headline">Why people like working here.</h2>
+          <!-- Placeholder quotes for design validation. Replace with real, attributed reviews before launch. -->
+          <p class="t-label muted">Sample quotes. Replace with real reviews before launch.</p>
+        </div>
+        <figure class="c-4 review glass"><blockquote class="t-title">“Reviewing others made me sharper in my own subject.”</blockquote><figcaption class="t-label muted">Student · Law</figcaption></figure>
+        <figure class="c-4 review glass"><blockquote class="t-title">“Clear tasks. Pay for accepted work, nothing hidden.”</blockquote><figcaption class="t-label muted">Student · Economics</figcaption></figure>
+        <figure class="c-4 review glass"><blockquote class="t-title">“I only see the hard cases. That is the right use of my time.”</blockquote><figcaption class="t-label muted">Expert · Lawyer</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="section section--tight" id="team">
+      <div class="wrap grid">
+        <p class="c-3 t-label muted">Who we are</p>
+        <p class="c-9 t-title">We're two students at CODE University in Berlin. We started PALECX because people who study a subject see mistakes AI misses.</p>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="section">
-      <div class="wrap faq">
-        <div>
-          <p class="eyebrow">FAQ</p>
-          <h2>Questions teams ask <em>first.</em></h2>
+    <section class="section" id="faq">
+      <div class="wrap grid">
+        <div class="c-4 head">
+          <p class="t-label muted">FAQ</p>
+          <h2 class="t-headline">Questions.</h2>
         </div>
-        <div>
-          <details><summary>Why students at all?</summary><p>Students lower cost and raise throughput compared with paying a lawyer to draft every item from scratch. You are paying for trust in the answer, so a qualified lawyer certifies the gold answers before anything ships.</p></details>
-          <details><summary>Can't we just have our own lawyers do this?</summary><p>You can. Teams without a data-ops function often find it slow and costly. We bring a screened student bench, templates, blind review and a failure report, so your lawyers don't have to invent every item.</p></details>
-          <details><summary>Do you need access to our model?</summary><p>It helps. Running your model lets us drop items it already gets right and focus on real failures. If you can't share access, we work from your anonymised failures and topic list.</p></details>
-          <details><summary>What data do you handle?</summary><p>By default, public statutes, synthetic cases and anonymised failures. We don't take real client or patient files unless separately contracted. Processing is EU-based.</p></details>
-          <details><summary>Is it only German law?</summary><p>German employment and related law comes first, with medicine next. Other EU languages and jurisdictions follow as capacity grows.</p></details>
-          <details><summary>What does a pack cost?</summary><p>It depends on the number of items and the audit depth. We quote a fixed price before work starts, with a deposit on signing. <a href="#contact" data-role="company">Tell us the scope</a> and we'll send a proposal.</p></details>
-          <details><summary>Do you run a marketplace?</summary><p>No. We deliver finished, audited packs. Hourly expert placement is not the product.</p></details>
+        <div class="c-8 faq">
+          <details><summary class="t-title">Who can apply?</summary><p class="t-body">Enrolled students in the EU and qualified professionals. Law first, more fields soon.</p></details>
+          <details><summary class="t-title">How much will I earn?</summary><p class="t-body">Students are paid per accepted item. We expect €12–18 an hour effective when tasks are available. Hours are not guaranteed.</p></details>
+          <details><summary class="t-title">How flexible is it?</summary><p class="t-body">Fully remote with no fixed shifts. You work when tasks are open.</p></details>
+          <details><summary class="t-title">When do I get paid?</summary><p class="t-body">We aim to pay weekly by SEPA or Wise, for accepted work only.</p></details>
+          <details><summary class="t-title">Do I need AI experience?</summary><p class="t-body">No. You need to know your subject.</p></details>
+          <details><summary class="t-title">I run a company. Can you test our AI?</summary><p class="t-body">Yes. Choose “Test your AI” below and tell us what to check.</p></details>
         </div>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section cta">
-      <div class="wrap cta__in">
-        <div>
-          <p class="eyebrow eyebrow--mint">Contact</p>
-          <h2>Tell us where your <em>AI fails.</em></h2>
-          <p class="section__lead">A few lines is enough. We reply personally. If you're a student or lawyer, pick your role and say what you study or practise.</p>
+    <section class="section" id="contact">
+      <div class="wrap grid">
+        <div class="c-5 head">
+          <p class="t-label muted">Contact</p>
+          <h2 class="t-headline">Start here.</h2>
         </div>
-        <form id="contact-form" class="form" novalidate>
-          <label>I am a
-            <select name="role" id="role">
-              <option value="company">Company / product team</option>
-              <option value="student">Student</option>
-              <option value="lawyer">Referendar / lawyer</option>
-              <option value="other">Something else</option>
-            </select>
-          </label>
-          <label>Name <input name="name" autocomplete="name" required></label>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label id="org-label">Company and product <input name="org" autocomplete="organization"></label>
-          <label id="msg-label">What should we test? <textarea name="message" rows="4" required></textarea></label>
-          <button class="btn btn--gold" type="submit">Send message</button>
-          <p class="form__note" id="form-note" role="status" aria-live="polite">This opens your email app with the message filled in. Or write to <span id="mail-text">hello@palecx.example</span>.</p>
-        </form>
+        <div class="c-7">
+          <form class="form neu" id="contact-form" novalidate>
+            <div class="tabs tabs--solid" data-tabs role="tablist" aria-label="I want to" id="role-tabs">
+              <span class="tabs__glide" aria-hidden="true"></span>
+              <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-role-tab="work" data-magnetic>Work with us</button>
+              <button class="tab t-label" type="button" role="tab" aria-selected="false" data-role-tab="company" data-magnetic>Test my AI</button>
+            </div>
+            <label class="t-label muted">Name <input class="t-body neu-in" name="name" autocomplete="name" required></label>
+            <label class="t-label muted">Email <input class="t-body neu-in" name="email" type="email" autocomplete="email" required></label>
+            <label class="t-label muted"><span id="org-label">Field of study or profession</span> <input class="t-body neu-in" name="org" required></label>
+            <label class="t-label muted" id="msg-wrap" hidden>What should we test? <textarea class="t-body neu-in" name="message" rows="3"></textarea></label>
+            <button class="btn t-label" type="submit" data-magnetic>Send</button>
+            <p class="t-label muted" id="form-note" role="status" aria-live="polite">Opens your email app. Or write to <span id="mail-text">hello@palecx.example</span>.</p>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap footer__in">
-      <a class="wordmark wordmark--foot" href="#top">PALE<span>C</span>X</a>
-      <span>© <span id="year">2026</span> PALECX · Based in Germany</span>
+    <div class="wrap grid">
+      <p class="c-6 t-label">PALECX</p>
+      <p class="c-6 t-label muted footer__r">© <span id="year">2026</span> · Berlin</p>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

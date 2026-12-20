@@ -293,3 +293,74 @@ form.addEventListener('submit', (e) => {
 });
 
 applyLang();
+
+/* ---------- One swipe, one section (desktop trackpad or wheel) ----------
+   A single wheel or trackpad gesture glides to the next section. A section taller than the
+   window scrolls normally until its end is in view; the next gesture then moves on.
+   Touch screens, small windows and reduced motion keep the browser's own scrolling. */
+(() => {
+  if (!fine || reduce) return;
+  const ids = ['top', 'roles', 'verify', 'companies', 'team', 'contact']; // the FAQ sits in the Team stop: both fit one screen
+  const secs = ids.map((id) => document.getElementById(id)).filter(Boolean);
+  const EDGE = 140, FRESH_GAP = 160;
+  let busy = false, needFresh = false, lastWheel = 0;
+
+  // tight sections have little top padding, so stop a little above them to clear the nav bar
+  const docY = (el) => el.getBoundingClientRect().top + scrollY - (el.classList.contains('section--tight') ? 48 : 0);
+  const maxY = () => document.documentElement.scrollHeight - innerHeight;
+  const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function glide(to) {
+    to = Math.max(0, Math.min(maxY(), Math.round(to)));
+    const from = scrollY, dist = to - from;
+    if (Math.abs(dist) < 2) return;
+    busy = true;
+    const dur = Math.min(1100, 650 + Math.abs(dist) * 0.18);
+    const t0 = performance.now();
+    root.style.scrollBehavior = 'auto';
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      scrollTo(0, from + dist * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+      else { root.style.scrollBehavior = ''; busy = false; needFresh = true; }
+    };
+    requestAnimationFrame(step);
+  }
+
+  function plan(dir) {
+    const tops = secs.map(docY);
+    const y = scrollY, H = innerHeight, end = maxY();
+    let i = 0;
+    for (let k = 0; k < tops.length; k++) if (tops[k] - 64 <= y) i = k;
+    const bottom = i + 1 < tops.length ? tops[i + 1] : end + H;
+    if (dir > 0) {
+      if (y >= end - 4) return null;                       // page end
+      if (bottom - (y + H) > EDGE) return false;           // more of this section below: scroll natively
+      return i + 1 < tops.length ? tops[i + 1] : end;      // next section (or the page end)
+    }
+    if (y <= 4) return null;
+    if (y - tops[i] > EDGE && bottom - tops[i] > H) return false; // inside a tall section: native
+    if (y - tops[i] > 4 && bottom - tops[i] <= H) return tops[i]; // short section, not at its top
+    if (i === 0) return 0;
+    return Math.max(tops[i - 1], tops[i] - H);              // previous section, bottom-aligned if tall
+  }
+
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    if (e.target.closest('textarea, select, .lang__menu')) return;
+    const now = performance.now();
+    const gap = now - lastWheel; lastWheel = now;
+    if (busy) { e.preventDefault(); return; }
+    if (needFresh) {                       // let the trackpad's tail end before a new gesture counts
+      if (gap < FRESH_GAP) { e.preventDefault(); return; }
+      needFresh = false;
+    }
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (Math.abs(dy) < 2) return;
+    const to = plan(Math.sign(dy));
+    if (to === false) return;              // native scrolling
+    e.preventDefault();
+    if (to === null) return;
+    glide(to);
+  }, { passive: false });
+})();

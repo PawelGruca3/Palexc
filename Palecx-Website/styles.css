@@ -74,12 +74,9 @@ ol,ul{list-style:none;padding:0;margin:0}
 /* ---------- Nav: short liquid-glass bar ---------- */
 .nav{position:fixed;top:var(--s2);left:0;right:0;z-index:50;display:flex;justify-content:center;pointer-events:none}
 .nav .wrap{width:auto;margin:0;pointer-events:auto;position:relative}
-.nav__bar{position:relative;display:flex;align-items:center;justify-content:center;height:44px;padding:0 var(--s1);border-radius:999px;border:1px solid rgba(255,255,255,.2);
-  background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 42%,rgba(255,255,255,.1));
-  -webkit-backdrop-filter:blur(14px) saturate(1.8) brightness(1.15);backdrop-filter:blur(14px) saturate(1.8) brightness(1.15);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.06),0 14px 32px -10px rgba(0,0,0,.8)}
-.nav__bar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120px 28px at 18% 0%,rgba(255,255,255,.28),transparent 70%)}
+.nav__bar{position:relative;display:flex;align-items:center;justify-content:center;height:44px;padding:0 var(--s1);border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.015);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:none}
 .nav__tabs{margin:0}
 
 /* tab pill glide */
@@ -88,8 +85,8 @@ ol,ul{list-style:none;padding:0;margin:0}
   border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px -6px rgba(0,0,0,.5);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   transition:transform .5s var(--ease),width .5s var(--ease),opacity .3s ease;pointer-events:none}
-.tab{position:relative;z-index:1;background:none;border:0;padding:var(--s1) var(--s2);color:#c9d0d8;border-radius:999px;transition:color .25s ease;white-space:nowrap}
-.tab:hover,.tab.is-active,.tab:focus-visible{color:var(--text)}
+.tab{position:relative;z-index:1;background:none;border:0;padding:var(--s1) var(--s2);color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.55);border-radius:999px;transition:color .25s ease;white-space:nowrap}
+.tab:hover,.tab.is-active,.tab:focus-visible{color:#fff}
 .tabs--solid{background:var(--surf);box-shadow:inset 5px 5px 10px var(--nd),inset -4px -4px 9px var(--nl);justify-self:start;border-radius:var(--s2);padding:4px}
 .tabs--solid .tabs__glide{border-radius:12px}
 .tabs--solid .tabs__glide{top:4px;bottom:4px;border-radius:12px}
@@ -98,7 +95,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 
 .lang{position:relative;display:flex;align-items:center;margin-left:var(--s1);padding-left:var(--s1)}
 .lang::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:rgba(255,255,255,.2)}
-.lang__btn{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:999px;background:transparent;color:#c9d0d8;transition:color .25s ease,background .25s ease}
+.lang__btn{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:999px;background:transparent;color:#fff;transition:color .25s ease,background .25s ease}
 .lang__btn:hover,.lang__btn[aria-expanded="true"]{color:#fff;background:rgba(255,255,255,.14)}
 .lang__menu{position:absolute;top:calc(100% + var(--s1));right:0;min-width:176px;padding:var(--s1);border-radius:var(--s2);display:grid;gap:2px;z-index:3;
   background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.2);
@@ -110,7 +107,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .lang__item:hover,.lang__item:focus-visible{background:rgba(255,255,255,.12);color:#fff}
 .lang__item[aria-checked="true"]{color:#fff}
 .lang__item[aria-checked="true"]::after{content:"";width:6px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
-.menu-btn{display:none;height:34px;padding:0 var(--s3);border:0;border-radius:999px;background:transparent;color:var(--text)}
+.menu-btn{display:none;height:34px;padding:0 var(--s3);border:0;border-radius:999px;background:transparent;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.55)}
 
 /* ---------- Buttons: magnetic ---------- */
 .btn{display:inline-grid;place-items:center;min-height:48px;padding:0 var(--s3);border:0;border-radius:var(--s2);background:var(--surf);color:var(--on-btn);

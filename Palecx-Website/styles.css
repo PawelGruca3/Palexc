@@ -190,31 +190,35 @@ ol,ul{list-style:none;padding:0;margin:0}
 /* the device is a real slab: back face, stacked edge layers, front face */
 .phone3d{--a:-172;--w:min(310px,76vw);position:relative;width:var(--w);aspect-ratio:9/18;transform-style:preserve-3d;transform:rotateY(-172deg) rotateX(12deg) scale(.88);will-change:transform}
 .phone3d>*{position:absolute;inset:0;border-radius:46px}
-.rail{background:linear-gradient(180deg,#e9ecf0 0%,#9aa0a9 30%,#c9cdd4 52%,#838993 78%,#d3d7dd 100%);background-size:100% 300%;background-position:0 calc(50% + var(--a)*.35%)}
+.rail{background:linear-gradient(180deg,#eeeff1 0%,#dcdde0 34%,#e8e9eb 55%,#cfd1d5 80%,#e6e7e9 100%);background-size:100% 300%;background-position:0 calc(50% + var(--a)*.25%)}
+/* the thin antenna bands that cut across the side rails of the real phone */
+.rail::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,transparent calc(27% - 1px),rgba(120,124,132,.55) 27%,transparent calc(27% + 2px),transparent calc(86% - 1px),rgba(120,124,132,.5) 86%,transparent calc(86% + 2px))}
 .rail{transform:translateZ(calc((var(--i) - 15) * 1px))}
-.phone__side{position:absolute;width:5px;border-radius:2px;background:linear-gradient(90deg,#7e848d,#e4e7ec 50%,#9aa0aa)}
+.phone__side{position:absolute;width:5px;border-radius:2px;background:linear-gradient(90deg,#c4c6ca,#f1f2f3 50%,#cfd1d4)}
 .phone__side--l1{left:-4px;top:17%;height:26px}.phone__side--l2{left:-4px;top:25%;height:46px}
-.phone__side--r{right:-4px;top:23%;height:68px;background:linear-gradient(270deg,#7e848d,#e4e7ec 50%,#9aa0aa)}
+.phone__side--r{right:-4px;top:23%;height:68px;background:linear-gradient(270deg,#c4c6ca,#f1f2f3 50%,#cfd1d4)}
 
 .phone,.phone__back{padding:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  background:linear-gradient(135deg,#f1f3f6 0%,#b9bec6 22%,#8e949d 48%,#c9cdd4 74%,#9ea4ad 100%);
-  box-shadow:inset 0 0 0 1px rgba(60,64,72,.55),inset 0 2px 1px rgba(255,255,255,.9),inset 0 -2px 2px rgba(40,44,52,.45)}
+  background:linear-gradient(135deg,#f6f6f7 0%,#e6e7e9 38%,#d4d6d9 72%,#e9eaec 100%);
+  box-shadow:inset 0 0 0 1px rgba(110,114,122,.35),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -2px 2px rgba(110,114,122,.3)}
 .phone{transform:translateZ(15px)}
 .phone::before,.phone__back::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.7) 48%,rgba(255,255,255,.12) 56%,transparent 66%);background-size:260% 100%;background-position:calc(50% + var(--a)*1.1%) 0;mix-blend-mode:soft-light}
+  background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.9) 48%,rgba(255,255,255,.16) 56%,transparent 66%);background-size:260% 100%;background-position:calc(50% + var(--a)*1.1%) 0;mix-blend-mode:soft-light}
 
-/* back: matte aluminium with the camera plateau */
-.phone__back{transform:rotateY(180deg) translateZ(15px);background:linear-gradient(150deg,#dfe2e7 0%,#b4b9c1 38%,#9aa0a9 62%,#c3c7ce 100%);overflow:hidden}
-.plateau{position:absolute;top:10px;left:10px;right:10px;height:27%;border-radius:36px 36px 26px 26px;
-  background:linear-gradient(160deg,#eceef1,#c4c8cf 55%,#aeb3bb);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 4px rgba(50,54,62,.35),0 6px 14px -6px rgba(0,0,0,.5)}
-.lens{position:absolute;width:21%;aspect-ratio:1;border-radius:50%;background:linear-gradient(160deg,#f4f5f7,#8a9099);box-shadow:inset 0 0 0 1px rgba(40,44,52,.4),0 3px 6px -2px rgba(0,0,0,.55)}
-.lens i{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 34% 30%,#5a6a8a 0 6%,#1c2233 22%,#06070b 62%);box-shadow:inset 0 0 0 2px #14161b,inset 0 0 10px rgba(80,110,200,.35)}
-.lens i::after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle at 40% 36%,rgba(160,190,255,.55),transparent 65%)}
-.lens--a{left:9%;top:12%}.lens--b{left:9%;top:55%}.lens--c{left:38%;top:33%}
-.flash,.lidar{position:absolute;border-radius:50%}
-.flash{right:11%;top:16%;width:10%;aspect-ratio:1;background:radial-gradient(circle at 40% 35%,#fff7e0,#d8cfae 70%);box-shadow:inset 0 0 0 1px rgba(60,60,60,.4)}
-.lidar{right:11%;top:56%;width:10%;aspect-ratio:1;background:radial-gradient(circle at 40% 35%,#3a3d44,#0b0c0f 72%);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
-.back__mark{position:absolute;left:0;right:0;bottom:46%;text-align:center;font:800 15px/1 var(--mark,var(--font));letter-spacing:.34em;color:rgba(70,76,86,.55);text-indent:.34em}
+/* back: soft white aluminium, raised camera plateau, glass panel below it (like the real iPhone 17 Pro) */
+.phone__back{transform:rotateY(180deg) translateZ(15px);padding:0;background:linear-gradient(160deg,#ececee 0%,#dedfe2 45%,#d2d4d7 100%)}
+.plateau{position:absolute;top:0;left:0;right:0;height:25.5%;border-radius:46px 46px 26px 26px;background:linear-gradient(165deg,#f8f8f9,#ececee 55%,#e1e2e5);
+  box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 8px 16px -8px rgba(80,84,92,.55),0 1px 0 rgba(110,114,122,.35)}
+.lens{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#fbfbfc 0%,#b9bcc1 45%,#f1f2f3 100%);box-shadow:inset 0 0 0 1px rgba(90,94,102,.5),0 3px 6px -2px rgba(70,74,82,.6)}
+.lens i{position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle at 36% 32%,#4b5a74 0 5%,#161b27 24%,#05060a 64%);box-shadow:inset 0 0 0 2px #0f1115,inset 0 0 12px rgba(70,100,190,.35)}
+.lens i::after{content:"";position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle at 40% 36%,rgba(150,185,255,.5),transparent 66%)}
+.lens--a{left:12%;top:11%}.lens--b{left:12%;top:56%}.lens--c{left:41%;top:33%}
+.flash,.mic,.lidar{position:absolute;border-radius:50%}
+.flash{right:12%;top:15%;width:9%;aspect-ratio:1;background:radial-gradient(circle at 40% 35%,#ffffff,#d9dce0 70%);box-shadow:inset 0 0 0 1px rgba(110,114,122,.55),0 1px 2px rgba(0,0,0,.2)}
+.mic{right:16.5%;top:45%;width:1.8%;aspect-ratio:1;background:#2a2c31}
+.lidar{right:12%;top:64%;width:9%;aspect-ratio:1;background:radial-gradient(circle at 40% 35%,#2d3036,#050608 74%);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.3)}
+.back__panel{position:absolute;left:4%;right:4%;top:28.5%;bottom:3.2%;border-radius:28px;background:linear-gradient(170deg,#e9eaec,#d9dbde);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 0 0 2px rgba(120,124,132,.18),0 1px 0 rgba(255,255,255,.7)}
+.back__mark{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font:400 14px/1 "Audiowide",var(--font);letter-spacing:.3em;color:rgba(125,129,137,.8);text-indent:.3em}
 
 /* the screen */
 .phone__screen{position:relative;z-index:1;height:100%;border-radius:38px;background:#050607;overflow:hidden;box-shadow:0 0 0 2px #050607,0 0 0 3px rgba(60,64,72,.6)}

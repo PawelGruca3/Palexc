@@ -112,9 +112,70 @@ moreBtn.addEventListener('click', () => {
   applyLang();
 });
 
-/* ---------- Verification: play when in view ---------- */
+/* ---------- Verification: the phone plays when it scrolls into view ---------- */
 const verify = $('#verify');
-new IntersectionObserver(([en], o) => { if (en.isIntersecting) { verify.classList.add('in'); o.disconnect(); } }, { threshold: 0.35 }).observe(verify);
+const phone = $('.phone', verify);
+const pump = $('.phone-pump', verify);
+const shock = $('.phone__shock', verify);
+const tilt = $('.phone-tilt', verify);
+const steps = $$('.p-step', verify);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers = [];
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+// a little shock, as if the phone buzzed in the hand
+function shockPhone(strength = 1) {
+  if (reduced) return;
+  const k = strength;
+  pump.animate([
+    { transform: 'scale(1) rotate(0)' },
+    { transform: `scale(${1 + .05 * k}) rotate(${-.7 * k}deg) translateY(${-4 * k}px)`, offset: .2 },
+    { transform: `scale(${1 - .014 * k}) rotate(${.6 * k}deg)`, offset: .4 },
+    { transform: `scale(${1 + .02 * k}) rotate(${-.3 * k}deg)`, offset: .58 },
+    { transform: `scale(${1 - .005 * k}) rotate(${.1 * k}deg)`, offset: .78 },
+    { transform: 'scale(1) rotate(0)' }
+  ], { duration: 620, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  shock.animate([
+    { opacity: .55, transform: 'scale(1)' },
+    { opacity: 0, transform: `scale(${1 + .28 * k})` }
+  ], { duration: 760, easing: 'ease-out' });
+}
+
+function playVerify() {
+  timers.forEach(clearTimeout); timers = [];
+  verify.classList.add('in', 'is-live');
+  const t = reduced ? 0 : 1;
+  at(900 * t, () => phone.classList.add('is-awake'));
+  steps.forEach((st, i) => {
+    const on = 1500 + i * 1000;
+    at(on * t, () => st.classList.add('is-on'));
+    if (i < 2) at((on + 650) * t, () => { st.classList.add('is-checked'); shockPhone(); });
+  });
+  at(3700 * t, () => phone.classList.add('is-progress'));
+}
+function resetVerify() {
+  timers.forEach(clearTimeout); timers = [];
+  verify.classList.remove('in', 'is-live');
+  phone.classList.remove('is-awake', 'is-progress');
+  steps.forEach(st => st.classList.remove('is-on', 'is-checked'));
+}
+let verifyOn = false;
+new IntersectionObserver(([en]) => {
+  if (en.isIntersecting && en.intersectionRatio >= 0.35 && !verifyOn) { verifyOn = true; playVerify(); }
+  else if (!en.isIntersecting && verifyOn) { verifyOn = false; resetVerify(); }
+}, { threshold: [0, 0.35] }).observe(verify);
+
+// the phone leans slightly toward the cursor
+if (fine && !reduced) {
+  const stage = $('.verify__stage', verify);
+  stage.addEventListener('pointermove', e => {
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    tilt.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
+    tilt.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg');
+  });
+  stage.addEventListener('pointerleave', () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); });
+}
 
 /* ---------- Language switcher ---------- */
 const I = window.PALECX_I18N;

@@ -161,6 +161,10 @@ ol,ul{list-style:none;padding:0;margin:0}
 .role__pay{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
 .role__amt{white-space:nowrap}
 .role__unit{font-weight:600}
+.role__plus{color:var(--red)}
+.role{position:relative;overflow:hidden}
+.role::after{content:"";position:absolute;left:var(--s3);right:var(--s3);bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.role:hover::after,.role:focus-visible::after{transform:scaleX(1)}
 .roles__more{display:flex;justify-content:center}
 
 /* ---------- Verification ---------- */

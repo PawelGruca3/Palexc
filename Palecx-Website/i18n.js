@@ -9,6 +9,7 @@ window.PALECX_I18N = {
   ],
   // strings that only app.js writes (English)
   en: {
+    steps_aria: 'How it works',
     f_org_company: 'Company and product',
     note_default: 'Opens your email app. Or write to {mail}.',
     note_fill: 'Please fill in the marked fields.',
@@ -17,6 +18,7 @@ window.PALECX_I18N = {
     skip: 'Skip to content',
   },
   de: {
+    steps_aria: 'So funktioniert es', step_apply: 'Bewerben', step_qualify: 'Qualifizieren', step_work: 'Arbeiten &amp; bezahlt werden',
     skip: 'Zum Inhalt springen',
     title: 'PALECX — Verdiene mit deinem Fachwissen',
     nav_roles: 'Rollen &amp; Vergütung', nav_faq: 'FAQ', nav_contact: 'Kontakt', menu: 'Menü',
@@ -51,6 +53,7 @@ window.PALECX_I18N = {
     note_open: 'Deine E-Mail-App wird geöffnet. Falls nichts passiert, schreibe an {mail}.',
   },
   it: {
+    steps_aria: 'Come funziona', step_apply: 'Candidati', step_qualify: 'Qualificati', step_work: 'Lavora e vieni pagato',
     skip: 'Vai al contenuto',
     title: 'PALECX — Guadagna con la tua competenza',
     nav_roles: 'Ruoli e compensi', nav_faq: 'FAQ', nav_contact: 'Contatti', menu: 'Menu',
@@ -85,6 +88,7 @@ window.PALECX_I18N = {
     note_open: 'Apertura dell’app di posta. Se non succede nulla, scrivi a {mail}.',
   },
   pl: {
+    steps_aria: 'Jak to działa', step_apply: 'Aplikuj', step_qualify: 'Zakwalifikuj się', step_work: 'Pracuj i zarabiaj',
     skip: 'Przejdź do treści',
     title: 'PALECX — Zarabiaj na swojej wiedzy',
     nav_roles: 'Role i stawki', nav_faq: 'FAQ', nav_contact: 'Kontakt', menu: 'Menu',

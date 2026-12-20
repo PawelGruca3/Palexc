@@ -139,6 +139,17 @@ ol,ul{list-style:none;padding:0;margin:0}
 .hook__sub{max-width:34ch;color:#c5ccd4}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
 
+/* ---------- Quick flow strip ---------- */
+.strip{padding:var(--s4) 0 0}
+.strip__bar{display:flex;align-items:center;justify-content:space-evenly;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--s3);outline:1px solid rgba(255,255,255,.06);outline-offset:-1px}
+.strip__step{display:flex;align-items:center;gap:var(--s2)}
+.strip__ico{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--s2);color:var(--text);flex:none}
+.strip__arrow{display:grid;color:var(--muted);flex:none}
+@media (max-width:760px){
+  .strip__bar{flex-direction:column;align-items:flex-start;gap:var(--s2);padding:var(--s3)}
+  .strip__arrow{transform:rotate(90deg);margin-left:calc(24px - 11px)}
+}
+
 /* ---------- Roles ---------- */
 .role{display:grid;gap:var(--s4);align-content:space-between;padding:var(--s3);min-height:176px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .role:hover{transform:translateY(-4px)}

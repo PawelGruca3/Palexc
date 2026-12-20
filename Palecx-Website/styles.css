@@ -160,6 +160,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .tag{flex:none;padding:4px var(--s1);border-radius:6px;background:rgba(255,255,255,.07);color:var(--muted)}
 .role__pay{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
 .role__amt{white-space:nowrap}
+.role__unit{font-weight:600}
 .roles__more{display:flex;justify-content:center}
 
 /* ---------- Verification ---------- */

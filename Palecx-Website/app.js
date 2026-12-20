@@ -293,17 +293,3 @@ form.addEventListener('submit', (e) => {
 });
 
 applyLang();
-
-/* ---------- Rate board: the panel follows the role under the pointer or keyboard focus ---------- */
-const board = $('#board');
-if (board) {
-  const rows = $$('.rrow', board), panels = $$('.stage__panel', board);
-  const show = (i) => {
-    rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
-    panels.forEach((p, k) => p.classList.toggle('is-on', k === i));
-  };
-  rows.forEach((r, i) => {
-    r.addEventListener('mouseenter', () => show(i));
-    r.addEventListener('focus', () => show(i));
-  });
-}

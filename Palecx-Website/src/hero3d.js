@@ -32,11 +32,11 @@ const fill = new THREE.PointLight(0xdfe7f0, 18, 30, 2);
 fill.position.set(0, 0, 5);
 scene.add(fill);
 
-// Satin gold: soft sheen from the environment alone, no hot spots.
+// Satin silver: soft sheen from the environment alone, no hot spots.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xd4ad62, metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.4,
+  color: 0xc3cad3, metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.4,
 });
-scene.environmentIntensity = 0.25;
+scene.environmentIntensity = 0.22;
 key.intensity = 0.3;
 fill.intensity = 0;
 

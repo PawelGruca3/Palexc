@@ -21,7 +21,7 @@
   --line:rgba(255,255,255,.09);
   --nd:rgba(0,0,0,.85); --nl:rgba(255,255,255,.055);
   --glass:rgba(10,11,13,.8); --glass-line:rgba(255,255,255,.18); --glass-hi:rgba(255,255,255,.22); --glass-lo:rgba(0,0,0,.35);
-  --glow:rgba(212,173,98,.2);
+  --glow:rgba(205,214,226,.18);
   --on-btn:#e8ecf0;
 }
 
@@ -115,7 +115,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:1}
 .hero__title{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease;-webkit-filter:drop-shadow(0 0 40px var(--glow));filter:drop-shadow(0 0 40px var(--glow))}
 .hero__title.is-ready{opacity:1}
-.hero__fallback{display:none;position:absolute;left:0;right:0;top:30%;text-align:center;color:#c9a45c;text-shadow:0 0 40px var(--glow);pointer-events:none}
+.hero__fallback{display:none;position:absolute;left:0;right:0;top:30%;text-align:center;color:#c3cad3;text-shadow:0 0 40px var(--glow);pointer-events:none}
 .no-webgl .hero__fallback{display:block}
 .no-webgl .hero__title{display:none}
 /* the figure never moves and is fully opaque; it sits in front of the title */

@@ -179,9 +179,9 @@ ol,ul{list-style:none;padding:0;margin:0}
 .phone-pump{position:relative;will-change:transform}
 .phone__shock{position:absolute;inset:0;border-radius:44px;border:1px solid rgba(255,255,255,.3);opacity:0;pointer-events:none}
 
-.phone{position:relative;width:min(290px,70vw);aspect-ratio:9/17;border-radius:44px;padding:6px;
-  background:linear-gradient(160deg,#2a2c31,#0c0d0f 45%,#1c1e22);border:1px solid rgba(255,255,255,.16);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.28),0 var(--s4) var(--s4) -16px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6);
+.phone{position:relative;width:min(290px,70vw);aspect-ratio:9/17;border-radius:44px;padding:8px;
+  background:linear-gradient(135deg,#f1f3f6 0%,#b9bec6 22%,#8e949d 48%,#c9cdd4 74%,#9ea4ad 100%);border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 0 0 1px rgba(60,64,72,.55),inset 0 2px 1px rgba(255,255,255,.9),inset 0 -2px 2px rgba(40,44,52,.45),0 var(--s4) var(--s4) -16px rgba(0,0,0,.8),0 0 40px rgba(205,214,226,.12);
   opacity:0;transform:perspective(1200px) translateY(90px) rotateX(22deg) rotateZ(-3deg) scale(.9)}
 .verify.in .phone{animation:phone-in 1.15s var(--ease) both}
 @keyframes phone-in{
@@ -189,10 +189,10 @@ ol,ul{list-style:none;padding:0;margin:0}
   55%{opacity:1}
   78%{transform:perspective(1200px) translateY(-8px) rotateX(-3deg) rotateZ(.5deg) scale(1.01)}
   100%{opacity:1;transform:perspective(1200px) translateY(0) rotateX(0) rotateZ(0) scale(1)}}
-.phone__side{position:absolute;width:3px;border-radius:2px;background:linear-gradient(90deg,#3a3d43,#15161a)}
+.phone__side{position:absolute;width:3px;border-radius:2px;background:linear-gradient(90deg,#8a909a,#e4e7ec 45%,#9aa0aa)}
 .phone__side--l1{left:-4px;top:17%;height:26px}.phone__side--l2{left:-4px;top:26%;height:44px}
-.phone__side--r{right:-4px;top:24%;height:64px;background:linear-gradient(270deg,#3a3d43,#15161a)}
-.phone__screen{position:relative;height:100%;border-radius:38px;background:#050607;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.phone__side--r{right:-4px;top:24%;height:64px;background:linear-gradient(270deg,#8a909a,#e4e7ec 45%,#9aa0aa)}
+.phone__screen{position:relative;height:100%;border-radius:36px;background:#050607;overflow:hidden;box-shadow:0 0 0 2px #050607,0 0 0 3px rgba(60,64,72,.6)}
 .phone__island{position:absolute;top:10px;left:50%;width:84px;height:24px;border-radius:999px;background:#000;translate:-50% 0;z-index:3;box-shadow:0 0 0 1px rgba(255,255,255,.04)}
 .phone__status{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:space-between;padding:0 26px;font:700 12px/1 var(--font);color:var(--text);z-index:2;opacity:0;transition:opacity .6s ease .2s}
 .phone__sys{display:flex;align-items:center;gap:6px}

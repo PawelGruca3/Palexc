@@ -195,16 +195,48 @@
   }
 
   /* ---------- earnings ---------- */
-  function vEarnings() {
-    const p = me(), b = balances(p), weeks = [];
-    for (let w = 7; w >= 0; w--) weeks.push(sum(p.tx.filter((t) => { const a = ageDays(t.date); return a >= w * 7 && a < w * 7 + 7; })));
-    const max = Math.max(1, ...weeks);
-    const chart = weeks.map((v, i) => `<div><i style="height:${Math.max(2, v / max * 100)}%" title="${eur(v)}"></i><span class="t-label">${i === 7 ? 'Now' : '−' + (7 - i) + 'w'}</span></div>`).join('');
-    return `${h1('Earnings', `<button class="pf-btn" type="button" data-act="payout"${b.available <= 0 ? ' disabled' : ''}>Request payout</button>`)}
-      <div class="pf-stats"><div><span class="t-label muted">Available</span><span class="pf-num">${eur(b.available)}</span></div><div><span class="t-label muted">Pending</span><span class="pf-num">${eur(b.pending)}</span></div><div><span class="t-label muted">Paid out</span><span class="pf-num">${eur(b.paid)}</span></div></div>
-      <div class="pf-chart" style="margin-bottom:var(--s4)">${chart}</div>
-      <p class="t-label muted">Activity</p>
-      <div class="pf-rows">${p.tx.map((t) => `<div class="pf-r pf-r--tx"><span class="t-body pf-sub">${fdate(t.date)}</span><span class="t-body">${esc(t.desc)}</span>${st(t.status)}<span class="pf-num">${eur(t.amount)}</span></div>`).join('')}</div>`;
+  let earnMode = 'cum';
+  const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mkey = (d) => { const x = new Date(d); return x.getFullYear() * 12 + x.getMonth(); };
+  function earnChart(p) {
+    const cur = mkey(Date.now()), first = p.tx.length ? Math.min(...p.tx.map((t) => +new Date(t.date))) : Date.now();
+    const n = Math.min(6, Math.max(4, cur - mkey(first) + 1)), months = [...Array(n)].map((_, i) => cur - (n - 1 - i));
+    const mon = months.map((k) => sum(p.tx.filter((t) => mkey(t.date) === k)));
+    let run = sum(p.tx.filter((t) => mkey(t.date) < months[0]));
+    const cum = mon.map((v) => (run += v));
+    const vals = earnMode === 'cum' ? cum : mon, max = Math.max(...vals, 1);
+    const steps = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 25000, 50000], step = steps.find((x) => x >= max / 4) || Math.ceil(max / 4), top = step * Math.ceil(max / step);
+    const ticks = []; for (let v = 0; v <= top; v += step) ticks.push(v);
+    const grid = ticks.map((v) => `<div class="pf-gl" style="bottom:${v / top * 100}%"><span class="t-label">€${v.toLocaleString('en-GB')}</span></div>`).join('');
+    const w = 100 / n, pts = vals.map((v, i) => [(i + .5) * w, 100 - v / top * 100]);
+    const line = earnMode === 'cum' ? `<svg class="pf-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts[0][0]},100 ${pts.map((q) => q.join(',')).join(' ')} ${pts[n - 1][0]},100"/><polyline points="${pts.map((q) => q.join(',')).join(' ')}"/></svg>` : '';
+    const cols = vals.map((v, i) => `<div class="pf-col${i === n - 1 ? ' is-now' : ''}" style="left:${i * w}%;width:${w}%;--y:${v / top * 100}%" data-tip="${MN[months[i] % 12]} · ${eur(v)}">${earnMode === 'mon' ? '<i></i>' : '<b></b>'}</div>`).join('');
+    const xl = months.map((k) => `<span class="t-label">${MN[k % 12]}</span>`).join('');
+    const best = Math.max(...mon), bi = mon.indexOf(best);
+    return { html: `<div class="pf-plot"><div class="pf-pa">${grid}${line}${cols}</div></div><div class="pf-xl">${xl}</div>`, thisMonth: mon[n - 1], best, bestName: best > 0 ? MN[months[bi] % 12] : '' };
+  }
+  function vEarnings(tab, sub) {
+    const p = me(), b = balances(p), total = b.pending + b.available + b.paid;
+    const first = p.tx.length ? Math.min(...p.tx.map((t) => +new Date(t.date))) : Date.now();
+    const since = new Date(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const top = `<header class="pf-tot"><div><h1 class="t-label muted">Total earnings</h1><div class="pf-tot__n">${eur(total)}</div><p class="t-body pf-sub">Since ${since}</p></div>
+      <div class="pf-tot__r"><p class="t-body pf-sub"><span class="pf-num">${eur(b.available)}</span> available</p><button class="pf-btn" type="button" data-act="payout"${b.available <= 0 ? ' disabled' : ''}>Request payout</button></div></header>`;
+    const hist = tab === 'history';
+    const tabs = `<nav class="pf-tabs2" aria-label="Earnings"><a class="t-body" href="#/earnings"${hist ? '' : ' aria-current="page"'}>Earnings</a><a class="t-body" href="#/earnings/history"${hist ? ' aria-current="page"' : ''}>Funds history</a></nav>`;
+    let body = '';
+    if (!hist) {
+      const c = earnChart(p);
+      body = `<section class="pf-panel"><div class="pf-panel__h"><h2 class="t-title">Earnings over time</h2><div class="pf-seg2" role="group" aria-label="Chart type"><button class="t-body" type="button" data-act="earn-mode" data-id="cum" aria-pressed="${earnMode === 'cum'}">Cumulative</button><button class="t-body" type="button" data-act="earn-mode" data-id="mon" aria-pressed="${earnMode === 'mon'}">Monthly</button></div></div>${c.html}</section>
+        <div class="pf-panel pf-kpis"><div><span class="t-label muted">Total paid out</span><span class="pf-num">${eur(b.paid)}</span></div><div><span class="t-label muted">This month</span><span class="pf-num">${eur(c.thisMonth)}</span></div><div><span class="t-label muted">Best month</span><span class="pf-num">${eur(c.best)}</span>${c.bestName ? `<span class="t-label muted">${c.bestName}</span>` : ''}</div><div><span class="t-label muted">Pending approval</span><span class="pf-num">${eur(b.pending)}</span></div></div>`;
+    } else {
+      const tasks = sub === 'tasks';
+      const subnav = `<nav class="pf-sub2" aria-label="Funds history"><a class="t-body" href="#/earnings/history"${tasks ? '' : ' aria-current="page"'}>Payouts</a><a class="t-body" href="#/earnings/history/tasks"${tasks ? ' aria-current="page"' : ''}>Tasks</a></nav>`;
+      const rows = tasks
+        ? `${head(['Date', 'Task', 'Status', 'Amount'], 'pf-r--tx')}${p.tx.map((t) => `<div class="pf-r pf-r--tx"><span class="t-body pf-sub">${fdate(t.date)}</span><span class="t-body">${esc(t.desc)}</span>${st(t.status)}<span class="pf-num">${eur(t.amount)}</span></div>`).join('')}`
+        : `${head(['Date', 'Payout', 'Status', 'Amount'], 'pf-r--tx')}${p.payouts.length ? p.payouts.map((x) => `<div class="pf-r pf-r--tx"><span class="t-body pf-sub">${fdate(x.date)}</span><span class="t-body">Bank account ending 4821</span>${st('paid')}<span class="pf-num">${eur(x.amount)}</span></div>`).join('') : '<div class="pf-r pf-r--tx"><span class="t-body pf-sub">No payouts yet.</span></div>'}`;
+      body = `${subnav}<div class="pf-rows">${rows}</div>`;
+    }
+    return `<div class="pf-earn">${top}${tabs}${body}</div>`;
   }
 
   /* ---------- inbox ---------- */
@@ -274,7 +306,7 @@
   /* ---------- router ---------- */
   function defaultRoute() { const k = persona().kind; return k === 'company' ? '/briefs' : k === 'applicant' ? '/status' : '/projects'; }
   function view() {
-    const [a, b] = (location.hash.slice(2) || '').split('/'), k = persona().kind;
+    const [a, b, c] = (location.hash.slice(2) || '').split('/'), k = persona().kind;
     const W = ['projects', 'project', 'task', 'earnings'], C = ['briefs', 'brief'];
     if (!a) { go(defaultRoute()); return ''; }
     if (k === 'applicant' && (W.includes(a) || C.includes(a))) { toast('Available once you are approved.'); location.replace('#/status'); return vStatus(); }
@@ -285,7 +317,7 @@
       case 'projects': return vProjects(b || 'projects');
       case 'project': return vProject(b);
       case 'task': return vTask(b);
-      case 'earnings': return vEarnings();
+      case 'earnings': return vEarnings(b, c);
       case 'inbox': return vInbox(b);
       case 'briefs': return vBriefs();
       case 'brief': return b === 'new' ? vBriefNew() : vBrief(b);
@@ -299,6 +331,7 @@
   function render() {
     const v = view(); if (v === '') return;
     $('#app').innerHTML = shell(v);
+    if (window.PFBlob) PFBlob.show(persona().kind === 'worker' && location.hash.startsWith('#/earnings'), location.hash.startsWith('#/earnings/history'));
   }
   addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
@@ -324,6 +357,7 @@
       case 'persona': S.persona = id; save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); scrollTo(0, 0); break;
       case 'reset': S = fresh(); save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); toast('Demo reset.'); break;
       case 'approve': approveAll(); break;
+      case 'earn-mode': earnMode = id; render(); break;
       case 'advance': if (S.stage < 5) { S.stage++; const done = S.stage >= 5; addMsg(S.p.applicant, 'PALECX', done ? 'You are approved' : 'Review: ' + STAGES[S.stage - 1], done ? 'Your exam passed review and your qualifications are approved. You can open the platform and pick a project.' : 'Your application moved to: ' + STAGES[S.stage - 1] + '.'); save(); render(); } else toast('Already approved.'); break;
       case 'enter': S.persona = 'drafter'; save(); break;
       case 'advance-brief': { const b = S.p.company.briefs.find((x) => x.status === 'scoping') || S.p.company.briefs.find((x) => x.status === 'running'); if (!b) { toast('All briefs are delivered.'); break; }

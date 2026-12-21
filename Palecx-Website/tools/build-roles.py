@@ -49,7 +49,7 @@ NAV = '''  <header class="nav nav--static" id="nav">
           <a class="tab t-label" href="index.html#companies" data-i18n="nav_companies">Companies</a>
           <a class="tab t-label" href="index.html#faq" data-i18n="nav_faq">FAQ</a>
           <a class="tab t-label" href="index.html#contact" data-i18n="nav_contact">Contact</a>
-          <a class="tab tab--acct t-label" href="https://app.palecx.example/sign-in" data-i18n="nav_signin">Sign in</a>
+          <a class="tab tab--acct t-label" href="signin.html" data-i18n="nav_signin">Sign in</a>
         </nav>
         <div class="lang">
           <button class="lang__btn" type="button" id="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language">
@@ -61,8 +61,8 @@ NAV = '''  <header class="nav nav--static" id="nav">
       <ul class="lang__menu glass" id="lang-menu" role="menu" aria-label="Language" hidden></ul>
     </div>
     <div class="nav__acct">
-      <a class="nav__signin t-label" href="https://app.palecx.example/sign-in" data-i18n="nav_signin">Sign in</a>
-      <a class="nav__apply t-label" href="index.html#contact" data-role="work" data-i18n="nav_apply">Apply now</a>
+      <a class="nav__signin t-label" href="signin.html" data-i18n="nav_signin">Sign in</a>
+      <a class="nav__apply t-label" href="signin.html" data-i18n="nav_apply">Apply now</a>
     </div>
   </header>
 '''

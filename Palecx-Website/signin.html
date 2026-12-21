@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in or sign up — PALECX</title>
+  <meta name="description" content="Log in or create your PALECX account.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body class="authpage">
+  <main class="auth" id="top">
+    <header class="auth__top">
+      <a class="auth__back t-label" href="index.html" data-i18n="au_back">Back to site</a>
+      <div class="lang auth__lang">
+        <button class="lang__btn" type="button" id="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+        </button>
+        <ul class="lang__menu glass" id="lang-menu" role="menu" aria-label="Language" hidden></ul>
+      </div>
+    </header>
+
+    <div class="auth__panel form">
+      <img class="auth__logo" src="assets/logo.png" alt="PALECX" width="56" height="56">
+
+      <!-- 1 · email -->
+      <section class="auth__step" data-step="email">
+        <h1 class="t-headline" data-i18n="au_t_email">Log in or sign up</h1>
+        <p class="t-body muted" data-i18n="au_s_email">Enter your email to continue.</p>
+        <form novalidate>
+          <label class="t-label muted"><span data-i18n="au_email">Email</span> <input class="t-body" name="email" type="email" autocomplete="email" inputmode="email" required></label>
+          <p class="t-label muted auth__err" role="alert"></p>
+          <button class="btn btn--ring t-label" type="submit" data-i18n="au_continue">Continue</button>
+        </form>
+      </section>
+
+      <!-- 2 · password or one-time code -->
+      <section class="auth__step" data-step="method" hidden>
+        <h1 class="t-headline" data-i18n="au_t_method">Welcome</h1>
+        <p class="t-body muted"><span class="auth__who" data-bind="email"></span> <button class="auth__edit" type="button" data-go="email" data-i18n="au_edit">Edit</button></p>
+        <form novalidate>
+          <label class="t-label muted"><span data-i18n="au_pw">Password</span> <input class="t-body" name="password" type="password" autocomplete="current-password" required></label>
+          <p class="t-label muted auth__err" role="alert"></p>
+          <button class="btn btn--ring t-label" type="submit" data-i18n="au_continue">Continue</button>
+          <p class="auth__or t-label muted" aria-hidden="true"><span data-i18n="au_or">or</span></p>
+          <button class="btn btn--line t-label" type="button" data-go="name" data-i18n="au_send_code">Email me a one-time code</button>
+        </form>
+      </section>
+
+      <!-- 3 · name (before the code is sent) -->
+      <section class="auth__step" data-step="name" hidden>
+        <h1 class="t-headline" data-i18n="au_t_name">What should we call you?</h1>
+        <p class="t-body muted" data-i18n="au_s_name">This name appears on your profile.</p>
+        <form novalidate>
+          <label class="t-label muted"><span data-i18n="au_first">First name</span> <input class="t-body" name="first" autocomplete="given-name" required></label>
+          <label class="t-label muted"><span data-i18n="au_last">Last name</span> <input class="t-body" name="last" autocomplete="family-name" required></label>
+          <button class="btn btn--ring t-label" type="submit" disabled data-i18n="au_continue">Continue</button>
+        </form>
+        <p class="t-label muted auth__note" data-i18n="au_n_name">You can always edit this later in your profile.</p>
+      </section>
+
+      <!-- 4 · one-time code -->
+      <section class="auth__step" data-step="code" hidden>
+        <h1 class="t-headline" data-i18n="au_t_code">Enter one-time code</h1>
+        <p class="t-body muted"><span data-i18n="au_s_code">We emailed a one-time code to</span> <span class="auth__who" data-bind="email"></span> <button class="auth__edit" type="button" data-go="email" data-i18n="au_edit">Edit</button></p>
+        <form novalidate>
+          <label class="t-label muted"><span data-i18n="au_code">One-time code</span> <input class="t-body" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></label>
+          <p class="t-label muted auth__err" role="alert"></p>
+          <button class="btn btn--ring t-label" type="submit" disabled data-i18n="au_verify">Verify</button>
+          <button class="btn btn--line t-label" type="button" data-resend data-i18n="au_resend">Resend code</button>
+        </form>
+        <p class="t-label muted auth__note" data-i18n="au_n_code">Didn&rsquo;t get it? Check your spam folder.</p>
+      </section>
+
+      <!-- 5 · school (optional) -->
+      <section class="auth__step" data-step="school" hidden>
+        <h1 class="t-headline" data-i18n="au_t_school">Where do you study?</h1>
+        <p class="t-body muted" data-i18n="au_s_school">Optional. Add your school or university.</p>
+        <form novalidate>
+          <label class="t-label muted"><span data-i18n="au_school">Find school</span> <input class="t-body" name="school" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="school-list" aria-autocomplete="list"></label>
+          <ul class="auth__list" id="school-list" role="listbox" hidden></ul>
+          <button class="btn btn--ring t-label" type="submit" disabled data-i18n="au_continue">Continue</button>
+          <button class="btn btn--line t-label" type="button" data-go="phone" data-i18n="au_skip">Skip for now</button>
+        </form>
+        <p class="t-label muted auth__note" data-i18n="au_n_school">You can always add this later in your profile.</p>
+      </section>
+
+      <!-- 6 · phone -->
+      <section class="auth__step" data-step="phone" hidden>
+        <h1 class="t-headline" data-i18n="au_t_phone">Verify your phone number</h1>
+        <p class="t-body muted" data-i18n="au_s_phone">We&rsquo;ll send a one-time code. No spam.</p>
+        <form novalidate>
+          <div class="auth__phone">
+            <label class="t-label muted"><span data-i18n="au_country">Country</span>
+              <select class="t-body" name="cc" autocomplete="tel-country-code">
+                <option value="+49">+49 (DE)</option><option value="+43">+43 (AT)</option><option value="+41">+41 (CH)</option>
+                <option value="+39">+39 (IT)</option><option value="+48">+48 (PL)</option><option value="+33">+33 (FR)</option>
+                <option value="+34">+34 (ES)</option><option value="+31">+31 (NL)</option><option value="+44">+44 (GB)</option><option value="+1">+1 (US)</option>
+              </select>
+            </label>
+            <label class="t-label muted"><span data-i18n="au_phone">Phone number</span> <input class="t-body" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required></label>
+          </div>
+          <button class="btn btn--ring t-label" type="submit" disabled data-i18n="au_send">Send code</button>
+        </form>
+        <p class="t-label muted auth__note" data-i18n="au_n_phone">By continuing, you agree to get a one-time SMS. Rates may apply.</p>
+      </section>
+
+      <!-- 7 · end of the prototype -->
+      <section class="auth__step" data-step="done" hidden>
+        <h1 class="t-headline" data-i18n="au_t_done">That&rsquo;s all for now</h1>
+        <p class="t-body muted" data-i18n="au_s_done">The rest of sign-up is coming soon. Thank you for your patience.</p>
+        <a class="btn btn--ring t-label" href="index.html" data-i18n="au_home">Back to PALECX</a>
+      </section>
+    </div>
+  </main>
+
+  <script defer src="i18n.js"></script>
+  <script defer src="auth.js"></script>
+  <script defer src="waves.js"></script>
+</body>
+</html>

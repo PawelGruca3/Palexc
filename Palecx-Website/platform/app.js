@@ -11,7 +11,7 @@
   const todayISO = () => new Date().toISOString().slice(0, 10);
 
   /* ---------- state ---------- */
-  const KEY = 'palecx-demo-v4';
+  const KEY = 'palecx-demo-v3';
   function fresh() {
     const S = { persona: 'drafter', stage: 1, p: {} };
     ['drafter', 'solver', 'expert'].forEach((id) => {
@@ -45,8 +45,8 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 3000);
   }
   const go = (path) => { if (location.hash === '#' + path) render(); else location.hash = path; };
-  function addMsg(p, from, subject, body, ref) {
-    p.inbox.unshift({ id: 'n' + Date.now() + Math.floor(Math.random() * 99), from, subject, body, ref, date: new Date().toISOString(), unread: true });
+  function addMsg(p, from, subject, body) {
+    p.inbox.unshift({ id: 'n' + Date.now() + Math.floor(Math.random() * 99), from, subject, preview: body, body, date: new Date().toISOString(), unread: true });
   }
   function addTx(p, desc, type, amount) {
     p.tx.unshift({ id: 'x' + Date.now() + Math.floor(Math.random() * 99), desc, type, amount, status: 'pending', date: new Date().toISOString() });
@@ -133,22 +133,7 @@
     } else if (sub === 'surveys') {
       body = `<div class="pf-rows">${head(['Survey', 'Length', 'Pay', ''])}${D.SURVEYS.map((s) => `<div class="pf-r"><span class="t-body">${esc(s.title)}</span><span class="t-body pf-sub">${s.time}</span><span class="pf-num">${s.free ? '–' : eur(s.pay)}</span>${p.surveys[s.id] ? st('done') : btn('Start', 'survey', s.id, 'pf-btn--ghost pf-btn--sm')}</div>`).join('')}</div>`;
     } else body = vTimePanel(null);
-    return `<div class="pf-wide">${h1('Projects')}${stats}<nav class="pf-tabs2" aria-label="Sections">${tabs}</nav>${sub === 'projects' ? workPanel(p) : ''}${body}</div>`;
-  }
-
-  function workPanel(p) {
-    const act = Object.keys(p.projects).filter((id) => p.projects[id] === 'active');
-    const tid = act.find((id) => D.PROJECTS[id].work) || act[0], tp = tid && D.PROJECTS[tid];
-    const hid = act.find((id) => D.PROJECTS[id].kind === 'hourly'), tm = p.timer;
-    const wkMin = p.time.filter((e) => ageDays(e.date) <= 6).reduce((x, e) => x + e.minutes, 0);
-    const done = p.tx.find((t) => t.status !== 'pending'), fb = p.inbox.find((m) => m.from === 'Review team');
-    const open = tp ? `<p class="t-label muted">Open task</p><h2 class="t-title">${esc(tp.title)}</h2><p class="t-body pf-sub">${esc(tp.blurb)}</p><p class="t-body pf-sub">${esc(tp.kind === 'hourly' ? eur(persona().rate) + ' per hour' : tp.pay)} · ${esc(tp.est)}</p><div><a class="pf-btn" href="#/${tp.work ? 'task' : 'project'}/${tid}">Continue</a></div>`
-      : `<p class="t-label muted">Open task</p><p class="t-body pf-sub">No active project. Join one below.</p>`;
-    const time = hid ? `<p class="t-label muted">Time to report</p><div class="pf-timer pf-timer--s" id="clock">${tm ? clockTxt(tm.start) : '00:00:00'}</div><p class="t-body pf-sub">${esc(D.PROJECTS[hid].title)}<br>${dur(wkMin)} reported this week</p><div class="pf-actions">${tm ? btn('Stop and save', 'timer-stop') : btn('Start timer', 'timer-start', tm ? tm.projectId : hid)}<a class="pf-text t-body" href="#/projects/time">Add time</a></div>`
-      : `<p class="t-label muted">Time to report</p><p class="t-body pf-sub">No hourly project yet. Join one to start the timer.</p>`;
-    const last = done ? `<p class="t-label muted">Last result</p><h2 class="t-title">${esc(done.desc)}</h2><p class="t-body"><span class="pf-num">${eur(done.amount)}</span> <span class="pf-sub">· ${ST[done.status][0]} · ${fdate(done.date)}</span></p>${fb ? `<p class="t-body pf-sub pf-clamp">${esc(fb.body)}</p><div><a class="pf-text t-body" href="#/inbox/${fb.id}">Read feedback</a></div>` : ''}`
-      : `<p class="t-label muted">Last result</p><p class="t-body pf-sub">No results yet.</p>`;
-    return `<section class="pf-panel pf-w3"><div>${open}</div><div>${time}</div><div>${last}</div></section>`;
+    return `${h1('Projects')}${stats}<nav class="pf-tabs2" aria-label="Sections">${tabs}</nav>${body}`;
   }
 
   /* ---------- time ---------- */
@@ -172,50 +157,45 @@
     const p = me(), pr = D.PROJECTS[projectId];
     p.time.unshift({ id: 'e' + Date.now(), projectId, minutes, date: dateISO, note, status: 'pending' });
     addTx(p, `Time: ${pr.title}`, 'Time', minutes / 60 * persona().rate);
-    addMsg(p, 'Payments', 'We received your time', `You reported ${dur(minutes)} on ${pr.title}. A reviewer checks it, then it moves to Available.`, 'project:' + projectId);
+    addMsg(p, 'Payments', 'We received your time', `You reported ${dur(minutes)} on ${pr.title}. A reviewer checks it, then it moves to Available.`);
     save(); toast(`${dur(minutes)} added. Pending review.`);
   }
 
   /* ---------- worker: project page ---------- */
-  const kv = (k, v) => `<div><span class="t-body pf-sub">${k}</span><span class="t-body">${esc(v)}</span></div>`;
-  function aside(id, extra = '') {
-    const pr = D.PROJECTS[id], p = me(), hourly = pr.kind === 'hourly';
-    const needs = pr.needs.map((n) => `<li class="${p.quals.some((q) => q.title === n.replace(' qualification', '') && q.status === 'qualified') ? 'is-done' : ''} t-body">${esc(n)}</li>`).join('');
-    return `<aside class="pf-aside"><div><p class="t-label muted" style="margin-bottom:var(--s2)">Details</p><div class="pf-kv">${kv('Field', pr.field)}${kv('Pay', hourly ? eur(persona().rate) + ' per hour' : pr.pay)}${kv('Estimate', pr.est)}</div></div>${extra}
-      <div><p class="t-label muted" style="margin-bottom:var(--s2)">Requirements</p><ul class="pf-ul">${needs}</ul></div></aside>`;
-  }
   function vProject(id) {
     const pr = D.PROJECTS[id], p = me(), s = p.projects[id];
     if (!pr || !s) return vProjects();
-    const hourly = pr.kind === 'hourly';
+    const rate = persona().rate, hourly = pr.kind === 'hourly';
+    const pay = hourly ? `${eur(rate)} per hour` : pr.pay;
     const action = s === 'open' ? btn('Join project', 'join', id) : s === 'locked' ? '<a class="pf-btn pf-btn--ghost" href="#/projects/qualifications">Qualifications</a>' : pr.work ? `<a class="pf-btn" href="#/task/${id}">Open workspace</a>` : '';
+    const needs = pr.needs.map((n) => `<li class="${p.quals.some((q) => q.title === n.replace(' qualification', '') && q.status === 'qualified') ? 'is-done' : ''} t-body">${esc(n)}</li>`).join('');
     const scope = pr.scope ? `<div class="pf-sec"><p class="t-label muted">Scope</p><div class="pf-2c"><div><p class="t-body" style="margin-bottom:12px">In scope</p><ul class="pf-ul">${pr.scope.inn.map((x) => `<li class="is-done t-body">${esc(x)}</li>`).join('')}</ul></div><div><p class="t-body" style="margin-bottom:12px">Out of scope</p><ul class="pf-ul is-x">${pr.scope.out.map((x) => `<li class="t-body">${esc(x)}</li>`).join('')}</ul></div></div></div>` : '';
     const rules = pr.rules ? `<div class="pf-sec"><p class="t-label muted">Rules</p><ul class="pf-ul">${pr.rules.map((x) => `<li class="is-done t-body">${esc(x)}</li>`).join('')}</ul></div>` : '';
-    const timeBox = hourly && s === 'active' ? `<div><p class="t-label muted" style="margin-bottom:var(--s2)">Report time</p>${vTimePanel(id)}</div>` : '';
-    return `<div class="pf-wide">${back('/projects', 'Projects')}${h1(pr.title, action)}
-      <p class="pf-meta t-body">${esc(pr.blurb)}</p>
-      <div class="pf-pg"><div>
+    return `${back('/projects', 'Projects')}${h1(pr.title, action)}
+      <p class="pf-meta t-body">${esc(pr.field)} · ${esc(pay)} · ${esc(pr.est)}</p>
+      <div class="pf-cols"><div>
         <p class="t-label muted" style="margin-bottom:var(--s2)">Steps</p><ol class="pf-ol">${pr.steps.map((x) => `<li class="t-body">${esc(x)}</li>`).join('')}</ol>
         ${pr.deliverable ? `<div class="pf-sec"><p class="t-label muted">Deliverable</p><p class="t-body">${esc(pr.deliverable)}</p></div>` : ''}${scope}${rules}
-      </div>${aside(id, timeBox)}</div></div>`;
+        ${hourly && s === 'active' ? `<div class="pf-sec"><p class="t-label muted" style="margin-bottom:var(--s2)">Report time</p>${vTimePanel(id)}</div>` : ''}
+      </div><aside><p class="t-label muted" style="margin-bottom:var(--s2)">Requirements</p><ul class="pf-ul">${needs}</ul></aside></div>`;
   }
 
-  /* ---------- worker: workspaces (use the whole page) ---------- */
+  /* ---------- worker: workspaces ---------- */
   function vTask(id) {
     const pr = D.PROJECTS[id], p = me();
     if (!pr || p.projects[id] !== 'active' || !pr.work) return vProjects();
-    const page = (title, inner, extra = '') => `<div class="pf-wide">${back('/project/' + id, pr.title)}${h1(title)}<div class="pf-pg pf-pg--work"><div class="pf-fill">${inner}</div>${aside(id, extra)}</div></div>`;
-    if (pr.work === 'draft') return page('Draft an item', `<form class="pf-form pf-form--fill" data-form="draft" novalidate style="grid-template-rows:auto 1fr auto auto auto">
-        <label class="pf-f"><span class="t-label">Question</span><textarea name="q" rows="4" placeholder="A question that needs reasoning"></textarea></label>
-        <label class="pf-f pf-f--grow"><span class="t-label">Answer</span><textarea name="a"></textarea></label>
+    const page = (title, inner, side = '') => `${back('/project/' + id, pr.title)}${h1(title)}<div class="${side ? 'pf-work' : ''}"><div>${inner}</div>${side ? `<aside>${side}</aside>` : ''}</div>`;
+    if (pr.work === 'draft') return page('Draft an item', `<form class="pf-form" data-form="draft" novalidate>
+        <label class="pf-f"><span class="t-label">Question</span><textarea name="q" placeholder="A question that needs reasoning"></textarea></label>
+        <label class="pf-f"><span class="t-label">Answer</span><textarea name="a"></textarea></label>
         <label class="pf-f"><span class="t-label">Source</span><input name="s" placeholder="Statute, section or book"></label>
         <label class="pf-pick t-body"><input type="checkbox" name="c"><span>A quick web search does not answer it</span></label>
         <div class="pf-actions"><button class="pf-btn" type="submit" data-submit disabled>Submit for blind solve</button><span class="t-body pf-sub">${eur(9)} when accepted</span></div></form>`,
-      `<div><p class="t-label muted" style="margin-bottom:var(--s2)">Checklist</p><ul class="pf-ul" id="draft-checks"><li class="t-body" data-c="q">Question is specific</li><li class="t-body" data-c="a">Answer is clear</li><li class="t-body" data-c="s">Source is cited</li><li class="t-body" data-c="c">Not a quick search</li></ul></div>`);
+      `<p class="t-label muted" style="margin-bottom:var(--s2)">Checklist</p><ul class="pf-ul" id="draft-checks"><li class="t-body" data-c="q">Question is specific</li><li class="t-body" data-c="a">Answer is clear</li><li class="t-body" data-c="s">Source is cited</li><li class="t-body" data-c="c">Not a quick search</li></ul>`);
     if (pr.work === 'solve') {
       const it = D.SOLVE_ITEMS[p.solveIdx % D.SOLVE_ITEMS.length];
-      return page('Solve blind', `<div class="pf-quote"><span class="t-label muted">${esc(it.field)}</span><p>${esc(it.q)}</p></div><p class="pf-note t-body">The author’s answer is hidden until you submit.</p>
-        <form class="pf-form pf-form--fill" data-form="solve" novalidate style="grid-template-rows:1fr auto auto auto"><label class="pf-f pf-f--grow"><span class="t-label">Your answer</span><textarea name="a"></textarea></label>
+      return page('Solve blind', `<div class="pf-quote"><span class="t-label muted">${esc(it.field)}</span><p>${esc(it.q)}</p></div><p class="pf-note t-body" style="margin:var(--s2) 0">The author’s answer is hidden until you submit.</p>
+        <form class="pf-form" data-form="solve" novalidate><label class="pf-f"><span class="t-label">Your answer</span><textarea name="a"></textarea></label>
         <label class="pf-f"><span class="t-label">Source</span><input name="s"></label>
         <div class="pf-2">${['Not sure', 'Fairly sure', 'Very sure'].map((c, i) => `<label class="pf-pick t-body" style="${i === 2 ? 'grid-column:1/-1' : ''}"><input type="radio" name="conf" value="${c}"${i === 1 ? ' checked' : ''}><span>${c}</span></label>`).join('')}</div>
         <div class="pf-actions"><button class="pf-btn" type="submit">Submit solve</button><span class="t-body pf-sub">${eur(4.5)}</span></div></form>`);
@@ -223,9 +203,9 @@
     const c = D.CERT_ITEM;
     return page('Certify an item', `<div class="pf-quote"><span class="t-label muted">${esc(c.field)}</span><p>${esc(c.q)}</p></div>
       <div class="pf-diff"><div><span class="t-label muted">Author</span><p class="t-body">${esc(c.author)}</p></div><div><span class="t-label muted">Blind solver</span><p class="t-body">${esc(c.solver)}</p></div></div>
-      <p class="t-body pf-sub">Agreement ${c.match}% · Source: ${esc(c.source)}</p>
-      <form class="pf-form pf-form--fill" data-form="certify" novalidate style="grid-template-rows:auto 1fr auto"><div class="pf-form">${['Certify as correct', 'Send back with changes', 'Reject'].map((v, i) => `<label class="pf-pick t-body"><input type="radio" name="verdict" value="${v}"${i === 0 ? ' checked' : ''}><span>${v}</span></label>`).join('')}</div>
-      <label class="pf-f pf-f--grow"><span class="t-label">Notes</span><textarea name="n" rows="3"></textarea></label>
+      <p class="t-body pf-sub" style="margin-bottom:var(--s3)">Agreement ${c.match}% · Source: ${esc(c.source)}</p>
+      <form class="pf-form" data-form="certify" novalidate>${['Certify as correct', 'Send back with changes', 'Reject'].map((v, i) => `<label class="pf-pick t-body"><input type="radio" name="verdict" value="${v}"${i === 0 ? ' checked' : ''}><span>${v}</span></label>`).join('')}
+      <label class="pf-f"><span class="t-label">Notes</span><textarea name="n" rows="3"></textarea></label>
       <div class="pf-actions"><button class="pf-btn" type="submit">Submit verdict</button><span class="t-body pf-sub">${eur(14)}</span></div></form>`);
   }
 
@@ -275,31 +255,13 @@
   }
 
   /* ---------- inbox ---------- */
-  function related(p, ref) {
-    if (!ref) return '';
-    const [k, id] = ref.split(':'), box = (label, title, body, link) => `<aside class="pf-rel"><p class="t-label muted">${label}</p><h2 class="t-title">${esc(title)}</h2>${body}${link}</aside>`;
-    if (k === 'project' && D.PROJECTS[id]) {
-      const pr = D.PROJECTS[id], s = p.projects ? p.projects[id] : null;
-      return box('Related project', pr.title, `<div class="pf-kv">${kv('Field', pr.field)}${kv('Pay', pr.kind === 'hourly' ? eur(persona().rate) + ' per hour' : pr.pay)}${kv('Estimate', pr.est)}${s ? `<div><span class="t-body pf-sub">Status</span>${st(s)}</div>` : ''}</div><p class="t-body pf-sub">${esc(pr.blurb)}</p>`, `<div><a class="pf-btn pf-btn--ghost" href="#/${s === 'active' && pr.work ? 'task' : 'project'}/${id}">${s === 'active' && pr.work ? 'Open workspace' : 'Open project'}</a></div>`);
-    }
-    if (k === 'brief' && p.briefs) {
-      const b = p.briefs.find((x) => x.id === id); if (!b) return '';
-      return box('Related brief', b.title, `<div class="pf-kv">${kv('Type', D.BRIEF_TYPES[b.type].title)}${kv('Results in', b.deadline)}<div><span class="t-body pf-sub">Status</span><span class="t-body ${BST[b.status][1]}">${BST[b.status][0]}</span></div></div><div><span class="pf-num">${b.status === 'scoping' ? '–' : briefPct(b) + '%'}</span><span class="pf-bar" style="margin-top:8px"><i style="width:${b.status === 'scoping' ? 0 : briefPct(b)}%"></i></span></div>`, `<div><a class="pf-btn pf-btn--ghost" href="#/brief/${b.id}">Open brief</a></div>`);
-    }
-    if (k === 'earnings' && p.tx) { const b = balances(p); return box('Related page', 'Earnings', `<div class="pf-kv">${kv('Available', eur(b.available))}${kv('Pending', eur(b.pending))}${kv('Paid out', eur(b.paid))}</div>`, `<div><a class="pf-btn pf-btn--ghost" href="#/earnings">Open earnings</a></div>`); }
-    if (k === 'quals' && p.quals) return box('Related page', 'Qualifications', `<div class="pf-kv">${kv('Qualified', p.quals.filter((q) => q.status === 'qualified').length + ' of ' + p.quals.length)}${kv('In review', String(p.quals.filter((q) => q.status === 'review').length))}</div>`, `<div><a class="pf-btn pf-btn--ghost" href="#/projects/qualifications">Open qualifications</a></div>`);
-    if (k === 'status') return box('Related page', 'Application status', `<div class="pf-kv">${kv('Stage', STAGES[Math.min(S.stage, 4)])}${kv('Progress', [20, 40, 60, 80, 90, 100][Math.min(S.stage, 5)] + '%')}</div>`, `<div><a class="pf-btn pf-btn--ghost" href="#/status">Open status</a></div>`);
-    return '';
-  }
   function vInbox(sel) {
     const p = me(), m = p.inbox.find((x) => x.id === sel) || p.inbox[0];
     if (m && m.unread) { m.unread = false; save(); }
     const list = p.inbox.map((x) => `<button class="pf-msg ${x.unread ? 'is-unread' : ''}" type="button" data-act="open-msg" data-id="${x.id}"${m && x.id === m.id ? ' aria-current="true"' : ''}><b class="t-body">${esc(x.subject)}</b><span class="t-body">${esc(x.from)} · ${fdate(x.date)}</span></button>`).join('');
-    const thread = m ? (m.ref ? p.inbox.filter((x) => x.ref === m.ref) : [m]).slice().sort((x, y) => new Date(x.date) - new Date(y.date)) : [];
-    const read = thread.map((x) => `<article class="pf-th${x.id === m.id ? ' is-sel' : ''}"><span class="t-label muted">${esc(x.from)} · ${fdate(x.date)}</span><h2 class="t-title">${esc(x.subject)}</h2><p class="t-body">${esc(x.body)}</p></article>`).join('');
-    return `<div class="pf-wide">${h1('Inbox', `<button class="pf-text t-body" type="button" data-act="read-all">Mark all read</button>`)}
+    return `${h1('Inbox', `<button class="pf-text t-body" type="button" data-act="read-all">Mark all read</button>`)}
       <div class="pf-inbox"><div class="pf-msgs">${list || '<p class="t-body pf-sub" style="padding:var(--s2) 0">Nothing here.</p>'}</div>
-      <div class="pf-read">${thread.length > 1 ? `<p class="t-label muted pf-th__h">Thread · ${thread.length} messages</p>` : ''}${read}</div>${m ? related(p, m.ref) : ''}</div></div>`;
+      <div class="pf-read">${m ? `<span class="t-label muted">${esc(m.from)} · ${fdate(m.date)}</span><h2 class="t-title">${esc(m.subject)}</h2><p class="t-body">${esc(m.body)}</p>` : ''}</div></div>`;
   }
 
   /* ---------- company ---------- */
@@ -395,7 +357,7 @@
     (p.tx || []).forEach((t) => { if (t.status === 'pending') { t.status = 'available'; n++; } });
     (p.time || []).forEach((e) => { e.status = 'approved'; });
     (p.quals || []).forEach((q) => { if (q.status === 'review') { q.status = 'qualified'; q.note = 'Approved'; n++; } });
-    if (n) addMsg(p, 'Review team', 'Pending work approved', 'A reviewer approved your pending items. The money now shows as Available in Earnings.', 'earnings');
+    if (n) addMsg(p, 'Review team', 'Pending work approved', 'A reviewer approved your pending items. The money now shows as Available in Earnings.');
     save(); toast(n ? 'Pending work approved.' : 'Nothing pending.'); render();
   }
   document.addEventListener('click', (e) => {
@@ -410,25 +372,25 @@
       case 'reset': S = fresh(); save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); toast('Demo reset.'); break;
       case 'approve': approveAll(); break;
       case 'earn-mode': earnMode = id; render(); break;
-      case 'advance': if (S.stage < 5) { S.stage++; const done = S.stage >= 5; addMsg(S.p.applicant, 'PALECX', done ? 'You are approved' : 'Review: ' + STAGES[S.stage - 1], done ? 'Your exam passed review and your qualifications are approved. You can open the platform and pick a project.' : 'Your application moved to: ' + STAGES[S.stage - 1] + '.', 'status'); save(); render(); } else toast('Already approved.'); break;
+      case 'advance': if (S.stage < 5) { S.stage++; const done = S.stage >= 5; addMsg(S.p.applicant, 'PALECX', done ? 'You are approved' : 'Review: ' + STAGES[S.stage - 1], done ? 'Your exam passed review and your qualifications are approved. You can open the platform and pick a project.' : 'Your application moved to: ' + STAGES[S.stage - 1] + '.'); save(); render(); } else toast('Already approved.'); break;
       case 'enter': S.persona = 'drafter'; save(); break;
       case 'advance-brief': { const b = S.p.company.briefs.find((x) => x.status === 'scoping') || S.p.company.briefs.find((x) => x.status === 'running'); if (!b) { toast('All briefs are delivered.'); break; }
-        if (b.status === 'scoping') { b.status = 'running'; b.progress = D.BRIEF_TYPES[b.type].tasks.map(() => 0); b.findings = { high: 0, medium: 0, low: 0 }; } else { b.progress = b.progress.map((x) => Math.min(100, x + 35)); b.findings = { high: b.findings.high + 1, medium: b.findings.medium + 2, low: b.findings.low + 2 }; if (b.progress.every((x) => x >= 100)) { b.status = 'delivered'; addMsg(S.p.company, 'PALECX', `${b.title}: final report ready`, 'All tasks are done and every finding was reproduced and certified. Your report is ready.', 'brief:' + b.id); } }
+        if (b.status === 'scoping') { b.status = 'running'; b.progress = D.BRIEF_TYPES[b.type].tasks.map(() => 0); b.findings = { high: 0, medium: 0, low: 0 }; } else { b.progress = b.progress.map((x) => Math.min(100, x + 35)); b.findings = { high: b.findings.high + 1, medium: b.findings.medium + 2, low: b.findings.low + 2 }; if (b.progress.every((x) => x >= 100)) { b.status = 'delivered'; addMsg(S.p.company, 'PALECX', `${b.title}: final report ready`, 'All tasks are done and every finding was reproduced and certified. Your report is ready.'); } }
         save(); render(); break; }
-      case 'join': p.projects[id] = 'active'; addMsg(p, 'Projects', 'You joined ' + D.PROJECTS[id].title, 'Open it under Projects to read the brief' + (D.PROJECTS[id].kind === 'hourly' ? ' and report your time as you work.' : ' and start.'), 'project:' + id); save(); toast('You joined the project.'); render(); break;
-      case 'apply-qual': { const q = p.quals.find((x) => x.id === id); q.status = 'review'; q.note = 'Submitted, in review'; addMsg(p, 'Review team', 'Application received: ' + q.title, 'We will review it and write back here.', 'quals'); save(); toast('Application sent.'); render(); break; }
+      case 'join': p.projects[id] = 'active'; addMsg(p, 'Projects', 'You joined ' + D.PROJECTS[id].title, 'Open it under Projects to read the brief' + (D.PROJECTS[id].kind === 'hourly' ? ' and report your time as you work.' : ' and start.')); save(); toast('You joined the project.'); render(); break;
+      case 'apply-qual': { const q = p.quals.find((x) => x.id === id); q.status = 'review'; q.note = 'Submitted, in review'; addMsg(p, 'Review team', 'Application received: ' + q.title, 'We will review it and write back here.'); save(); toast('Application sent.'); render(); break; }
       case 'survey': { const s = D.SURVEYS.find((x) => x.id === id); modal(`<form class="pf-form" data-form="survey" data-id="${id}" novalidate><h2 class="t-title">${esc(s.title)}</h2>
         <div class="pf-form"><span class="t-label muted">How often do you do tasks like this?</span>${['Daily', 'Weekly', 'Now and then'].map((o, i) => `<label class="pf-pick t-body"><input type="radio" name="o" value="${o}"${i === 1 ? ' checked' : ''}><span>${o}</span></label>`).join('')}</div>
         <label class="pf-f"><span class="t-label">Anything else?</span><textarea name="t" rows="3"></textarea></label><div class="pf-actions"><button class="pf-btn" type="submit">Send</button><button class="pf-btn pf-btn--ghost" type="button" data-act="close">Cancel</button></div></form>`); break; }
       case 'close': closeModal(); break;
       case 'timer-start': p.timer = { start: Date.now(), projectId: id }; save(); render(); break;
       case 'timer-stop': { const m = Math.max(1, Math.ceil((Date.now() - p.timer.start) / 60000)); const pid = p.timer.projectId; p.timer = null; logTime(pid, m, new Date().toISOString(), 'Timer'); render(); break; }
-      case 'payout': { const b = balances(p); p.tx.forEach((t) => { if (t.status === 'available') t.status = 'paid'; }); p.payouts.unshift({ date: new Date().toISOString(), amount: b.available }); addMsg(p, 'Payments', 'Payout on its way', `We are sending ${eur(b.available)} to your bank account. It can take one to three working days.`, 'earnings'); save(); toast(`Payout of ${eur(b.available)} requested.`); render(); break; }
+      case 'payout': { const b = balances(p); p.tx.forEach((t) => { if (t.status === 'available') t.status = 'paid'; }); p.payouts.unshift({ date: new Date().toISOString(), amount: b.available }); addMsg(p, 'Payments', 'Payout on its way', `We are sending ${eur(b.available)} to your bank account. It can take one to three working days.`); save(); toast(`Payout of ${eur(b.available)} requested.`); render(); break; }
       case 'open-msg': go('/inbox/' + id); break;
       case 'read-all': p.inbox.forEach((m) => { m.unread = false; }); save(); render(); break;
       case 'wiz-back': wizSync(); p.wiz.step--; save(); render(); break;
       case 'wiz-next': wizNext(); break;
-      case 'approve-plan': { const b = p.briefs.find((x) => x.id === id); b.status = 'running'; b.progress = D.BRIEF_TYPES[b.type].tasks.map(() => 0); b.findings = { high: 0, medium: 0, low: 0 }; addMsg(p, 'PALECX', 'Plan approved: ' + b.title, 'Qualified people are being matched to your tasks. Work starts now.', 'brief:' + b.id); save(); toast('Plan approved. Work is starting.'); render(); break; }
+      case 'approve-plan': { const b = p.briefs.find((x) => x.id === id); b.status = 'running'; b.progress = D.BRIEF_TYPES[b.type].tasks.map(() => 0); b.findings = { high: 0, medium: 0, low: 0 }; addMsg(p, 'PALECX', 'Plan approved: ' + b.title, 'Qualified people are being matched to your tasks. Work starts now.'); save(); toast('Plan approved. Work is starting.'); render(); break; }
     }
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); const m = $('#menu'), d = $('#dm'); if (m) m.hidden = true; if (d) d.hidden = true; } });
@@ -448,7 +410,7 @@
     const t = D.BRIEF_TYPES[w.type];
     const b = { id: 'b' + Date.now(), title: w.title.trim(), type: w.type, status: 'scoping', created: 0, deadline: w.deadline, goal: w.desc.trim() || t.blurb, progress: t.tasks.map(() => 0), findings: null };
     p.briefs.unshift(b); p.wiz = null;
-    addMsg(p, 'PALECX', 'Brief received: ' + b.title, 'We split your brief into tasks. Open it to review and approve the plan.', 'brief:' + b.id);
+    addMsg(p, 'PALECX', 'Brief received: ' + b.title, 'We split your brief into tasks. Open it to review and approve the plan.');
     save(); toast('Brief sent. Your plan is ready.'); location.hash = '/brief/' + b.id;
   }
 
@@ -462,7 +424,7 @@
       logTime(fd.get('project'), Math.round(h * 60), new Date(fd.get('date') || Date.now()).toISOString(), String(fd.get('note') || '').slice(0, 120));
       render();
     } else if (kind === 'draft') {
-      addTx(p, 'Law draft: new item', 'Item', 9); addMsg(p, 'Review team', 'Draft received', 'Your draft is in the queue for a blind solve.', 'project:law-draft');
+      addTx(p, 'Law draft: new item', 'Item', 9); addMsg(p, 'Review team', 'Draft received', 'Your draft is in the queue for a blind solve.');
       save(); toast('Submitted. ' + eur(9) + ' pending.'); render();
     } else if (kind === 'solve') {
       if (!String(fd.get('a')).trim()) { f.elements.a.setAttribute('aria-invalid', 'true'); f.elements.a.focus(); return; }

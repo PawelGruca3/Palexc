@@ -90,32 +90,27 @@
     match: 78,
   };
 
-  /* ---------- inbox seeds (ref says which project, brief or page a message belongs to) ---------- */
+  /* ---------- inbox seeds ---------- */
   const INBOX = {
     applicant: [
-      { id: 'm1', from: 'PALECX', subject: 'We have your exam', body: 'Thanks for finishing the exam. Review has started and usually takes two to three working days. You will see each step on your status page, and we will write to you here when there is a decision.', age: 0, unread: true, ref: 'status' },
+      { id: 'm1', from: 'PALECX', subject: 'We have your exam', preview: 'Thanks for finishing the exam. Review has started.', body: 'Thanks for finishing the exam. Review has started and usually takes two to three working days. You will see each step on your status page, and we will write to you here when there is a decision.', age: 0, unread: true },
     ],
     drafter: [
-      { id: 'm1', from: 'Review team', subject: 'Feedback on your draft: tenancy question', body: 'Your tenancy draft was accepted. One note: cite the section number and not only the statute name. That makes the certifier’s check much faster.', age: 1, unread: true, ref: 'project:law-draft' },
-      { id: 'm2', from: 'Projects', subject: 'New project: Harden a notes app', body: 'A new hourly project is open: review the login flow of a small notes app. You already hold the qualification. Open it under Projects and join when you are ready.', age: 2, unread: true, ref: 'project:cyber-demo' },
-      { id: 'm3', from: 'Payments', subject: 'Payout sent', body: 'Your last payout was sent. It can take one to three working days to show up in your account.', age: 9, unread: false, ref: 'earnings' },
-      { id: 'm4', from: 'Review team', subject: 'Draft received: tenancy question', body: 'Your tenancy draft is in the queue for a blind solve. We will write when it has a result.', age: 4, unread: false, ref: 'project:law-draft' },
-      { id: 'm5', from: 'Projects', subject: 'Scope notes for the notes app', body: 'The staging site is live. Read the scope and rules on the project page before you start.', age: 1, unread: false, ref: 'project:cyber-demo' },
+      { id: 'm1', from: 'Review team', subject: 'Feedback on your draft: tenancy question', preview: 'Accepted. One note on the source.', body: 'Your tenancy draft was accepted. One note: cite the section number and not only the statute name. That makes the certifier’s check much faster.', age: 1, unread: true },
+      { id: 'm2', from: 'Projects', subject: 'New project: Harden a notes app', preview: 'Hourly work in cybersecurity is open to you.', body: 'A new hourly project is open: review the login flow of a small notes app. You already hold the qualification. Open it under Projects and join when you are ready.', age: 2, unread: true },
+      { id: 'm3', from: 'Payments', subject: 'Payout sent', preview: 'We sent your last payout.', body: 'Your last payout was sent. It can take one to three working days to show up in your account.', age: 9, unread: false },
     ],
     solver: [
-      { id: 'm1', from: 'Review team', subject: 'Your last batch', body: 'Nine of your last ten solves matched the certified answer. Nice work. The one that did not match is explained below the item in your history.', age: 1, unread: true, ref: 'project:law-solve' },
-      { id: 'm2', from: 'Projects', subject: 'New project: Harden a notes app', body: 'A new hourly project is open: review the login flow of a small notes app. You already hold the qualification.', age: 3, unread: true, ref: 'project:cyber-demo' },
-      { id: 'm3', from: 'Projects', subject: 'Batch 12 is open', body: 'A new batch of law items is ready. Answer without looking at the author’s answer.', age: 4, unread: false, ref: 'project:law-solve' },
+      { id: 'm1', from: 'Review team', subject: 'Your last batch', preview: 'Nine of ten solves matched the certified answer.', body: 'Nine of your last ten solves matched the certified answer. Nice work. The one that did not match is explained below the item in your history.', age: 1, unread: true },
+      { id: 'm2', from: 'Projects', subject: 'New project: Harden a notes app', preview: 'Hourly work in cybersecurity is open to you.', body: 'A new hourly project is open: review the login flow of a small notes app. You already hold the qualification.', age: 3, unread: true },
     ],
     expert: [
-      { id: 'm1', from: 'Review team', subject: 'Three items waiting for you', body: 'Three law items passed the blind solve and are ready for your verdict.', age: 0, unread: true, ref: 'project:law-cert' },
-      { id: 'm2', from: 'Projects', subject: 'Lead reviewer for security reports', body: 'We are looking for qualified people to review other testers’ security reports. You can apply under Projects, Qualifications.', age: 2, unread: false, ref: 'quals' },
-      { id: 'm3', from: 'Review team', subject: 'Certification guidelines updated', body: 'A source is now required for every verdict. The checklist is on the workspace page.', age: 4, unread: false, ref: 'project:law-cert' },
+      { id: 'm1', from: 'Review team', subject: 'Three items waiting for you', preview: 'Law items are ready to certify.', body: 'Three law items passed the blind solve and are ready for your verdict.', age: 0, unread: true },
+      { id: 'm2', from: 'Projects', subject: 'Lead reviewer for security reports', preview: 'You can apply for a new qualification.', body: 'We are looking for qualified people to review other testers’ security reports. You can apply under Projects, Qualifications.', age: 2, unread: false },
     ],
     company: [
-      { id: 'm1', from: 'PALECX', subject: 'Acme Notes: week one update', body: 'Week one is done. Testers found eleven issues, two of them high severity. Reproduction is under way and a certifier will confirm each one before it reaches your report.', age: 1, unread: true, ref: 'brief:b-acme' },
-      { id: 'm2', from: 'PALECX', subject: 'Welcome to PALECX', body: 'Send us a brief, we split it into tasks, you approve the plan, and qualified people get to work. You see progress here and in your brief.', age: 12, unread: false },
-      { id: 'm3', from: 'PALECX', subject: 'Plan approved: Acme Notes', body: 'Qualified people are matched to your tasks. Work has started.', age: 13, unread: false, ref: 'brief:b-acme' },
+      { id: 'm1', from: 'PALECX', subject: 'Acme Notes: week one update', preview: 'Eleven findings so far, two of them high severity.', body: 'Week one is done. Testers found eleven issues, two of them high severity. Reproduction is under way and a certifier will confirm each one before it reaches your report.', age: 1, unread: true },
+      { id: 'm2', from: 'PALECX', subject: 'Welcome to PALECX', preview: 'How briefs work.', body: 'Send us a brief, we split it into tasks, you approve the plan, and qualified people get to work. You see progress here and in your brief.', age: 12, unread: false },
     ],
   };
 

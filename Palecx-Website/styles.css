@@ -357,7 +357,8 @@ ol,ul{list-style:none;padding:0;margin:0}
 .role__amt--txt{font-size:inherit;white-space:normal}
 .role__unit{font-weight:600}
 .role__top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
-.role{position:relative;overflow:hidden}
+.role{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.09);transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s ease}
+.role:hover,.role:focus-visible{border-color:rgba(255,255,255,.18)}
 .role::after{content:"";position:absolute;left:var(--s3);right:var(--s3);bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
 .role:hover::after,.role:focus-visible::after{transform:scaleX(1)}
 .role__more{display:flex;align-items:center;gap:var(--s1);transition:color .25s ease}

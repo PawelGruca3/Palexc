@@ -18,7 +18,7 @@ window.PALECX_I18N = {
     skip: 'Skip to content',
   },
   de: {
-    calc_label: 'Verdienst', calc_h: 'Sieh, was deine <em>Stunden</em> wert sind.', calc_sub: 'Wähle eine Rolle, stell deine Stunden ein. Das ist der ausgeschriebene Satz; bezahlt wird pro akzeptierter Aufgabe.', c_writer: 'Autor/Prüfer', c_year: 'pro Semester', c_h: 'Std.', c_auditor: 'Auditor:in', c_upto_month: 'Pro Monat zum ausgeschriebenen Satz', c_hours: 'Stunden pro Woche',
+    calc_label: 'Verdienst', calc_h: 'Sieh, was deine <em>Stunden</em> wert sind.', calc_sub: 'Wähle eine Rolle, stell deine Stunden ein. Das ist der ausgeschriebene Satz; bezahlt wird pro akzeptierter Aufgabe.', c_writer: 'Autor / Prüfer', c_year: 'pro Semester', c_h: 'Std.', c_auditor: 'Auditor:in', c_upto_month: 'Pro Monat zum ausgeschriebenen Satz', c_hours: 'Stunden pro Woche',
     steps_aria: 'So funktioniert es', step_apply: 'Bewerben', step_qualify: 'Qualifizieren', step_work: 'Arbeiten &amp; bezahlt werden',
     skip: 'Zum Inhalt springen',
     title: 'PALECX — Verdiene mit deinem Fachwissen',

@@ -18,6 +18,7 @@ window.PALECX_I18N = {
     skip: 'Skip to content',
   },
   de: {
+    calc_label: 'Verdienst', calc_h: 'Sieh, was deine <em>Stunden</em> wert sind.', calc_sub: 'Wähle eine Rolle, stell deine Stunden ein. Bezahlt wird pro akzeptierter Aufgabe, das ist also das Maximum bei diesem Satz.', c_writer: 'Autor:in', c_reviewer: 'Prüfer:in', c_auditor: 'Auditor:in', c_upto_month: 'Bis zu, pro Monat', c_hours: 'Stunden pro Woche',
     steps_aria: 'So funktioniert es', step_apply: 'Bewerben', step_qualify: 'Qualifizieren', step_work: 'Arbeiten &amp; bezahlt werden',
     skip: 'Zum Inhalt springen',
     title: 'PALECX — Verdiene mit deinem Fachwissen',
@@ -53,6 +54,7 @@ window.PALECX_I18N = {
     note_open: 'Deine E-Mail-App wird geöffnet. Falls nichts passiert, schreibe an {mail}.',
   },
   it: {
+    calc_label: 'Guadagni', calc_h: 'Scopri quanto valgono le tue <em>ore</em>.', calc_sub: 'Scegli un ruolo, imposta le ore. Si paga per ogni compito accettato, quindi questo è il massimo a quella tariffa.', c_writer: 'Autore', c_reviewer: 'Revisore', c_auditor: 'Auditor', c_upto_month: 'Fino a, al mese', c_hours: 'Ore a settimana',
     steps_aria: 'Come funziona', step_apply: 'Candidati', step_qualify: 'Qualificati', step_work: 'Lavora e vieni pagato',
     skip: 'Vai al contenuto',
     title: 'PALECX — Guadagna con la tua competenza',
@@ -88,6 +90,7 @@ window.PALECX_I18N = {
     note_open: 'Apertura dell’app di posta. Se non succede nulla, scrivi a {mail}.',
   },
   pl: {
+    calc_label: 'Zarobki', calc_h: 'Zobacz, ile są warte twoje <em>godziny</em>.', calc_sub: 'Wybierz rolę, ustaw godziny. Płacimy za każde zaakceptowane zadanie, więc to maksimum przy tej stawce.', c_writer: 'Autor', c_reviewer: 'Recenzent', c_auditor: 'Audytor', c_upto_month: 'Do, miesięcznie', c_hours: 'Godziny tygodniowo',
     steps_aria: 'Jak to działa', step_apply: 'Aplikuj', step_qualify: 'Zakwalifikuj się', step_work: 'Pracuj i zarabiaj',
     skip: 'Przejdź do treści',
     title: 'PALECX — Zarabiaj na swojej wiedzy',

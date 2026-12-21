@@ -107,6 +107,35 @@
       </div>
     </section>
 
+    <!-- EARNINGS: pick a role, drag the hours, see the month -->
+    <section class="section calc" id="earn">
+      <div class="wrap grid">
+        <div class="c-5 head calc__copy">
+          <p class="t-label muted" data-i18n="calc_label">Earnings</p>
+          <h2 class="t-headline" data-i18n="calc_h" data-i18n-html>See what your <em>hours</em> are worth.</h2>
+          <p class="t-body muted calc__sub" data-i18n="calc_sub">Pick a role, set your hours. Paid per accepted item, so this is the most you can make at that rate.</p>
+        </div>
+        <div class="c-7">
+          <div class="earn" id="calc">
+            <div class="tabs tabs--solid earn__roles" data-tabs role="radiogroup" aria-label="Role">
+              <span class="tabs__glide" aria-hidden="true"></span>
+              <button class="tab t-label is-active" type="button" role="radio" aria-checked="true" data-rate="12" data-i18n="c_writer">Writer</button>
+              <button class="tab t-label" type="button" role="radio" aria-checked="false" data-rate="12" data-i18n="c_reviewer">Reviewer</button>
+              <button class="tab t-label" type="button" role="radio" aria-checked="false" data-rate="100" data-i18n="c_auditor">Auditor</button>
+            </div>
+            <div class="earn__out">
+              <p class="t-label muted" data-i18n="c_upto_month">Up to, per month</p>
+              <output class="earn__sum" id="earn-sum" for="earn-hours" aria-live="polite">€0</output>
+            </div>
+            <label class="earn__hours">
+              <span class="earn__hl"><span class="t-label muted" data-i18n="c_hours">Hours per week</span><b class="earn__h" id="earn-h">10</b></span>
+              <input type="range" id="earn-hours" min="1" max="20" value="10" step="1">
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- QUICK FLOW -->
     <section class="strip" aria-label="How it works" data-i18n-aria="steps_aria">
       <div class="wrap">
@@ -299,6 +328,7 @@
 
   <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="calc.js"></script>
   <script defer src="hero3d.bundle.js" onerror="document.body.classList.add('no-webgl')"></script>
 </body>
 </html>

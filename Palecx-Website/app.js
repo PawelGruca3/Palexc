@@ -168,14 +168,14 @@ function playVerify() {
   verify.classList.add('in', 'is-live');
   const t = reduced ? 0 : 1;
   if (reduced) pose(0, 0, 1, 0); else spinIn(2100);
-  at(1500 * t, () => phone.classList.add('is-awake'));
+  at(800 * t, () => phone.classList.add('is-awake'));
   at(2100 * t, () => shockPhone(.15));                    // lands on its front
   steps.forEach((st, i) => {
-    const on = 2200 + i * 1000;
+    const on = 1300 + i * 900;
     at(on * t, () => st.classList.add('is-on'));
-    if (i < 2) at((on + 650) * t, () => { st.classList.add('is-checked'); setPct(33 * (i + 1) + (i ? 1 : 0)); shockPhone(); });
+    if (i < 2) at((on + 600) * t, () => { st.classList.add('is-checked'); setPct(33 * (i + 1) + (i ? 1 : 0)); shockPhone(); });
   });
-  at(4900 * t, () => phone.classList.add('is-progress'));
+  at(3900 * t, () => phone.classList.add('is-progress'));
 }
 function resetVerify() {
   timers.forEach(clearTimeout); timers = [];

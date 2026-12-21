@@ -1,3 +1,4 @@
+if (window.__reload) scrollTo({ top: 0, behavior: 'instant' });
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(pointer: fine)').matches;

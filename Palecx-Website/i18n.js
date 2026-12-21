@@ -18,7 +18,7 @@ window.PALECX_I18N = {
     skip: 'Skip to content',
   },
   de: {
-    calc_label: 'Verdienst', calc_h: 'Sieh, was deine <em>Stunden</em> wert sind.', calc_sub: 'Wähle eine Rolle, stell deine Stunden ein. Das ist der ausgeschriebene Satz; bezahlt wird pro akzeptierter Aufgabe.', c_writer: 'Autor:in oder Prüfer:in', c_year: 'im Jahr', c_auditor: 'Auditor:in', c_upto_month: 'Pro Monat zum ausgeschriebenen Satz', c_hours: 'Stunden pro Woche',
+    calc_label: 'Verdienst', calc_h: 'Sieh, was deine <em>Stunden</em> wert sind.', calc_sub: 'Wähle eine Rolle, stell deine Stunden ein. Das ist der ausgeschriebene Satz; bezahlt wird pro akzeptierter Aufgabe.', c_writer: 'Autor/Prüfer', c_year: 'pro Semester', c_h: 'Std.', c_auditor: 'Auditor:in', c_upto_month: 'Pro Monat zum ausgeschriebenen Satz', c_hours: 'Stunden pro Woche',
     steps_aria: 'So funktioniert es', step_apply: 'Bewerben', step_qualify: 'Qualifizieren', step_work: 'Arbeiten &amp; bezahlt werden',
     skip: 'Zum Inhalt springen',
     title: 'PALECX — Verdiene mit deinem Fachwissen',
@@ -54,7 +54,7 @@ window.PALECX_I18N = {
     note_open: 'Deine E-Mail-App wird geöffnet. Falls nichts passiert, schreibe an {mail}.',
   },
   it: {
-    calc_label: 'Guadagni', calc_h: 'Scopri quanto valgono le tue <em>ore</em>.', calc_sub: 'Scegli un ruolo, imposta le ore. È la tariffa indicata; si viene pagati per ogni compito accettato.', c_writer: 'Autore o revisore', c_year: 'all’anno', c_auditor: 'Auditor', c_upto_month: 'Al mese, alla tariffa indicata', c_hours: 'Ore a settimana',
+    calc_label: 'Guadagni', calc_h: 'Scopri quanto valgono le tue <em>ore</em>.', calc_sub: 'Scegli un ruolo, imposta le ore. È la tariffa indicata; si viene pagati per ogni compito accettato.', c_writer: 'Autore o revisore', c_year: 'a semestre', c_h: 'ore', c_auditor: 'Auditor', c_upto_month: 'Al mese, alla tariffa indicata', c_hours: 'Ore a settimana',
     steps_aria: 'Come funziona', step_apply: 'Candidati', step_qualify: 'Qualificati', step_work: 'Lavora e vieni pagato',
     skip: 'Vai al contenuto',
     title: 'PALECX — Guadagna con la tua competenza',
@@ -90,7 +90,7 @@ window.PALECX_I18N = {
     note_open: 'Apertura dell’app di posta. Se non succede nulla, scrivi a {mail}.',
   },
   pl: {
-    calc_label: 'Zarobki', calc_h: 'Zobacz, ile są warte twoje <em>godziny</em>.', calc_sub: 'Wybierz rolę, ustaw godziny. To podana stawka; płacimy za każde zaakceptowane zadanie.', c_writer: 'Autor lub recenzent', c_year: 'rocznie', c_auditor: 'Audytor', c_upto_month: 'Miesięcznie przy podanej stawce', c_hours: 'Godziny tygodniowo',
+    calc_label: 'Zarobki', calc_h: 'Zobacz, ile są warte twoje <em>godziny</em>.', calc_sub: 'Wybierz rolę, ustaw godziny. To podana stawka; płacimy za każde zaakceptowane zadanie.', c_writer: 'Autor lub recenzent', c_year: 'na semestr', c_h: 'godz.', c_auditor: 'Audytor', c_upto_month: 'Miesięcznie przy podanej stawce', c_hours: 'Godziny tygodniowo',
     steps_aria: 'Jak to działa', step_apply: 'Aplikuj', step_qualify: 'Zakwalifikuj się', step_work: 'Pracuj i zarabiaj',
     skip: 'Przejdź do treści',
     title: 'PALECX — Zarabiaj na swojej wiedzy',

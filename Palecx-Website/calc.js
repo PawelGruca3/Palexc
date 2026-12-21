@@ -13,8 +13,8 @@
 
   function settle() {  // the final value only: screen readers hear one number, not every frame
     const h = +range.value, m = month();
-    sum.textContent = fmt(m); year.textContent = fmt(m * 12);
-    range.setAttribute('aria-valuetext', `${h} h · ${fmt(m)}`);
+    sum.textContent = fmt(m); year.textContent = fmt(m * 6);  // a semester: six months
+    range.setAttribute('aria-valuetext', `${h} ${document.querySelector('[data-i18n="c_h"]').textContent} · ${fmt(m)}`);
     clearTimeout(said); said = setTimeout(() => { live.textContent = range.getAttribute('aria-valuetext'); }, 400);
   }
   function render() {
@@ -28,7 +28,7 @@
     const step = (t) => {
       const k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 4);  // ease-out quart
       shown = Math.round(from + (target - from) * e);
-      sum.textContent = fmt(shown); year.textContent = fmt(shown * 12);
+      sum.textContent = fmt(shown); year.textContent = fmt(shown * 6);
       if (k < 1) raf = requestAnimationFrame(step); else settle();
     };
     raf = requestAnimationFrame(step);

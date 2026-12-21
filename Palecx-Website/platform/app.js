@@ -107,7 +107,7 @@
     return `${h1(done ? 'You are approved' : 'Reviewing your exam', done ? '<a class="pf-btn" href="#/projects" data-act="enter">Go to projects</a>' : '')}
       <p class="pf-meta t-body">${done ? 'Your qualifications are unlocked and projects are open to you.' : `Result expected by ${by}`}</p>
       <div class="pf-status">
-        <div class="pf-gauge${done ? ' is-done' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="pf-ticks" cx="100" cy="100" r="68"/>${done ? '' : '<circle class="pf-sweep" cx="100" cy="100" r="96" pathLength="360" stroke-dasharray="18 342"/>'}<circle class="pf-track0" cx="100" cy="100" r="86"/>${ring}</svg>
+        <div class="pf-gauge${done ? ' is-done' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true">${done ? '' : '<circle class="pf-sweep" cx="100" cy="100" r="96" pathLength="360" stroke-dasharray="18 342"/>'}<circle class="pf-track0" cx="100" cy="100" r="86"/>${ring}</svg>
           <div class="pf-gauge__c" role="img" aria-label="${pct} percent, ${done ? 'approved' : STAGES[s]}">${centre}</div></div>
         <div><ol class="pf-pipe">${nodes}</ol>${unlocked}</div>
       </div>`;

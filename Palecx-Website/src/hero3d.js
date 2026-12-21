@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import fontData from './title-font.js';
 
@@ -47,6 +48,26 @@ const rim = new THREE.DirectionalLight(0xffffff, 0.4);
 rim.position.set(5, -2, 4);
 scene.add(rim);
 
+// Shading that rolls smoothly: the front and back faces stay perfectly flat, while the rounded edge and the walls
+// share smooth normals (vertices welded, normals averaged), so light moves across them as one continuous gradient.
+function smoothLetter(src) {
+  // A glyph can come as several shapes, each with its own caps group and walls group: gather them all.
+  const part = (mi) => {
+    const chunks = src.groups.filter((g) => g.materialIndex === mi)
+      .map((g) => src.attributes.position.array.slice(g.start * 3, (g.start + g.count) * 3));
+    const arr = new Float32Array(chunks.reduce((n, c) => n + c.length, 0));
+    let o = 0; chunks.forEach((c) => { arr.set(c, o); o += c.length; });
+    const p = new THREE.BufferGeometry();
+    p.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    return p;
+  };
+  const caps = part(0); caps.computeVertexNormals();                          // flat per triangle
+  const sides = mergeVertices(part(1), 1e-4); sides.computeVertexNormals();   // smooth
+  const out = mergeGeometries([caps, sides.toNonIndexed()]);
+  src.dispose();
+  return out;
+}
+
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
 const font = new Font(fontData);
 const TEXT = 'PALECX', SIZE = 1, DEPTH = 0.16;
@@ -58,10 +79,10 @@ const pivots = [];
 let cursor = 0;
 for (let i = 0; i < TEXT.length; i++) {
   const ch = TEXT[i];
-  const geo = new TextGeometry(ch, {
+  const geo = smoothLetter(new TextGeometry(ch, {
     font, size: SIZE, depth: DEPTH, curveSegments: 28,
     bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.04, bevelSegments: 10,
-  });
+  }));
   geo.computeBoundingBox();
   const bb = geo.boundingBox;
   const cx = (bb.min.x + bb.max.x) / 2;

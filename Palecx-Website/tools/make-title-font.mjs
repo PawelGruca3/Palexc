@@ -1,8 +1,9 @@
 import opentype from 'opentype.js';
 import fs from 'fs';
-// usage: node make-title-font.mjs <fontsource-package> <file-stem> <Family name>
-const [pkg = 'audiowide', stem = 'audiowide-latin-400-normal', family = 'Audiowide'] = process.argv.slice(2);
-const buf = fs.readFileSync(`node_modules/@fontsource/${pkg}/files/${stem}.woff`);
+// usage: node make-title-font.mjs <path to .ttf/.otf/.woff> <Family name>
+// (a .woff2 must be unpacked to .ttf first, e.g. with fontTools)
+const [file, family = 'Zodiak'] = process.argv.slice(2);
+const buf = fs.readFileSync(file);
 const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 const upm = font.unitsPerEm, k = 1000 / upm;
 const r = (n) => Math.round(n * k);

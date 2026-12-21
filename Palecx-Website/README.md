@@ -22,4 +22,4 @@ Open http://127.0.0.1:8765
 - 3D title: source in `src/hero3d.js`, bundled to `hero3d.bundle.js` with `tools/build-hero.sh` (classic script, no import map, so it also runs in Safari). If WebGL fails or takes over 5 s, an HTML PALECX title appears instead.
 - Title font data: `src/title-font.js` (from `tools/make-title-font.mjs`).
 - Five text styles only: `.t-display .t-headline .t-title .t-body .t-label`. Spacing scale `--s1..--s5`, 12-column `.grid`. Dark mode only.
-- Fonts (SIL OFL): Plus Jakarta Sans (site), Audiowide (3D PALECX title, built into the bundle; also the no-WebGL fallback), Bricolage Grotesque 800 (footer wordmark). To try another title font: `node tools/make-title-font.mjs <fontsource-package> <file-stem> "<Family>"` then rebuild the bundle.
+- Fonts (ITF Free Font License, fontshare.com): General Sans (text), Zodiak (headlines, numbers, the 3D PALECX title built into the bundle, footer wordmark). To try another title font: unpack it to .ttf, run `node tools/make-title-font.mjs <font.ttf> "<Family>"`, then rebuild the bundle.

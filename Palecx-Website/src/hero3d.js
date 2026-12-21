@@ -42,7 +42,7 @@ fill.intensity = 0;
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
 const font = new Font(fontData);
-const TEXT = 'PALECX', SIZE = 1, DEPTH = 0.42;
+const TEXT = 'PALECX', SIZE = 1, DEPTH = 0.26;
 const inner = new THREE.Group();
 const group = new THREE.Group();
 group.add(inner);
@@ -53,7 +53,7 @@ for (let i = 0; i < TEXT.length; i++) {
   const ch = TEXT[i];
   const geo = new TextGeometry(ch, {
     font, size: SIZE, depth: DEPTH, curveSegments: 28,
-    bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.04, bevelSegments: 10,
+    bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.012, bevelSegments: 8,  // thin bevel keeps the serif hairlines crisp
   });
   geo.computeBoundingBox();
   const bb = geo.boundingBox;
@@ -66,7 +66,7 @@ for (let i = 0; i < TEXT.length; i++) {
   const adv = fontData.glyphs[ch].ha / fontData.resolution * SIZE;
   const next = TEXT[i + 1];
   const kern = next ? (fontData.kern[ch + next] || 0) / fontData.resolution * SIZE : 0;
-  cursor += adv + kern + 0.035;
+  cursor += adv + kern + 0.07;  // airy capital spacing for the serif
   pivots.push({ pivot, baseY: 0, rx: 0, ry: 0 });
 }
 const box = new THREE.Box3().setFromObject(inner);

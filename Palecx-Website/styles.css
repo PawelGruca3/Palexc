@@ -78,6 +78,14 @@ ol,ul{list-style:none;padding:0;margin:0}
   background:rgba(255,255,255,.015);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:none}
 .nav__tabs{margin:0}
+/* account buttons, top right: Sign in as a quiet outline, Apply now as the one solid button */
+.nav__acct{position:absolute;top:0;right:var(--s4);height:44px;display:flex;align-items:center;gap:var(--s1);pointer-events:auto}
+.nav__signin,.nav__apply{display:inline-flex;align-items:center;height:44px;padding:0 var(--s3);border-radius:999px;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.nav__signin{color:#fff;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.015);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.nav__signin:hover,.nav__signin:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}
+.nav__apply{background:#fff;color:#000;border:1px solid #fff}
+.nav__apply:hover,.nav__apply:focus-visible{background:rgba(255,255,255,.82)}
+.tab--acct{display:none}
 
 /* tab pill glide */
 .tabs{position:relative;display:inline-flex;align-items:center;gap:0;padding:3px;border-radius:999px}
@@ -160,6 +168,8 @@ ol,ul{list-style:none;padding:0;margin:0}
 .strip__ico{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--s2);color:var(--text);flex:none}
 .strip__arrow{display:grid;color:var(--muted);flex:none}
 @media (max-width:760px){
+  .nav__acct{right:var(--s2)}
+  .nav__apply{padding:0 var(--s2)}
   .hero .btn--outline{padding:0 var(--s3)}
   .hero .btn--ring{padding:0 calc(var(--s3) + var(--s1))}
   .section{padding:calc(var(--s4) + var(--s2)) 0}
@@ -320,6 +330,8 @@ ol,ul{list-style:none;padding:0;margin:0}
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.6) 50%,transparent 96%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.6) 50%,transparent 96%)}
 
 /* ---------- Responsive ---------- */
+/* on narrower screens Sign in moves into the menu bar so nothing collides with the centred nav */
+@media (max-width:1180px){.nav__signin{display:none}.tab--acct{display:block}}
 @media (max-width:980px){
   .menu-btn{display:grid;align-items:center}
   .nav__tabs{position:absolute;top:calc(100% + var(--s1));left:0;right:0;margin:0;flex-direction:column;align-items:stretch;padding:var(--s1);display:none;

@@ -176,38 +176,6 @@ ol,ul{list-style:none;padding:0;margin:0}
 .role:hover::after,.role:focus-visible::after{transform:scaleX(1)}
 .roles__more{display:flex;justify-content:center}
 
-/* ---------- A real task (demo.js adds is-q, is-typed, is-wrong, is-note, is-ok, is-out in turn) ---------- */
-.task__copy{align-content:center;gap:var(--s2)}
-.task__sub{max-width:36ch}
-.demo{position:relative;display:grid;gap:var(--s3);padding:var(--s3);border-radius:32px;
-  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(255,255,255,.045));
-  -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 50px 90px -50px #000}
-.demo__tabs{display:grid;grid-template-columns:repeat(3,1fr);justify-self:stretch;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-.demo__tabs .tab{text-align:center}
-.demo__row{display:grid;gap:var(--s1)}
-.demo__q{margin:0;font:400 clamp(20px,2vw,26px)/1.3 var(--serif);letter-spacing:-.01em;opacity:0;transform:translateY(8px);transition:opacity .45s var(--ease),transform .6s var(--ease)}
-.demo__ai{display:inline-block;padding:2px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:var(--text);margin-right:4px}
-.demo__a{min-height:3.2em;color:#cfd5dc}
-.demo__a .w{opacity:0;transition:opacity .25s ease}
-.demo__a .w.on,.demo.is-typed .demo__a .w{opacity:1}
-.d-wrong{background:linear-gradient(var(--red),var(--red)) 0 100%/0 1.5px no-repeat;transition:background-size .7s var(--ease),color .5s ease}
-.demo.is-wrong .d-wrong{background-size:100% 1.5px;color:#ff8f8a}
-.demo__note{display:grid;gap:6px;padding:var(--s2) 0 var(--s2) var(--s3);border-left:2px solid var(--red);opacity:0;transform:translateX(-8px);transition:opacity .45s var(--ease),transform .6s var(--ease)}
-.demo__note .t-label{color:var(--red)}
-.demo__fix{margin:0;font:italic 400 clamp(18px,1.7vw,22px)/1.35 var(--serif)}
-.demo__src{font-size:13px}
-.demo__foot{display:flex;align-items:center;gap:var(--s2)}
-.demo__bar{flex:1;height:1px;background:rgba(255,255,255,.1);overflow:hidden}
-.demo__bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(255,255,255,.2),var(--text));transform:scaleX(0);transform-origin:left}
-.demo.is-q .demo__bar i{transform:scaleX(1);transition:transform 6.5s linear}
-.demo__ok{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.12);
-  opacity:0;transform:scale(.95);transition:opacity .3s var(--ease),transform .5s var(--ease)}
-.demo__ok svg{padding:3px;width:18px;height:18px;border-radius:50%;background:var(--text);color:#0a0b0d}
-.demo.is-q .demo__q,.demo.is-note .demo__note{opacity:1;transform:none}
-.demo.is-ok .demo__ok{opacity:1;transform:none}
-.demo.is-out :is(.demo__q,.demo__a,.demo__note,.demo__ok){opacity:0;transition:opacity .3s ease}
-
 /* ---------- Verification ---------- */
 .verify{position:relative;overflow:hidden}
 .verify__copy{display:grid;gap:var(--s3);align-content:center}

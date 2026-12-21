@@ -74,7 +74,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 /* ---------- Nav: short liquid-glass bar ---------- */
 .nav{position:fixed;top:var(--s2);left:0;right:0;z-index:50;display:flex;justify-content:center;pointer-events:none}
 .nav .wrap{width:auto;margin:0;pointer-events:auto;position:relative}
-.nav__bar{position:relative;display:flex;align-items:center;justify-content:center;height:44px;padding:0 var(--s1);border-radius:999px;border:1px solid rgba(255,255,255,.1);
+.nav__bar{position:relative;display:flex;align-items:center;justify-content:center;height:44px;padding:0 var(--s1);border-radius:999px;border:1px solid rgba(255,255,255,.26);
   background:rgba(255,255,255,.015);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:none}
 .nav__tabs{margin:0}
@@ -140,10 +140,6 @@ ol,ul{list-style:none;padding:0;margin:0}
 .no-webgl .hero__title{display:none}
 /* the figure never moves and is fully opaque; it sits in front of the title */
 .hero__figure{position:absolute;left:75%;bottom:0;height:106%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none}
-/* A thin blue rim light on the upward-facing edges (helmet, shoulders), drawn by a copy of the figure behind it and
-   faded out below the shoulders so the arms keep their clean edges. */
-.hero__rim{-webkit-filter:drop-shadow(0 -2px 1.5px rgba(59,158,250,.85)) drop-shadow(0 -3px 4px rgba(59,158,250,.22));filter:drop-shadow(0 -2px 1.5px rgba(59,158,250,.85)) drop-shadow(0 -3px 4px rgba(59,158,250,.22));
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 66%,transparent 74%);mask-image:linear-gradient(to bottom,#000 0,#000 66%,transparent 74%)}
 .hero__wrap{position:relative;z-index:2}
 .hero__copy{display:grid;gap:var(--s3);align-content:end}
 .hook{max-width:16ch}

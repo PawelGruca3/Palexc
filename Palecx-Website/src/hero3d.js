@@ -166,7 +166,7 @@ function render() {
     p.ry += (yaw - p.ry) * k;
     p.rx += (pitch - p.rx) * k;
     p.pivot.rotation.set(p.rx, p.ry, 0);
-    const intro = reduce ? 1 : ease(THREE.MathUtils.clamp((t - 0.15 - i * 0.09) / 1.1, 0, 1));
+    const intro = 1; // no per-letter entrance: the title just fades in with the canvas
     p.pivot.position.y = -(1 - intro) * 0.9;
     p.pivot.scale.setScalar(0.7 + 0.3 * intro);
   });

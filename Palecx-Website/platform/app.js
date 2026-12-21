@@ -65,7 +65,7 @@
   /* ---------- shell ---------- */
   function shell(view) {
     const pr = persona(), p = me(), n = unread(p), cur = location.hash.slice(2).split('/')[0] || '';
-    const seg = Object.values(D.PERSONAS).map((x) => `<button class="t-label" type="button" data-act="persona" data-id="${x.id}" aria-pressed="${x.id === S.persona}">${esc(x.short)}</button>`).join('');
+    const seg = Object.values(D.PERSONAS).map((x) => `<button class="t-body" type="button" role="menuitemradio" data-act="persona" data-id="${x.id}" aria-pressed="${x.id === S.persona}">${esc(x.short)}</button>`).join('');
     const demoAct = pr.kind === 'applicant' ? ['advance', 'Next review step'] : pr.kind === 'company' ? ['advance-brief', 'Advance a brief'] : ['approve', 'Approve pending'];
     const cur1 = (k) => (cur === k || (k === 'projects' && ['project', 'task'].includes(cur)) || (k === 'briefs' && cur === 'brief') ? ' aria-current="page"' : '');
     const inbox = `<a class="t-body" href="#/inbox"${cur1('inbox')}>Inbox${n ? `<span class="pf-n pf-num">${n}</span>` : ''}</a>`;
@@ -73,8 +73,9 @@
       : pr.kind === 'applicant' ? `<a class="t-body" href="#/status"${cur1('status')}>Status</a><span class="t-body is-locked">Projects</span><span class="t-body is-locked">Earnings</span>${inbox}`
       : `<a class="t-body" href="#/projects"${cur1('projects')}>Projects</a><a class="t-body" href="#/earnings"${cur1('earnings')}>Earnings</a>${inbox}`;
     return `
-      <div class="pf-demo"><span class="pf-demo__lab t-label">Demo · view as</span>${seg}<span class="pf-demo__sp"></span>
-        <button class="t-label" type="button" data-act="${demoAct[0]}">${demoAct[1]}</button><button class="t-label" type="button" data-act="reset">Reset</button></div>
+      <div class="pf-dm"><button class="pf-dm__btn t-body" type="button" data-act="demo-menu" aria-haspopup="menu" aria-expanded="false">Demo</button>
+        <div class="pf-dm__menu" id="dm" role="menu" hidden><p class="t-label">View as</p>${seg}<hr>
+          <button class="t-body" type="button" data-act="${demoAct[0]}">${demoAct[1]}</button><button class="t-body" type="button" data-act="reset">Reset demo</button></div></div>
       <aside class="pf-side">
         <a class="pf-brand" href="#/"><img src="assets/logo.png" alt="PALECX" width="28" height="28"><span class="t-label">PALECX</span></a>
         <nav class="pf-nav" aria-label="Main">${nav}</nav>
@@ -313,10 +314,12 @@
     save(); toast(n ? 'Pending work approved.' : 'Nothing pending.'); render();
   }
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('.pf-dm')) { const d = $('#dm'); if (d && !d.hidden) { d.hidden = true; $('[data-act=demo-menu]').setAttribute('aria-expanded', 'false'); } }
     if (!e.target.closest('.pf-me')) { const m = $('#menu'); if (m && !m.hidden) { m.hidden = true; $('[data-act=menu]').setAttribute('aria-expanded', 'false'); } }
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, id = el.dataset.id, p = me();
     switch (act) {
+      case 'demo-menu': { const d = $('#dm'); d.hidden = !d.hidden; el.setAttribute('aria-expanded', String(!d.hidden)); break; }
       case 'menu': { const m = $('#menu'); m.hidden = !m.hidden; el.setAttribute('aria-expanded', String(!m.hidden)); break; }
       case 'persona': S.persona = id; save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); scrollTo(0, 0); break;
       case 'reset': S = fresh(); save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); toast('Demo reset.'); break;
@@ -342,7 +345,7 @@
       case 'approve-plan': { const b = p.briefs.find((x) => x.id === id); b.status = 'running'; b.progress = D.BRIEF_TYPES[b.type].tasks.map(() => 0); b.findings = { high: 0, medium: 0, low: 0 }; addMsg(p, 'PALECX', 'Plan approved: ' + b.title, 'Qualified people are being matched to your tasks. Work starts now.'); save(); toast('Plan approved. Work is starting.'); render(); break; }
     }
   });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); const m = $('#menu'); if (m) m.hidden = true; } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); const m = $('#menu'), d = $('#dm'); if (m) m.hidden = true; if (d) d.hidden = true; } });
   $('#modal').addEventListener('pointerdown', (e) => { if (e.target.id === 'modal') closeModal(); });
 
   function wizSync() {

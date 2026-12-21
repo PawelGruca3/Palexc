@@ -3,6 +3,9 @@
 .auth{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:calc(var(--s4) + var(--s3)) var(--s2) var(--s4);overflow:hidden;
   background:var(--bg) url(assets/waves.jpg) center/cover no-repeat}
 .auth::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(0,0,0,.6),rgba(0,0,0,.85))}
+.auth{padding-bottom:calc(var(--s5) + var(--s2))}
+.auth__demo{position:absolute;left:50%;bottom:var(--s3);transform:translateX(-50%);width:auto;padding:0 var(--s3);z-index:3;white-space:nowrap}
+.auth .btn.auth__demo{width:auto;justify-self:auto}
 .auth__top{position:absolute;top:var(--s2);left:var(--s3);right:var(--s3);display:flex;align-items:center;justify-content:space-between;z-index:3}
 .auth__back{color:#fff;opacity:.8;transition:opacity .2s ease}
 .auth__back:hover,.auth__back:focus-visible{opacity:1}

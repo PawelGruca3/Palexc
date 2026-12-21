@@ -140,7 +140,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .hero__figure{position:absolute;left:75%;bottom:0;height:106%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;user-select:none}
 .hero__wrap{position:relative;z-index:2}
 .hero__copy{display:grid;gap:var(--s3);align-content:end}
-.hook{max-width:14ch;font-size:clamp(44px,5.6vw,84px);text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.hook{max-width:14ch;font-size:clamp(40px,4.8vw,70px);text-shadow:0 2px 30px rgba(0,0,0,.6)}
 .hook__u{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1.5px;text-underline-offset:.14em}
 .hook__sub{max-width:34ch;color:#c5ccd4}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
@@ -181,7 +181,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .verify__copy{display:grid;gap:var(--s3);align-content:center}
 .verify__list{display:grid;gap:var(--s2);counter-reset:v}
 .verify__list li{counter-increment:v;display:flex;align-items:baseline;gap:var(--s2);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
-.verify__list li::before{content:"0" counter(v);font:600 11px/1 var(--font);letter-spacing:.14em;color:var(--red)}
+.verify__list li::before{content:"0" counter(v);font:italic 400 22px/1 var(--serif);color:var(--red)}
 .verify__stage{display:grid;place-items:center;position:relative;min-height:560px}
 .verify__rings{position:absolute;inset:0;pointer-events:none}
 .verify__rings i{position:absolute;right:12%;top:50%;border:1px solid var(--line);border-radius:50%;translate:50% -50%}
@@ -308,6 +308,9 @@ ol,ul{list-style:none;padding:0;margin:0}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .form .tabs--solid{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border-radius:16px}
 .form .tabs--solid .tabs__glide{border-radius:12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px -8px #000}
+.form>*{min-width:0}
+.form .tabs--solid{display:grid;grid-template-columns:1fr 1fr;justify-self:stretch}
+.form .tabs--solid .tab{white-space:normal;text-align:center}
 .form__row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 /* every field is one soft rounded box: small label on top, the input underneath */
 .form label{position:relative;display:grid;gap:6px;padding:14px var(--s2) 12px;border-radius:20px;overflow:hidden;cursor:text;
@@ -323,7 +326,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .form input:-webkit-autofill{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 100px #1a1b1e inset;caret-color:var(--text)}
 .form [aria-invalid="true"]{outline:0}
 .form .btn{justify-self:stretch;width:100%;margin-top:var(--s1)}
-.form #form-note{text-align:center;min-height:1.4em}
+.form #form-note{text-align:center;min-height:1.4em;font-size:13px;line-height:1.5}
 .form label[hidden]{display:none}
 
 /* ---------- Footer ---------- */
@@ -339,6 +342,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 /* ---------- Responsive ---------- */
 @media (max-width:980px){
   .menu-btn{display:grid;align-items:center}
+  .lang::before{display:none}
   .nav__tabs{position:absolute;top:calc(100% + var(--s1));left:0;right:0;margin:0;flex-direction:column;align-items:stretch;padding:var(--s1);display:none;
     background:rgba(20,22,25,.72);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(255,255,255,.2);border-radius:var(--r)}
   .nav__tabs.is-open{display:flex}

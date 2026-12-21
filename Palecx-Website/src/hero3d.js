@@ -34,10 +34,10 @@ scene.add(fill);
 
 // Satin silver: soft sheen from the environment alone, no hot spots.
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xa3aab4, metalness: 1, roughness: 0.42, clearcoat: 0.24, clearcoatRoughness: 0.5,
+  color: 0xc4cad2, metalness: 1, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.2,  // polished chrome: lit edges on the serifs
 });
-scene.environmentIntensity = 0.17;
-key.intensity = 0.2;
+scene.environmentIntensity = 0.42;
+key.intensity = 0.6;
 fill.intensity = 0;
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
@@ -75,7 +75,7 @@ const worldSize = box.getSize(new THREE.Vector3());
 inner.position.set(-centre.x, -centre.y, 0);
 
 // Fit to the head page: title spans the width and sits in the upper half, behind the figure.
-const TITLE_Y = 0.09;   // title centre sits this fraction of the page height above the middle
+const TITLE_Y = 0.15;   // title centre sits this fraction of the page height above the middle
 let fitScale = 1, fitX = 0, fitY = 0, visW = 1, visH = 1;
 function resize() {
   const w = hero.clientWidth, h = hero.clientHeight;
@@ -90,7 +90,7 @@ function resize() {
   visW = visH * camera.aspect;
   fitScale = (visW * (camera.aspect > 1 ? 0.8 : 0.94)) / worldSize.x;
   fitX = 0;                                  // centred
-  fitY = visH * (camera.aspect > 1 ? TITLE_Y : 0.2);
+  fitY = visH * (camera.aspect > 1 ? TITLE_Y : 0.3);
   group.scale.setScalar(fitScale);
   group.position.set(fitX, fitY, 0);
   render();

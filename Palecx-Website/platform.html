@@ -9,23 +9,14 @@
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="platform/platform.css">
 </head>
-<body class="authpage">
-  <main class="auth" id="top">
-    <header class="auth__top">
-      <a class="auth__back t-label" href="signin.html">Back to sign in</a>
-    </header>
-    <div class="auth__panel form">
-      <img class="auth__logo" src="assets/logo.png" alt="PALECX" width="56" height="56">
-      <section class="auth__step">
-        <h1 class="t-headline">Demo platform</h1>
-        <p class="t-body muted">The product gets built here. Nothing is in it yet.</p>
-        <a class="btn btn--ring t-label" href="index.html">Back to PALECX</a>
-      </section>
-    </div>
-  </main>
-
-  <script defer src="waves.js"></script>
+<body class="pf">
+  <a class="skip t-label" href="#view">Skip to content</a>
+  <div id="app"></div>
+  <div class="pf-toast t-label" id="toast" role="status" aria-live="polite"></div>
+  <div class="pf-modal" id="modal" hidden></div>
+  <script defer src="platform/data.js"></script>
+  <script defer src="platform/app.js"></script>
 </body>
 </html>

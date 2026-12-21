@@ -109,6 +109,9 @@
 .pf-stats>div{display:grid;gap:4px}
 .pf-stats .pf-num{font-size:24px;line-height:1.1;color:#fff}
 .pf-stats>div+div{padding-left:var(--s4);border-left:1px solid var(--hair)}
+.pf-stats--4{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.pf-stats--4>div{padding-left:var(--s3)}
+.pf-stats--4>div:first-child{padding-left:0}
 
 /* rows: the one list pattern */
 .pf-rows{display:grid}
@@ -257,6 +260,9 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
   .pf-kpis>div:nth-child(n+3){border-top:1px solid var(--hair)}
   .pf-stats{gap:var(--s2)}.pf-stats>div+div{padding-left:var(--s2)}.pf-stats .pf-num{font-size:20px}.pf-stats .t-label{white-space:nowrap}
   .pf-tabs2{gap:var(--s2)}
+  .pf-stats--4{grid-template-columns:1fr 1fr;row-gap:var(--s3)}
+  .pf-stats--4>div:nth-child(odd){padding-left:0;border-left:0}
+  .pf-stats--4>div:nth-child(even){padding-left:var(--s2)}
   .pf-r,.pf-r--3,.pf-r--time,.pf-r--tx,.pf-r--task{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
   .pf-r.is-head{display:none}
   .pf-r>:nth-child(2),.pf-r>:nth-child(3){grid-column:1}

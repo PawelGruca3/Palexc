@@ -105,9 +105,10 @@
     return `<a class="pf-r ${s === 'locked' ? 'is-dim' : ''}" href="#/project/${id}"><span class="t-body">${esc(pr.title)}</span><span class="t-body pf-sub">${esc(pr.field)}</span><span class="pf-num">${esc(pay)}</span>${st(s)}</a>`;
   }
   function vProjects(sub = 'projects') {
-    const p = me(), pr = persona(), wk = weekSum(p), pos = D.PATH[S.persona];
+    const p = me();
     const tabs = [['projects', 'Projects'], ['qualifications', 'Qualifications'], ['surveys', 'Surveys'], ['time', 'Time']].map(([k, l]) => `<a class="t-body" href="#/projects/${k}"${k === sub ? ' aria-current="page"' : ''}>${l}</a>`).join('');
-    const stats = `<div class="pf-stats"><div><span class="t-label muted">This week</span><span class="pf-num">${eur(wk)}</span></div><div><span class="t-label muted">${esc(pr.quality.label)}</span><span class="pf-num">${esc(pr.quality.value)}</span></div><div><span class="t-label muted">Level</span><span class="pf-num">${['Drafter', 'Blind solver', 'Certifier'][pos - 1]}</span></div></div>`;
+    const cm = mkey(Date.now()), qd = p.quals.filter((q) => q.status === 'qualified').length;
+    const stats = `<div class="pf-stats pf-stats--4"><div><span class="t-label muted">Tasks this month</span><span class="pf-num">${p.tx.filter((t) => mkey(t.date) === cm).length}</span></div><div><span class="t-label muted">In review</span><span class="pf-num">${p.tx.filter((t) => t.status === 'pending').length}</span></div><div><span class="t-label muted">Open projects</span><span class="pf-num">${Object.values(p.projects).filter((s) => s === 'open').length}</span></div><div><span class="t-label muted">Qualifications</span><span class="pf-num">${qd} of ${p.quals.length}</span></div></div>`;
     let body = '';
     if (sub === 'projects') {
       const by = (k) => Object.entries(p.projects).filter(([, s]) => s === k);

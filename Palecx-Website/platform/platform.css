@@ -55,6 +55,44 @@
 .pf-sub2 a:hover,.pf-sub2 a[aria-current="page"]{color:#fff}
 .pf-main{position:relative;z-index:1}
 
+/* exam status */
+.pf-status{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:var(--s5);align-items:start}
+.pf-gauge{position:relative;aspect-ratio:1;width:100%;max-width:360px;border-radius:var(--r8);box-shadow:inset 0 0 0 1px var(--hair);background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:16px 16px;-webkit-mask-image:none;display:grid;place-items:center;padding:var(--s3)}
+.pf-gauge>svg{width:100%;height:100%;overflow:visible}
+.pf-gauge circle{fill:none}
+.pf-track0{stroke:rgba(255,255,255,.07);stroke-width:2}
+.pf-ticks{stroke:rgba(255,255,255,.28);stroke-width:5;stroke-dasharray:1 9.5;transform-origin:100px 100px;animation:pf-spin 90s linear infinite reverse}
+.pf-sweep{stroke:var(--accent);stroke-width:2;stroke-linecap:round;transform-origin:100px 100px;animation:pf-spin 5s linear infinite}
+.pf-seg{stroke:rgba(255,255,255,.14);stroke-width:7;stroke-linecap:butt;transition:stroke .6s}
+.pf-seg.is-done{stroke:var(--accent);animation:pf-draw .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * .12s)}
+.pf-seg.is-now{stroke:var(--accent);animation:pf-pulse 2.2s ease-in-out infinite}
+.pf-gauge__c{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:0 22%}
+.pf-gauge__n{font-size:64px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pf-gauge__n small{font-size:26px;font-weight:500;color:var(--muted);margin-left:2px;letter-spacing:0}
+.pf-ok{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:pf-tick .8s ease .5s forwards}
+.pf-pipe{list-style:none;margin:0;padding:0;position:relative}
+.pf-pipe li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--s2);padding-bottom:var(--s4)}
+.pf-pipe li:last-child{padding-bottom:0}
+.pf-pipe li::before{content:"";position:absolute;left:5.5px;top:20px;bottom:-4px;width:1px;background:var(--hair)}
+.pf-pipe li:last-child::before{display:none}
+.pf-pipe li.is-done::before{background:var(--accent)}
+.pf-node{position:relative;width:12px;height:12px;margin:5px 0 0 0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);background:#000;z-index:1}
+.pf-pipe .is-done .pf-node{background:var(--accent);box-shadow:none}
+.pf-pipe .is-now .pf-node{box-shadow:inset 0 0 0 2px #fff;animation:pf-ping 2s ease-out infinite}
+.pf-pipe__t{display:flex;justify-content:space-between;gap:var(--s2)}
+.pf-pipe li:not(.is-done):not(.is-now) .pf-pipe__t .t-body:first-child{color:var(--muted)}
+.pf-pipe .is-now .pf-pipe__t .t-body:first-child{font-weight:600}
+.pf-pipe p{margin:4px 0 12px}
+.pf-scan{display:block;position:relative;height:2px;max-width:280px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.pf-scan::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:var(--accent);animation:pf-scan 1.8s ease-in-out infinite}
+@keyframes pf-spin{to{transform:rotate(360deg)}}
+@keyframes pf-draw{from{stroke-dasharray:0 360}to{stroke-dasharray:64 296}}
+@keyframes pf-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes pf-ping{0%{box-shadow:inset 0 0 0 2px #fff,0 0 0 0 rgba(255,255,255,.45)}80%,100%{box-shadow:inset 0 0 0 2px #fff,0 0 0 10px rgba(255,255,255,0)}}
+@keyframes pf-scan{from{left:-30%}to{left:100%}}
+@keyframes pf-tick{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.pf-ticks,.pf-sweep,.pf-seg,.pf-pipe .is-now .pf-node,.pf-scan::after,.pf-ok{animation:none}.pf-ok{stroke-dashoffset:0}.pf-scan::after{left:0}}
+
 /* demo menu */
 .pf-dm{position:fixed;right:var(--s3);bottom:var(--s3);z-index:70}
 .pf-dm__btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 14px;border:0;border-radius:var(--r8);background:#0e0f11;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff}
@@ -230,6 +268,7 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
 .pf details p{margin:var(--s1) 0 0;color:var(--muted);max-width:60ch}
 
 @media (max-width:900px){
+  .pf-status{gap:var(--s4)}
   .pf-main{padding-left:var(--s3);padding-right:var(--s3)}
   .pf-cols,.pf-work,.pf-2c,.pf-diff{grid-template-columns:1fr}
   .pf-inbox{grid-template-columns:1fr}
@@ -260,6 +299,9 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
   .pf-kpis>div:nth-child(n+3){border-top:1px solid var(--hair)}
   .pf-stats{gap:var(--s2)}.pf-stats>div+div{padding-left:var(--s2)}.pf-stats .pf-num{font-size:20px}.pf-stats .t-label{white-space:nowrap}
   .pf-tabs2{gap:var(--s2)}
+  .pf-status{grid-template-columns:1fr;gap:var(--s4)}
+  .pf-gauge{max-width:300px;margin:0 auto}
+  .pf-gauge__n{font-size:52px}
   .pf-stats--4{grid-template-columns:1fr 1fr;row-gap:var(--s3)}
   .pf-stats--4>div:nth-child(odd){padding-left:0;border-left:0}
   .pf-stats--4>div:nth-child(even){padding-left:var(--s2)}

@@ -91,12 +91,26 @@
 
   /* ---------- applicant ---------- */
   const STAGES = ['Exam submitted', 'Automatic checks', 'Expert review', 'Qualification check', 'Decision'];
+  const STAGE_NOTE = ['Received', 'Checking answers for completeness and format', 'A reviewer is reading your answers', 'Matching your results to qualifications', 'Final sign-off'];
   function vStatus() {
     const s = S.stage, done = s >= 5, pct = [20, 40, 60, 80, 90, 100][Math.min(s, 5)];
-    const rows = STAGES.map((l, i) => `<li class="${i < s ? 'is-done' : i === s ? 'is-now' : ''}"><span class="pf-num">${String(i + 1).padStart(2, '0')}</span><span class="t-body">${l}</span><span class="t-body ${i < s ? 'st-ok' : 'st-mute'}">${i < s ? 'Done' : i === s ? 'In progress' : 'Waiting'}</span></li>`).join('');
+    const ring = STAGES.map((l, i) => `<circle class="pf-seg ${i < s ? 'is-done' : i === s ? 'is-now' : ''}" cx="100" cy="100" r="86" pathLength="360" stroke-dasharray="64 296" transform="rotate(${-90 + 72 * i + 4} 100 100)" style="--i:${i}"/>`).join('');
+    const by = new Date(Date.now() + 3 * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const centre = done
+      ? `<svg class="pf-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="t-label muted">Approved</span>`
+      : `<span class="pf-gauge__n">${pct}<small>%</small></span><span class="t-label muted">${esc(STAGES[s])}</span>`;
+    const nodes = STAGES.map((l, i) => {
+      const k = i < s ? 'is-done' : i === s ? 'is-now' : '';
+      return `<li class="${k}"><span class="pf-node" aria-hidden="true"></span><div><div class="pf-pipe__t"><span class="t-body">${l}</span><span class="t-body ${i < s ? 'st-ok' : 'st-mute'}">${i < s ? 'Done' : i === s ? 'In progress' : 'Waiting'}</span></div>${i === s ? `<p class="t-body pf-sub">${STAGE_NOTE[i]}</p><span class="pf-scan" aria-hidden="true"></span>` : ''}</div></li>`;
+    }).join('');
+    const unlocked = done ? `<div class="pf-sec"><p class="t-label muted" style="margin-bottom:var(--s2)">Unlocked</p><ul class="pf-ul"><li class="is-done t-body">Security testing (basics)</li><li class="is-done t-body">Product testing (basics)</li></ul></div>` : '';
     return `${h1(done ? 'You are approved' : 'Reviewing your exam', done ? '<a class="pf-btn" href="#/projects" data-act="enter">Go to projects</a>' : '')}
-      <div class="pf-stats"><div><span class="t-label muted">Progress</span><span class="pf-num">${pct}%</span></div><div><span class="t-label muted">Usually</span><span class="pf-num">2 to 3 days</span></div></div>
-      <ol class="pf-track">${rows}</ol>`;
+      <p class="pf-meta t-body">${done ? 'Your qualifications are unlocked and projects are open to you.' : `Result expected by ${by}`}</p>
+      <div class="pf-status">
+        <div class="pf-gauge${done ? ' is-done' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="pf-ticks" cx="100" cy="100" r="68"/>${done ? '' : '<circle class="pf-sweep" cx="100" cy="100" r="96" pathLength="360" stroke-dasharray="18 342"/>'}<circle class="pf-track0" cx="100" cy="100" r="86"/>${ring}</svg>
+          <div class="pf-gauge__c" role="img" aria-label="${pct} percent, ${done ? 'approved' : STAGES[s]}">${centre}</div></div>
+        <div><ol class="pf-pipe">${nodes}</ol>${unlocked}</div>
+      </div>`;
   }
 
   /* ---------- worker: projects ---------- */

@@ -24,17 +24,17 @@ void main(){
   // Cursor: dots near it are dragged along its motion, bulge slightly, and ring outwards.
   vec2 q=u-(m-.5);
   float dist=length(q);
-  float f=exp(-dist*dist*22.)*act;
-  d-=mv*f*1.6;
-  d-=q*f*.16;
-  d+=normalize(q+1e-4)*sin(dist*34.-t*4.5)*f*.012;
+  float f=exp(-dist*dist*30.)*act;
+  d-=mv*f*.5;
+  d-=q*f*.05;
+  d+=normalize(q+1e-4)*sin(dist*34.-t*4.5)*f*.004;
   float breathe=1.+sin(t*.55)*.018;
   vec2 uv=(u+d)/breathe*.9+.5;
   vec3 c=texture2D(tex,vec2(uv.x,1.-uv.y)).rgb;
   c=max(c-.035,0.)/.965;
   float m=max(c.r,max(c.g,c.b));
   float fade=smoothstep(.5,.34,r);          // keep the edge of the square invisible
-  c*=1.+b*.14+f*.25;
+  c*=1.+b*.14+f*.08;
   gl_FragColor=vec4(c*fade,m*fade);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -62,7 +62,7 @@ void main(){
     const inside = Math.hypot(nx - .5, ny - .5) < .62;
     if (inside) {
       if (P.want < .5) { P.x = P.tx = nx; P.y = P.ty = ny; }       // enter without a jump
-      P.vx += (nx - P.tx) * (e.buttons ? 2.4 : 1.5); P.vy += (ny - P.ty) * (e.buttons ? 2.4 : 1.5);
+      P.vx += (nx - P.tx) * (e.buttons ? 1.4 : 1); P.vy += (ny - P.ty) * (e.buttons ? 1.4 : 1);
       P.tx = nx; P.ty = ny; P.last = performance.now();
     }
     P.want = inside ? 1 : 0;
@@ -71,10 +71,10 @@ void main(){
   const step = () => {
     P.x += (P.tx - P.x) * .22; P.y += (P.ty - P.y) * .22;
     P.vx *= .9; P.vy *= .9;
-    const sp = Math.hypot(P.vx, P.vy), cap = .14;
+    const sp = Math.hypot(P.vx, P.vy), cap = .08;
     if (sp > cap) { P.vx *= cap / sp; P.vy *= cap / sp; }
     const idle = performance.now() - P.last > 1800;                 // let go slowly when the pointer rests
-    P.act += ((P.want && !idle ? 1 : 0) - P.act) * .06;
+    P.act += ((P.want && !idle ? 1 : 0) - P.act) * .05;
     gl.uniform2f(uM, P.x, P.y); gl.uniform2f(uMv, P.vx, P.vy); gl.uniform1f(uAct, reduce ? 0 : P.act);
   };
 

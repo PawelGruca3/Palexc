@@ -62,22 +62,6 @@
   const btn = (txt, act, id = '', cls = '') => `<button class="pf-btn ${cls}" type="button" data-act="${act}"${id ? ` data-id="${id}"` : ''}>${txt}</button>`;
   const head = (cols, cls = '') => `<div class="pf-r is-head t-label ${cls}">${cols.map((c) => `<span>${c}</span>`).join('')}</div>`;
 
-  /* ---------- expiry alert ---------- */
-  const ALERT_TASK = { drafter: 'law-draft', solver: 'law-solve', expert: 'law-cert' };
-  let alertAnim = true;
-  const left = (due) => { const m = Math.floor((due - Date.now()) / 60000); return m < 1 ? 'less than a minute' : dur(m); };
-  function alertHtml() {
-    const id = ALERT_TASK[S.persona], p = me();
-    if (!id || persona().kind !== 'worker' || p.projects[id] !== 'active') return '';
-    if (!p.alert) { p.alert = { due: Date.now() + 2.5 * 3600e3, dismissed: false }; save(); }
-    if (p.alert.dismissed) return '';
-    const over = p.alert.due <= Date.now(), anim = alertAnim; alertAnim = false;
-    return `<div class="pf-alert${anim ? ' is-new' : ''}" role="alert"><p class="pf-alert__t t-body" id="al-t">${over ? 'Task expired' : 'Task expiring in ' + left(p.alert.due)}</p>
-      <p class="t-body">${esc(D.PROJECTS[id].title)}. Submit before it goes back to the pool.</p>
-      <div class="pf-actions"><a class="pf-btn pf-btn--sm" href="#/task/${id}">Open task</a><button class="pf-text t-body" type="button" data-act="alert-close">Dismiss</button></div></div>`;
-  }
-  setInterval(() => { const t = $('#al-t'), p = me(); if (t && p && p.alert) t.textContent = p.alert.due <= Date.now() ? 'Task expired' : 'Task expiring in ' + left(p.alert.due); }, 15000);
-
   /* ---------- shell ---------- */
   function shell(view) {
     const pr = persona(), p = me(), n = unread(p), cur = location.hash.slice(2).split('/')[0] || '';
@@ -102,7 +86,7 @@
             <a class="t-body" href="#/support" role="menuitem">Support</a><a class="t-body" href="#/faq" role="menuitem">FAQ</a><hr>
             <a class="t-body" href="signin.html" role="menuitem">Log out</a></div></div>
       </aside>
-      <main class="pf-main" id="view" tabindex="-1">${view}</main>${alertHtml()}`;
+      <main class="pf-main" id="view" tabindex="-1">${view}</main>`;
   }
 
   /* ---------- applicant ---------- */
@@ -372,7 +356,6 @@
       case 'menu': { const m = $('#menu'); m.hidden = !m.hidden; el.setAttribute('aria-expanded', String(!m.hidden)); break; }
       case 'persona': S.persona = id; save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); scrollTo(0, 0); break;
       case 'reset': S = fresh(); save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); toast('Demo reset.'); break;
-      case 'alert-close': p.alert.dismissed = true; save(); render(); break;
       case 'approve': approveAll(); break;
       case 'earn-mode': earnMode = id; render(); break;
       case 'advance': if (S.stage < 5) { S.stage++; const done = S.stage >= 5; addMsg(S.p.applicant, 'PALECX', done ? 'You are approved' : 'Review: ' + STAGES[S.stage - 1], done ? 'Your exam passed review and your qualifications are approved. You can open the platform and pick a project.' : 'Your application moved to: ' + STAGES[S.stage - 1] + '.'); save(); render(); } else toast('Already approved.'); break;

@@ -88,7 +88,7 @@ for (let i = 0; i < TEXT.length; i++) {
   const ch = TEXT[i];
   const geo = smoothLetter(new TextGeometry(ch, {
     font, size: SIZE, depth: DEPTH, curveSegments: 28,
-    bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.04, bevelSegments: 10,
+    bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 3,
   }));
   geo.computeBoundingBox();
   const bb = geo.boundingBox;

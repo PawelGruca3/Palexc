@@ -331,7 +331,6 @@
   function render() {
     const v = view(); if (v === '') return;
     $('#app').innerHTML = shell(v);
-    if (window.PFBlob) PFBlob.show(persona().kind === 'worker' && location.hash.startsWith('#/earnings'), location.hash.startsWith('#/earnings/history'));
   }
   addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 

@@ -362,3 +362,7 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
   .pf-toast{bottom:calc(56px + var(--s2))}
   .pf-dm{bottom:calc(56px + var(--s2));right:var(--s2)}
 }
+
+/* test: the front page waves behind the platform, dimmed so the work stays readable */
+.pf::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:#000 url(../assets/waves.jpg) center/cover no-repeat;opacity:.3}
+.pf-side{z-index:5}

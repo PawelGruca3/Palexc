@@ -113,24 +113,25 @@
         <div class="c-5 head calc__copy">
           <p class="t-label muted" data-i18n="calc_label">Earnings</p>
           <h2 class="t-headline" data-i18n="calc_h" data-i18n-html>See what your <em>hours</em> are worth.</h2>
-          <p class="t-body muted calc__sub" data-i18n="calc_sub">Pick a role, set your hours. Paid per accepted item, so this is the most you can make at that rate.</p>
+          <p class="t-body muted calc__sub" data-i18n="calc_sub">Pick a role, set your hours. This is the listed rate; you are paid per accepted item.</p>
         </div>
         <div class="c-7">
           <div class="earn" id="calc">
-            <div class="tabs tabs--solid earn__roles" data-tabs role="radiogroup" aria-label="Role">
+            <div class="tabs tabs--solid earn__roles" data-tabs aria-label="Role">
               <span class="tabs__glide" aria-hidden="true"></span>
-              <button class="tab t-label is-active" type="button" role="radio" aria-checked="true" data-rate="12" data-i18n="c_writer">Writer</button>
-              <button class="tab t-label" type="button" role="radio" aria-checked="false" data-rate="12" data-i18n="c_reviewer">Reviewer</button>
-              <button class="tab t-label" type="button" role="radio" aria-checked="false" data-rate="100" data-i18n="c_auditor">Auditor</button>
+              <button class="tab t-label is-active" type="button" aria-pressed="true" data-rate="12" data-i18n="c_writer">Writer or reviewer</button>
+              <button class="tab t-label" type="button" aria-pressed="false" data-rate="100" data-i18n="c_auditor">Auditor</button>
             </div>
-            <div class="earn__out">
-              <p class="t-label muted" data-i18n="c_upto_month">Up to, per month</p>
-              <output class="earn__sum" id="earn-sum" for="earn-hours" aria-live="polite">€0</output>
+            <div class="earn__out" aria-hidden="true">
+              <p class="t-label muted" data-i18n="c_upto_month">Per month at the listed rate</p>
+              <p class="earn__sum" id="earn-sum">€0</p>
+              <p class="earn__year"><span id="earn-year">€0</span> <span class="muted" data-i18n="c_year">a year</span></p>
             </div>
-            <label class="earn__hours">
-              <span class="earn__hl"><span class="t-label muted" data-i18n="c_hours">Hours per week</span><b class="earn__h" id="earn-h">10</b></span>
+            <p class="sr" id="earn-live" aria-live="polite"></p>
+            <div class="earn__hours">
+              <span class="earn__hl"><label class="t-label muted" for="earn-hours" data-i18n="c_hours">Hours per week</label><b class="earn__h" id="earn-h" aria-hidden="true">10</b></span>
               <input type="range" id="earn-hours" min="1" max="20" value="10" step="1">
-            </label>
+            </div>
           </div>
         </div>
       </div>

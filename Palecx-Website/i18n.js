@@ -18,6 +18,7 @@ window.PALECX_I18N = {
     skip: 'Skip to content',
   },
   de: {
+    task_label: 'Eine echte Aufgabe', task_h: 'Finde, was die <em>KI</em> falsch macht.', task_sub: 'Das ist die Arbeit: Antwort der KI lesen, den Fehler finden, die Quelle zeigen.', d_q: 'Frage', d_ai: 'Antwort', d_check: 'Deine Prüfung', d_ok: 'Akzeptiert · bezahlt',
     steps_aria: 'So funktioniert es', step_apply: 'Bewerben', step_qualify: 'Qualifizieren', step_work: 'Arbeiten &amp; bezahlt werden',
     skip: 'Zum Inhalt springen',
     title: 'PALECX — Verdiene mit deinem Fachwissen',
@@ -53,6 +54,7 @@ window.PALECX_I18N = {
     note_open: 'Deine E-Mail-App wird geöffnet. Falls nichts passiert, schreibe an {mail}.',
   },
   it: {
+    task_label: 'Un compito vero', task_h: 'Trova dove l’<em>AI</em> sbaglia.', task_sub: 'Il lavoro è questo: leggi la risposta dell’AI, trova l’errore, mostra la fonte.', d_q: 'Domanda', d_ai: 'Risposta', d_check: 'Il tuo controllo', d_ok: 'Accettato · pagato',
     steps_aria: 'Come funziona', step_apply: 'Candidati', step_qualify: 'Qualificati', step_work: 'Lavora e vieni pagato',
     skip: 'Vai al contenuto',
     title: 'PALECX — Guadagna con la tua competenza',
@@ -88,6 +90,7 @@ window.PALECX_I18N = {
     note_open: 'Apertura dell’app di posta. Se non succede nulla, scrivi a {mail}.',
   },
   pl: {
+    task_label: 'Prawdziwe zadanie', task_h: 'Wyłap, gdzie <em>AI</em> się myli.', task_sub: 'Na tym polega praca: przeczytaj odpowiedź AI, znajdź błąd, pokaż źródło.', d_q: 'Pytanie', d_ai: 'Odpowiedź', d_check: 'Twoja weryfikacja', d_ok: 'Zaakceptowane · opłacone',
     steps_aria: 'Jak to działa', step_apply: 'Aplikuj', step_qualify: 'Zakwalifikuj się', step_work: 'Pracuj i zarabiaj',
     skip: 'Przejdź do treści',
     title: 'PALECX — Zarabiaj na swojej wiedzy',

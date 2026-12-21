@@ -120,6 +120,44 @@
       </div>
     </section>
 
+    <!-- A REAL TASK: the job, shown playing -->
+    <section class="section task" id="task">
+      <div class="wrap grid">
+        <div class="c-5 head task__copy">
+          <p class="t-label muted" data-i18n="task_label">A real task</p>
+          <h2 class="t-headline" data-i18n="task_h" data-i18n-html>Catch what <em>AI</em> gets wrong.</h2>
+          <p class="t-body muted task__sub" data-i18n="task_sub">This is the job. Read the AI's answer, find the mistake, show the source.</p>
+        </div>
+        <div class="c-7">
+          <article class="demo" id="demo" aria-live="off">
+            <div class="tabs tabs--solid demo__tabs" data-tabs role="tablist" aria-label="Field">
+              <span class="tabs__glide" aria-hidden="true"></span>
+              <button class="tab t-label is-active" type="button" role="tab" aria-selected="true" data-field="0" data-i18n="tag_law">Law</button>
+              <button class="tab t-label" type="button" role="tab" aria-selected="false" data-field="1" data-i18n="tag_med">Medicine</button>
+              <button class="tab t-label" type="button" role="tab" aria-selected="false" data-field="2" data-i18n="tag_fin">Finance</button>
+            </div>
+            <div class="demo__row">
+              <p class="t-label muted" data-i18n="d_q">Question</p>
+              <p class="demo__q" data-d="q"></p>
+            </div>
+            <div class="demo__row">
+              <p class="t-label muted"><span class="demo__ai">AI</span> <span data-i18n="d_ai">Answer</span></p>
+              <p class="t-body demo__a" data-d="a"></p>
+            </div>
+            <div class="demo__note">
+              <p class="t-label" data-i18n="d_check">Your check</p>
+              <p class="demo__fix" data-d="fix"></p>
+              <p class="t-body muted demo__src" data-d="src"></p>
+            </div>
+            <div class="demo__foot">
+              <span class="demo__bar" aria-hidden="true"><i></i></span>
+              <span class="demo__ok t-label"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-i18n="d_ok">Accepted · paid</span></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- VERIFICATION -->
     <section class="section verify" id="verify">
       <div class="verify__rings" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -299,6 +337,7 @@
 
   <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="demo.js"></script>
   <script defer src="hero3d.bundle.js" onerror="document.body.classList.add('no-webgl')"></script>
 </body>
 </html>

@@ -25,6 +25,9 @@ void main(){
   vec3 col=texture2D(tex,vec2(uv.x,1.-uv.y)).rgb;
   // Light slides across the folds a little as they move.
   col*=1.+(b*.5+c*.5)*.28+a*.06;
+  // A cool blue cast on the lit folds only; the shadows stay neutral black.
+  float lum=dot(col,vec3(.3,.5,.2));
+  col+=vec3(.0,.05,.16)*smoothstep(.12,.55,lum);
   gl_FragColor=vec4(col,1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };

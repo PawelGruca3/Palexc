@@ -31,7 +31,7 @@
   --line:rgba(255,255,255,.09);
   --nd:rgba(0,0,0,.85); --nl:rgba(255,255,255,.055);
   --glass:rgba(10,11,13,.8); --glass-line:rgba(255,255,255,.18); --glass-hi:rgba(255,255,255,.22); --glass-lo:rgba(0,0,0,.35);
-  --glow:rgba(205,214,226,.18);
+  --glow:rgba(140,185,245,.24);
   --on-btn:#e8ecf0;
 }
 
@@ -119,7 +119,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .btn--ring{position:relative;min-height:56px;padding:0 var(--s4);border-radius:999px;background:#000;box-shadow:none;outline:0;isolation:isolate;color:#fff}
 .btn--ring::before,.btn--ring::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.btn--ring::before{background:conic-gradient(from 225deg,rgba(255,255,255,.06),rgba(255,255,255,.95) 50%,rgba(255,255,255,.06) 100%)}
+.btn--ring::before{background:conic-gradient(from 225deg,rgba(255,255,255,.06),rgba(120,184,255,.95) 50%,rgba(255,255,255,.06) 100%)}
 .btn--ring::after{background:conic-gradient(from var(--a),transparent 0 50%,rgba(59,158,250,.3) 70%,var(--accent) 96%,transparent 100%);opacity:0;transition:opacity .35s ease}
 .btn--ring:hover::after,.btn--ring:focus-visible::after{opacity:1;animation:ring 1.6s linear infinite}
 .btn--ring:active{box-shadow:none}
@@ -144,7 +144,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .hero__wrap{position:relative;z-index:2}
 .hero__copy{display:grid;gap:var(--s3);align-content:end}
 .hook{max-width:16ch}
-.hook__u{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:var(--s1)}
+.hook__u{color:var(--accent);text-shadow:0 0 28px rgba(59,158,250,.35)}
 .hook,.hook__sub{text-shadow:0 1px 16px rgba(0,0,0,.8)}
 .hook__sub{max-width:34ch;color:#c5ccd4}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s2)}

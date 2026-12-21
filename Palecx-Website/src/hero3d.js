@@ -69,6 +69,13 @@ function smoothLetter(src) {
 }
 
 // Build the title letter by letter so each one can turn toward the cursor on its own pivot.
+// In this font the middle bar of the E is a separate floating shape, which leaves a seam where it meets the stem.
+// Join it to the stem so the E is one clean outline with a single continuous surface.
+(() => {
+  const g = fontData.glyphs.E, bar = 'm 649 414 l 649 286 l 249 286 l 249 414 l 649 414 ';
+  if (!g || !g.o.startsWith(bar) || !g.o.includes(' l 198 573 l 198 178 ')) return;
+  g.o = g.o.slice(bar.length).replace(' l 198 573 l 198 178 ', ' l 198 573 l 198 414 l 649 414 l 649 286 l 198 286 l 198 178 ');
+})();
 const font = new Font(fontData);
 const TEXT = 'PALECX', SIZE = 1, DEPTH = 0.16;
 const inner = new THREE.Group();

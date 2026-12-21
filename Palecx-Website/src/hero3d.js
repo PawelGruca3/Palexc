@@ -88,7 +88,7 @@ function resize() {
   camera.updateProjectionMatrix();
   visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
   visW = visH * camera.aspect;
-  fitScale = (visW * (camera.aspect > 1 ? 0.8 : 0.94)) / worldSize.x;
+  fitScale = (visW * (camera.aspect > 1 ? 0.8 : 0.86)) / worldSize.x;
   fitX = 0;                                  // centred
   fitY = visH * (camera.aspect > 1 ? TITLE_Y : 0.3);
   group.scale.setScalar(fitScale);

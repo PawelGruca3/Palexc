@@ -1,11 +1,19 @@
-/* Demo platform. Flat, quiet, built from rows and hairlines. Same black, same type as the website. */
-.pf{--pf-side:232px;--hair:rgba(255,255,255,.1);--hover:rgba(255,255,255,.04);--r8:8px;min-height:100vh;background:var(--bg);font-size:15px}
+/* Demo platform. Flat, quiet, built from rows and hairlines. Same black as the website, a plain working typeface (Inter). */
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(../fonts/inter-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(../fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(../fonts/inter-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(../fonts/inter-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+.pf{--font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Inter",system-ui,sans-serif;font-family:var(--font);font-feature-settings:"cv11","ss03";--pf-side:232px;--hair:rgba(255,255,255,.1);--hover:rgba(255,255,255,.04);--r8:8px;min-height:100vh;background:var(--bg);font-size:15px}
 .pf [hidden]{display:none!important}
 .pf button{cursor:pointer;font:inherit}
-.pf .t-body{font-size:15px;line-height:1.5}
-.pf .t-headline{font-size:32px;line-height:1.15;letter-spacing:-.03em}
-.pf .t-title{font-size:17px;line-height:1.35}
-.pf-num{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pf input,.pf textarea,.pf select{font-family:inherit}
+.pf .t-body{font-size:14px;line-height:1.5}
+.pf .t-headline{font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
+.pf .t-label{font-size:13px;line-height:1.4;font-weight:500;letter-spacing:0;text-transform:none}
+.pf .t-title{font-size:18px;line-height:1.35;font-weight:600;letter-spacing:-.01em}
+.pf-num{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 
 /* demo strip */
 .pf-demo{position:fixed;top:0;left:0;right:0;z-index:70;height:40px;display:flex;align-items:center;gap:var(--s3);padding:0 var(--s3);background:#0a0b0d;border-bottom:1px solid var(--hair);overflow-x:auto;white-space:nowrap}
@@ -30,7 +38,7 @@
 .pf-me{margin-top:auto;position:relative}
 .pf-me__btn{display:flex;align-items:center;gap:12px;width:100%;padding:var(--s1);border:0;border-radius:var(--r8);background:none;color:#fff;text-align:left}
 .pf-me__btn:hover{background:var(--hover)}
-.pf-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:500 11px var(--mono);letter-spacing:.04em}
+.pf-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font:600 12px var(--font)}
 .pf-me__t{min-width:0;display:grid}
 .pf-me__t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-menu{position:absolute;left:0;right:0;bottom:calc(100% + var(--s1));padding:var(--s1);border-radius:var(--r8);background:#0e0f11;border:1px solid rgba(255,255,255,.14);display:grid;gap:2px;z-index:5}
@@ -56,7 +64,7 @@
 /* figures */
 .pf-stats{display:flex;gap:var(--s4);padding:var(--s3) 0;margin-bottom:var(--s4);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .pf-stats>div{display:grid;gap:4px}
-.pf-stats .pf-num{font-size:26px;line-height:1.1;color:#fff}
+.pf-stats .pf-num{font-size:24px;line-height:1.1;color:#fff}
 .pf-stats>div+div{padding-left:var(--s4);border-left:1px solid var(--hair)}
 
 /* rows: the one list pattern */
@@ -90,7 +98,7 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
 .pf-form{display:grid;gap:var(--s2)}
 .pf-f{display:grid;gap:6px}
 .pf-f>span{color:var(--muted)}
-.pf-f input,.pf-f textarea,.pf-f select{width:100%;padding:12px var(--s2);border:0;border-radius:var(--r8);background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:var(--text);font-size:15px;outline:0;transition:box-shadow .15s}
+.pf-f input,.pf-f textarea,.pf-f select{width:100%;padding:12px var(--s2);border:0;border-radius:var(--r8);background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:var(--text);font-size:14px;outline:0;transition:box-shadow .15s}
 .pf-f textarea{min-height:112px;resize:vertical}
 .pf-f select{appearance:none;-webkit-appearance:none;cursor:pointer}
 .pf-f select option{background:#111}
@@ -110,7 +118,7 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
 .pf-2c{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
 .pf-ol{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .pf-ol li{counter-increment:s;display:grid;grid-template-columns:32px 1fr}
-.pf-ol li::before{content:counter(s,decimal-leading-zero);font:500 12px/1.9 var(--mono);color:var(--muted)}
+.pf-ol li::before{content:counter(s,decimal-leading-zero);font:500 13px/1.7 var(--font);color:var(--muted)}
 .pf-ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .pf-ul li{display:grid;grid-template-columns:20px 1fr}
 .pf-ul li::before{content:"";width:12px;height:12px;margin-top:5px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
@@ -122,7 +130,7 @@ a.pf-r:hover,button.pf-r:hover{background:var(--hover)}
 .pf-quote{padding:var(--s3);border-radius:var(--r8);box-shadow:inset 0 0 0 1px var(--hair)}
 .pf-quote p{font-size:18px;line-height:1.5;margin:var(--s1) 0 0}
 .pf-note{padding:12px var(--s2);border-radius:var(--r8);background:rgba(255,255,255,.04);color:var(--muted)}
-.pf-timer{font:500 44px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pf-timer{font:600 40px/1 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pf-tline{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;padding:var(--s3) 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-bottom:var(--s3)}
 .pf-steps{display:flex;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4);color:var(--muted)}
 .pf-steps .is-on{color:#fff}

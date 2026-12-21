@@ -127,19 +127,19 @@
     const pay = pr.kind === 'hourly' ? `${eur(persona().rate)} / h` : pr.pay.replace(/ per .*/, ' / item');
     const q = [pr.title, pr.field, ST[s][0], pay, pr.kind === 'hourly' ? 'hourly' : 'per item'].join(' ').toLowerCase();
     return `<div class="pf-r pf-r--proj ${s === 'locked' ? 'is-dim' : ''}" data-proj="${id}" data-s="${s}" data-field="${esc(pr.field)}" data-type="${pr.kind === 'hourly' ? 'hourly' : 'item'}" data-q="${esc(q)}">
-      <button class="pf-star" type="button" data-act="pin" data-id="${id}" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(pr.title)}">${ICON.star}</button>
       <a class="pf-ptitle t-body" href="#/project/${id}">${esc(pr.title)}</a>
       <span class="t-body pf-sub">${esc(pr.field)}</span>
       <span class="t-body pf-sub" data-l="Created">${fdate(daysFrom(-dt.created))}</span>
       <span class="t-body pf-sub" data-l="Expires" title="Expires in ${dt.expires} days">${fdate(daysFrom(dt.expires))}</span>
-      <span class="pf-num">${esc(pay)}</span>${st(s)}</div>`;
+      <span class="pf-num">${esc(pay)}</span>${st(s)}
+      <button class="pf-star" type="button" data-act="pin" data-id="${id}" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(pr.title)}">${ICON.star}</button></div>`;
   }
   function projList(p) {
     const pinned = Object.keys(p.pinned || {}).filter((id) => p.pinned[id] && p.projects[id]);
     const rows = (ids) => ids.map((id) => projRow(id, p.projects[id])).join('');
     const sec = (title, ids) => ids.length ? `<div class="pf-sec"><p class="t-label muted">${title}</p><div class="pf-rows">${rows(ids)}</div></div>` : '';
     const rest = (k) => Object.keys(p.projects).filter((id) => p.projects[id] === k && !pinned.includes(id));
-    return `<div id="plist">${head(['', 'Project', 'Field', 'Created', 'Expires', 'Pay', 'Status'], 'pf-r--proj')}${sec('Pinned', pinned)}${sec('Active', rest('active'))}${sec('Open', rest('open'))}${sec('Locked', rest('locked'))}<p class="t-body pf-sub pf-empty" id="pempty" hidden>No projects match your search.</p></div>`;
+    return `<div id="plist">${head(['Project', 'Field', 'Created', 'Expires', 'Pay', 'Status', ''], 'pf-r--proj')}${sec('Pinned', pinned)}${sec('Active', rest('active'))}${sec('Open', rest('open'))}${sec('Locked', rest('locked'))}<p class="t-body pf-sub pf-empty" id="pempty" hidden>No projects match your search.</p></div>`;
   }
   function toolbar(p) {
     const fields = [...new Set(Object.keys(p.projects).map((id) => D.PROJECTS[id].field))];

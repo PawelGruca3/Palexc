@@ -21,6 +21,7 @@
         projects: { ...D.WORKERS[id].projects }, quals: D.QUALS[id].map((q) => ({ ...q })),
         inbox: D.INBOX[id].map((m) => ({ ...m, date: D.day(m.age) })), tx,
         payouts: [{ date: D.day(5), amount: paid }], time: [], surveys: {}, timer: null, solveIdx: 0,
+        pinned: Object.fromEntries(Object.entries(D.WORKERS[id].projects).filter(([, s]) => s === 'active').map(([k]) => [k, true])),
       };
     });
     S.p.applicant = { inbox: D.INBOX.applicant.map((m) => ({ ...m, date: D.day(m.age) })) };
@@ -114,9 +115,52 @@
   }
 
   /* ---------- worker: projects ---------- */
+  let pq = '', fopen = false, pfil = { status: 'all', field: 'all', type: 'all' };
+  const ICON = {
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
+  };
+  const daysFrom = (n) => new Date(Date.now() + n * 864e5).toISOString();
   function projRow(id, s) {
-    const pr = D.PROJECTS[id], pay = pr.kind === 'hourly' ? `${eur(persona().rate)} / h` : pr.pay.replace(/ per .*/, ' / item');
-    return `<a class="pf-r ${s === 'locked' ? 'is-dim' : ''}" href="#/project/${id}"><span class="t-body">${esc(pr.title)}</span><span class="t-body pf-sub">${esc(pr.field)}</span><span class="pf-num">${esc(pay)}</span>${st(s)}</a>`;
+    const pr = D.PROJECTS[id], dt = D.DATES[id] || { created: 0, expires: 30 }, p = me(), pinned = !!(p.pinned && p.pinned[id]);
+    const pay = pr.kind === 'hourly' ? `${eur(persona().rate)} / h` : pr.pay.replace(/ per .*/, ' / item');
+    const q = [pr.title, pr.field, ST[s][0], pay, pr.kind === 'hourly' ? 'hourly' : 'per item'].join(' ').toLowerCase();
+    return `<div class="pf-r pf-r--proj ${s === 'locked' ? 'is-dim' : ''}" data-proj="${id}" data-s="${s}" data-field="${esc(pr.field)}" data-type="${pr.kind === 'hourly' ? 'hourly' : 'item'}" data-q="${esc(q)}">
+      <button class="pf-star" type="button" data-act="pin" data-id="${id}" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(pr.title)}">${ICON.star}</button>
+      <a class="pf-ptitle t-body" href="#/project/${id}">${esc(pr.title)}</a>
+      <span class="t-body pf-sub">${esc(pr.field)}</span>
+      <span class="t-body pf-sub" data-l="Created">${fdate(daysFrom(-dt.created))}</span>
+      <span class="t-body pf-sub" data-l="Expires" title="Expires in ${dt.expires} days">${fdate(daysFrom(dt.expires))}</span>
+      <span class="pf-num">${esc(pay)}</span>${st(s)}</div>`;
+  }
+  function projList(p) {
+    const pinned = Object.keys(p.pinned || {}).filter((id) => p.pinned[id] && p.projects[id]);
+    const rows = (ids) => ids.map((id) => projRow(id, p.projects[id])).join('');
+    const sec = (title, ids) => ids.length ? `<div class="pf-sec"><p class="t-label muted">${title}</p><div class="pf-rows">${rows(ids)}</div></div>` : '';
+    const rest = (k) => Object.keys(p.projects).filter((id) => p.projects[id] === k && !pinned.includes(id));
+    return `<div id="plist">${head(['', 'Project', 'Field', 'Created', 'Expires', 'Pay', 'Status'], 'pf-r--proj')}${sec('Pinned', pinned)}${sec('Active', rest('active'))}${sec('Open', rest('open'))}${sec('Locked', rest('locked'))}<p class="t-body pf-sub pf-empty" id="pempty" hidden>No projects match your search.</p></div>`;
+  }
+  function toolbar(p) {
+    const fields = [...new Set(Object.keys(p.projects).map((id) => D.PROJECTS[id].field))];
+    const grp = (k, label, opts) => `<div class="pf-fg"><p class="t-label muted">${label}</p>${opts.map(([v, l]) => `<button class="pf-opt t-body" type="button" role="menuitemradio" data-act="filter-set" data-id="${k}:${esc(v)}" aria-pressed="${pfil[k] === v}">${esc(l)}</button>`).join('')}</div>`;
+    return `<div class="pf-tools"><label class="pf-search">${ICON.search}<input data-search type="search" placeholder="Search projects" value="${esc(pq)}" autocomplete="off" aria-label="Search projects"><kbd aria-hidden="true">/</kbd></label>
+      <div class="pf-fil"><button class="pf-btn pf-btn--ghost pf-fbtn" type="button" data-act="filter-toggle" aria-haspopup="menu" aria-expanded="false">${ICON.filter}<span>Filter</span><span class="pf-fcount" hidden></span></button>
+        <div class="pf-fmenu" id="fil" role="menu" hidden>${grp('status', 'Status', [['all', 'All'], ['active', 'Active'], ['open', 'Open'], ['locked', 'Locked']])}${grp('field', 'Field', [['all', 'All'], ...fields.map((f) => [f, f])])}${grp('type', 'Pay', [['all', 'All'], ['item', 'Per item'], ['hourly', 'Hourly']])}
+          <button class="pf-text t-body" type="button" data-act="filter-clear">Clear filters</button></div></div></div>`;
+  }
+  function applyList() {
+    const root = $('#plist'); if (!root) return;
+    const q = pq.trim().toLowerCase(); let shown = 0;
+    $$('[data-proj]', root).forEach((r) => {
+      const ok = (!q || r.dataset.q.includes(q)) && (pfil.status === 'all' || r.dataset.s === pfil.status) && (pfil.field === 'all' || r.dataset.field === pfil.field) && (pfil.type === 'all' || r.dataset.type === pfil.type);
+      r.hidden = !ok; if (ok) shown++;
+    });
+    $$('.pf-sec', root).forEach((s) => { s.hidden = !$$('[data-proj]:not([hidden])', s).length; });
+    const e = $('#pempty'); if (e) e.hidden = shown > 0;
+    const n = ['status', 'field', 'type'].filter((k) => pfil[k] !== 'all').length, c = $('.pf-fcount');
+    if (c) { c.textContent = n ? String(n) : ''; c.hidden = !n; }
+    $$('[data-act=filter-set]').forEach((b) => { const [k, v] = b.dataset.id.split(':'); b.setAttribute('aria-pressed', String(pfil[k] === v)); });
   }
   function vProjects(sub = 'projects') {
     const p = me();
@@ -125,9 +169,7 @@
     const stats = `<div class="pf-stats pf-stats--4"><div><span class="t-label muted">Tasks this month</span><span class="pf-num">${p.tx.filter((t) => mkey(t.date) === cm).length}</span></div><div><span class="t-label muted">In review</span><span class="pf-num">${p.tx.filter((t) => t.status === 'pending').length}</span></div><div><span class="t-label muted">Open projects</span><span class="pf-num">${Object.values(p.projects).filter((s) => s === 'open').length}</span></div><div><span class="t-label muted">Qualifications</span><span class="pf-num">${qd} of ${p.quals.length}</span></div></div>`;
     let body = '';
     if (sub === 'projects') {
-      const by = (k) => Object.entries(p.projects).filter(([, s]) => s === k);
-      const grp = (title, list) => list.length ? `<div class="pf-sec"><p class="t-label muted">${title}</p><div class="pf-rows">${list.map(([id, s]) => projRow(id, s)).join('')}</div></div>` : '';
-      body = grp('Active', by('active')) + grp('Open', by('open')) + grp('Locked', by('locked'));
+      body = toolbar(p) + projList(p);
     } else if (sub === 'qualifications') {
       body = `<div class="pf-rows">${head(['Qualification', 'Field', '', ''])}${p.quals.map((q) => `<div class="pf-r ${q.status === 'locked' ? 'is-dim' : ''}"><div><div class="t-body">${esc(q.title)}</div><div class="t-body pf-sub">${esc(q.note)}</div></div><span class="t-body pf-sub">${esc(q.field)}</span><span></span>${q.status === 'open' ? btn('Apply', 'apply-qual', q.id, 'pf-btn--ghost pf-btn--sm') : st(q.status)}</div>`).join('')}</div>`;
     } else if (sub === 'surveys') {
@@ -346,6 +388,7 @@
   function render() {
     const v = view(); if (v === '') return;
     $('#app').innerHTML = shell(v);
+    applyList();
   }
   addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
@@ -362,11 +405,16 @@
   }
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.pf-dm')) { const d = $('#dm'); if (d && !d.hidden) { d.hidden = true; $('[data-act=demo-menu]').setAttribute('aria-expanded', 'false'); } }
+    if (!e.target.closest('.pf-fil')) { const f = $('#fil'); if (f && !f.hidden) { f.hidden = true; $('[data-act=filter-toggle]').setAttribute('aria-expanded', 'false'); } }
     if (!e.target.closest('.pf-me')) { const m = $('#menu'); if (m && !m.hidden) { m.hidden = true; $('[data-act=menu]').setAttribute('aria-expanded', 'false'); } }
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, id = el.dataset.id, p = me();
     switch (act) {
       case 'demo-menu': { const d = $('#dm'); d.hidden = !d.hidden; el.setAttribute('aria-expanded', String(!d.hidden)); break; }
+      case 'pin': { p.pinned = p.pinned || {}; p.pinned[id] = !p.pinned[id]; save(); render(); break; }
+      case 'filter-toggle': { const f = $('#fil'); f.hidden = !f.hidden; el.setAttribute('aria-expanded', String(!f.hidden)); break; }
+      case 'filter-set': { const [k, v] = id.split(':'); pfil[k] = v; applyList(); break; }
+      case 'filter-clear': pfil = { status: 'all', field: 'all', type: 'all' }; applyList(); break;
       case 'menu': { const m = $('#menu'); m.hidden = !m.hidden; el.setAttribute('aria-expanded', String(!m.hidden)); break; }
       case 'persona': S.persona = id; save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); scrollTo(0, 0); break;
       case 'reset': S = fresh(); save(); if (location.hash === '#' + defaultRoute()) render(); else location.hash = defaultRoute(); toast('Demo reset.'); break;
@@ -393,7 +441,11 @@
       case 'approve-plan': { const b = p.briefs.find((x) => x.id === id); b.status = 'running'; b.progress = D.BRIEF_TYPES[b.type].tasks.map(() => 0); b.findings = { high: 0, medium: 0, low: 0 }; addMsg(p, 'PALECX', 'Plan approved: ' + b.title, 'Qualified people are being matched to your tasks. Work starts now.'); save(); toast('Plan approved. Work is starting.'); render(); break; }
     }
   });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); const m = $('#menu'), d = $('#dm'); if (m) m.hidden = true; if (d) d.hidden = true; } });
+  addEventListener('keydown', (e) => {
+    const si = $('[data-search]');
+    if (e.key === '/' && si && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); si.focus(); }
+    if (e.key === 'Escape' && document.activeElement === si && si.value) { si.value = ''; pq = ''; applyList(); return; }
+    if (e.key === 'Escape') { const f = $('#fil'); if (f) f.hidden = true; closeModal(); const m = $('#menu'), d = $('#dm'); if (m) m.hidden = true; if (d) d.hidden = true; } });
   $('#modal').addEventListener('pointerdown', (e) => { if (e.target.id === 'modal') closeModal(); });
 
   function wizSync() {
@@ -442,6 +494,7 @@
     }
   });
   document.addEventListener('input', (e) => {
+    if (e.target.matches && e.target.matches('[data-search]')) { pq = e.target.value; applyList(); return; }
     if (e.target.removeAttribute) e.target.removeAttribute('aria-invalid');
     const f = e.target.closest('[data-form]'); if (!f) return;
     if (f.dataset.form === 'draft') {

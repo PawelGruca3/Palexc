@@ -67,6 +67,16 @@
     ],
   };
 
+  /* days since created / days until it expires (made up) */
+  const DATES = {
+    'law-draft': { created: 62, expires: 118 },
+    'med-draft': { created: 20, expires: 70 },
+    'law-solve': { created: 9, expires: 6 },
+    'law-cert': { created: 33, expires: 18 },
+    'cyber-demo': { created: 6, expires: 24 },
+    'prod-test': { created: 3, expires: 41 },
+  };
+
   const PATH = { drafter: 1, solver: 2, expert: 3 }; // position on Drafter > Blind solver > Certifier
 
   const SURVEYS = [
@@ -192,5 +202,5 @@
     ['What are qualifications?', 'Each one unlocks a type of work. You earn them by passing a short assessment or having a professional licence checked.'],
   ];
 
-  window.PF = { PERSONAS, PROJECTS, WORKERS, QUALS, PATH, SURVEYS, SOLVE_ITEMS, CERT_ITEM, INBOX, TX, BRIEF_TYPES, BRIEFS, FAQ, day };
+  window.PF = { PERSONAS, PROJECTS, WORKERS, QUALS, DATES, PATH, SURVEYS, SOLVE_ITEMS, CERT_ITEM, INBOX, TX, BRIEF_TYPES, BRIEFS, FAQ, day };
 })();

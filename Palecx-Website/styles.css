@@ -353,6 +353,7 @@ ol,ul{list-style:none;padding:0;margin:0}
 .co__checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
 .co__checks li{display:grid;gap:var(--s1);align-content:start;padding:var(--s3)}
 .co__checks--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.co__checks--one{grid-template-columns:minmax(0,1fr)}
 .co__n{color:var(--accent);letter-spacing:.06em}
 .co__cta{display:flex;margin-top:var(--s3)}
 @media (max-width:900px){

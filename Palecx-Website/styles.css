@@ -354,11 +354,15 @@ ol,ul{list-style:none;padding:0;margin:0}
 .co__checks li{display:grid;gap:var(--s1);align-content:start;padding:var(--s3)}
 .co__checks--two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .co__checks--one{grid-template-columns:minmax(0,1fr)}
+/* one wide card: title on the left, text lined up with the second column of the cards above */
+.co__checks--one li{grid-template-columns:calc(50% + 36px) minmax(0,1fr);gap:0;align-items:center}
+.co__checks--one li .t-title{padding-right:var(--s3)}
 .co__n{color:var(--accent);letter-spacing:.06em}
 .co__cta{display:flex;margin-top:var(--s3)}
 @media (max-width:900px){
   .co__checks{grid-template-columns:1fr}
   .co__checks--two{grid-template-columns:1fr}
+  .co__checks--one li{grid-template-columns:1fr;gap:var(--s1)}
 }
 
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

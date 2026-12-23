@@ -1,0 +1,61 @@
+// Testi dell'area "core" (de). Proprietario: WS-2. Struttura: vedi src/i18n/index.ts.
+import type { en } from './en';
+
+export const de = {
+  nav: {
+    done: 'Status',
+    verify: 'Identität',
+    assessment: 'Test',
+    join: 'Anmelden',
+    label: 'Hauptnavigation',
+    home: 'PALECX Startseite',
+    language: 'Sprache',
+    /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
+    skip: 'Zum Inhalt springen',
+  },
+  fields: {
+    law: 'Rechtswissenschaft',
+    'public-admin': 'Verwaltung und Politikwissenschaft',
+    medicine: 'Medizin',
+    'health-other': 'Pharmazie, Pflege und andere Gesundheitsberufe',
+    psychology: 'Psychologie',
+    'economics-finance': 'Volkswirtschaft, Finanzen und Rechnungswesen',
+    business: 'Betriebswirtschaft und Management',
+    'computer-science': 'Informatik und Software',
+    'cyber-security': 'IT-Sicherheit',
+    engineering: 'Ingenieurwesen',
+    'math-physics': 'Mathematik und Physik',
+    'chem-bio': 'Chemie und Biologie',
+    languages: 'Sprachen, Übersetzung und Linguistik',
+    humanities: 'Geisteswissenschaften',
+    education: 'Erziehungswissenschaft',
+    'arts-design': 'Architektur, Design und Kunst',
+    other: 'Anderes',
+  },
+  levels: {
+    bachelor: 'Bachelor',
+    master: 'Master',
+    'state-exam': 'Staatsexamen',
+    phd: 'Promotion',
+    graduate: 'Abschluss in den letzten 3 Jahren',
+  },
+  errors: {
+    required: 'Bitte ausfüllen.',
+    choose: 'Bitte eine Option wählen.',
+    invalid: 'Bitte diese Angabe prüfen.',
+    email: 'Bitte eine vollständige E-Mail-Adresse eingeben, zum Beispiel name@uni.de.',
+    too_long: 'Das ist zu lang.',
+    languages: 'Gib mindestens eine Sprache an.',
+    duplicate: 'Jede Sprache nur einmal.',
+    too_many: 'Höchstens 6 Sprachen.',
+    consent: 'Setz das Häkchen, um dich anzumelden.',
+    server: 'Bei uns ist etwas schiefgelaufen. Bitte in einer Minute noch einmal versuchen.',
+    network: 'Keine Verbindung. Bitte die Internetverbindung prüfen und noch einmal versuchen.',
+  },
+  footer: {
+    privacy: 'Datenschutz',
+    imprint: 'Impressum',
+    formation: 'Unternehmen in Gründung, Berlin',
+    languages: 'Sprachen',
+  },
+} satisfies typeof en;

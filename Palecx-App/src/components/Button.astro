@@ -1,0 +1,71 @@
+---
+// Bottone (WS-2, master §2). Stili globali in src/styles/base.css (.btn, .btn-primary, .btn-quiet).
+// - primary: chiaro (#f0f0f0, testo nero), alto 3rem, raggio .875rem. UNO solo per schermata.
+//   Al passaggio: bianco pieno e alone bianco leggero, 200 ms.
+// - quiet (= secondary): vetro scuro, filo, testo chiaro; al passaggio si accende (fondo chiaro, testo nero).
+// Nessun bottone si sposta o si ingrandisce; alla pressione il fondo si scurisce (80 ms).
+// size="sm": 2.5rem, per la testata.
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'primary' | 'quiet' | 'secondary';
+  size?: 'md' | 'sm';
+  loading?: boolean;
+  class?: string;
+  id?: string;
+  disabled?: boolean;
+  [attr: `data-${string}`]: string | undefined;
+  [attr: `aria-${string}`]: string | undefined;
+}
+
+const { href, type = 'button', variant = 'primary', size = 'md', loading = false, class: extra, ...rest } = Astro.props;
+const classes = ['btn', `btn-${variant === 'secondary' ? 'quiet' : variant}`, size === 'sm' && 'btn-sm', extra].filter(Boolean).join(' ');
+---
+
+{
+  href ? (
+    <a class={classes} href={href} {...rest}>
+      <span class="label"><slot /></span>
+    </a>
+  ) : (
+    <button
+      class={classes}
+      type={type}
+      aria-disabled={loading ? 'true' : undefined}
+      aria-busy={loading ? 'true' : undefined}
+      data-loading={loading ? '' : undefined}
+      {...rest}
+    >
+      <span class="spinner" aria-hidden="true" />
+      <span class="label"><slot /></span>
+    </button>
+  )
+}
+
+<style>
+  .spinner {
+    display: none;
+    inline-size: 1em;
+    block-size: 1em;
+    border: 2px solid currentcolor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+  }
+
+  .btn[data-loading] .spinner {
+    display: inline-block;
+    animation: spin 700ms linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn[data-loading] .spinner {
+      animation-duration: 1.6s;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+// Testi dell'area "core" (it). Proprietario: WS-2. Struttura: vedi src/i18n/index.ts.
+import type { en } from './en';
+
+export const it = {
+  nav: {
+    done: 'Stato',
+    verify: 'Identità',
+    assessment: 'Test',
+    join: 'Iscriviti',
+    label: 'Navigazione principale',
+    home: 'Pagina iniziale di PALECX',
+    language: 'Lingua',
+    /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
+    skip: 'Vai al contenuto',
+  },
+  fields: {
+    law: 'Legge',
+    'public-admin': 'Pubblica amministrazione e scienze politiche',
+    medicine: 'Medicina',
+    'health-other': 'Farmacia, infermieristica e altre professioni sanitarie',
+    psychology: 'Psicologia',
+    'economics-finance': 'Economia, finanza e contabilità',
+    business: 'Business e management',
+    'computer-science': 'Informatica e software',
+    'cyber-security': 'Cybersicurezza',
+    engineering: 'Ingegneria',
+    'math-physics': 'Matematica e fisica',
+    'chem-bio': 'Chimica e biologia',
+    languages: 'Lingue, traduzione e linguistica',
+    humanities: 'Discipline umanistiche',
+    education: 'Scienze della formazione',
+    'arts-design': 'Architettura, design e arti',
+    other: 'Altro',
+  },
+  levels: {
+    bachelor: 'Triennale',
+    master: 'Magistrale',
+    'state-exam': 'Magistrale a ciclo unico',
+    phd: 'Dottorato',
+    graduate: 'Laureato negli ultimi 3 anni',
+  },
+  errors: {
+    required: 'Compila questo campo.',
+    choose: 'Scegli un’opzione.',
+    invalid: 'Controlla questo dato.',
+    email: 'Scrivi un indirizzo email completo, per esempio nome@uni.it.',
+    too_long: 'È troppo lungo.',
+    languages: 'Aggiungi almeno una lingua.',
+    duplicate: 'Ogni lingua una volta sola.',
+    too_many: 'Al massimo 6 lingue.',
+    consent: 'Spunta la casella per iscriverti.',
+    server: 'Qualcosa non ha funzionato da parte nostra. Riprova tra un minuto.',
+    network: 'Nessuna connessione. Controlla internet e riprova.',
+  },
+  footer: {
+    privacy: 'Privacy',
+    imprint: 'Note legali',
+    formation: 'Azienda in formazione, Berlino',
+    languages: 'Lingue',
+  },
+} satisfies typeof en;

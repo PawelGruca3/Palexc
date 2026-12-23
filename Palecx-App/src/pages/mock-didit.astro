@@ -1,0 +1,46 @@
+---
+// Solo con MOCK_EXTERNAL=1: sostituisce la pagina di Didit nei test end-to-end.
+import { getEnv } from '../server/env';
+
+export const prerender = false;
+
+const env = getEnv();
+if (!env.mock) return new Response('Not found', { status: 404 });
+const session = Astro.url.searchParams.get('session') ?? '';
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Didit finta | PALECX</title>
+  </head>
+  <body>
+    <main data-session={session}>
+      <h1>Verifica finta (solo test)</h1>
+      <p>Sessione: <code>{session}</code></p>
+      <button type="button" data-status="approved" data-adult="true">Approva</button>
+      <button type="button" data-status="approved" data-adult="false">Approva minorenne</button>
+      <button type="button" data-status="declined" data-adult="true">Rifiuta</button>
+    </main>
+    <script is:inline>
+      const main = document.querySelector('main');
+      for (const button of document.querySelectorAll('button[data-status]')) {
+        button.addEventListener('click', async () => {
+          const res = await fetch('/api/test/didit', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              sessionId: main.dataset.session,
+              status: button.dataset.status,
+              adult: button.dataset.adult === 'true',
+            }),
+          });
+          const data = await res.json();
+          location.href = data.next;
+        });
+      }
+    </script>
+  </body>
+</html>

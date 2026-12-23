@@ -1,0 +1,24 @@
+---
+import { CONTACT_EMAIL } from '../../lib/site';
+
+interface Props {
+  /** Frase con il segnaposto {email}. */
+  text: string;
+}
+
+const [before = '', after = ''] = Astro.props.text.split('{email}');
+// Finché l'email non c'è (segnaposto [[DA COMPILARE]], come nel Footer) si mostra solo la parte prima
+// dell'ultima frase: "Hai già provato due volte." invece di "Scrivici a [[DA COMPILARE…]]" (critica 1, verità R3).
+const hasEmail = !CONTACT_EMAIL.startsWith('[[');
+const cut = Math.max(before.lastIndexOf('. '), before.lastIndexOf('? '));
+// Se resta solo la domanda ("Ci hai ripensato?"), senza l'indirizzo non risponde a niente: via tutta.
+const short = cut < 0 ? before.trim() : before[cut] === '?' ? '' : before.slice(0, cut + 1);
+---
+
+{
+  hasEmail ? (
+    <>{before}<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{after}</>
+  ) : (
+    short
+  )
+}

@@ -1,0 +1,48 @@
+---
+// Lo schermo dello studente con la webcam nell'angolo.
+interface Props {
+  screen: string;
+  camera: string;
+  name: string;
+}
+const { screen, camera, name } = Astro.props;
+---
+
+<div class="stage">
+  <img src={screen} alt={`Screen of ${name}`} />
+  <img class="camera" src={camera} alt={`Camera of ${name}`} />
+</div>
+
+<style is:global>
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .stage img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .stage .camera {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-end: 0.75rem;
+    inline-size: 24%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r);
+  }
+
+  .stage img[hidden] {
+    display: none;
+  }
+</style>

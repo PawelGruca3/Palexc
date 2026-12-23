@@ -1,0 +1,459 @@
+---
+// Il test registrato. Una vista alla volta ([data-view]); la logica sta in scripts/assessment.ts e
+// scripts/recorder.ts. Non c'è pausa: se la registrazione si ferma la prova è finita. Finché dura, la barra in alto lo dice e mostra la fotocamera.
+import Button from '../components/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import ContactSentence from '../components/flow/ContactSentence.astro';
+import { pathFor, t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const m = t(locale);
+const a = m.assessment;
+---
+
+<section class="assessment" data-assessment data-text={JSON.stringify(a)} data-done={pathFor('done', locale)} data-verify={pathFor('verify', locale)}>
+  <div data-view="loading">
+    <h1>{m.titles.assessment}</h1>
+    <p class="notice notice-error" data-nojs>{m.flow.noscript}</p>
+    <p class="muted" role="status">{a.loading}</p>
+  </div>
+  <div data-view="openEmail" hidden>
+    <h1>{m.titles.assessment}</h1>
+    <p class="t-lead">{m.flow.openEmail}</p>
+    <div><Button href={pathFor('join', locale)}>{m.confirm.missingLink}</Button></div>
+  </div>
+  <div data-view="closed" hidden><h1>{m.titles.assessment}</h1><p class="t-lead">{a.closed}</p></div>
+  <div data-view="desktop" hidden><h1>{m.titles.assessment}</h1><p class="t-lead">{a.desktop}</p></div>
+  <div data-view="server" hidden><h1>{m.titles.assessment}</h1><p class="notice notice-error">{m.errors.server}</p></div>
+  <div data-view="used_up" hidden><h1>{m.titles.assessment}</h1><p class="t-lead"><ContactSentence text={a.usedUp} /></p></div>
+  <div data-view="interrupted" hidden>
+    <h1 data-interrupted-title tabindex="-1">{a.interruptedTitle}</h1>
+    <p class="t-lead">{a.interruptedText}</p>
+    <div data-again hidden>
+      <p class="left" data-left></p>
+      <Button href={pathFor('assessment', locale)}>{a.again}</Button>
+    </div>
+    <p class="notice" data-no-more hidden><ContactSentence text={a.usedUp} /></p>
+  </div>
+
+  <div data-view="setup" hidden>
+    <div class="setup" data-setup>
+      <header class="intro">
+        <h1>{m.titles.assessment}</h1>
+        <p class="t-lead" data-lead></p>
+      </header>
+
+      <div class="columns">
+        <div class="panel">
+          <h2>{a.setup}</h2>
+          <div class="consent">
+            <label class="choice">
+              <input type="checkbox" data-consent aria-describedby="err-consent" />
+              <span>{a.consent}</span>
+            </label>
+            <p class="field-error" id="err-consent" data-err="consent" role="alert" hidden>{a.consentError}</p>
+          </div>
+          <div class="devices">
+            <div class="device">
+              <div class="shot"><Icon name="person" /><video data-preview muted playsinline autoplay hidden aria-hidden="true"></video></div>
+              <Button variant="quiet" data-camera="">{a.camera}</Button>
+            </div>
+            <div class="device">
+              <div class="shot"><Icon name="grid" /><video class="screen" data-screen-preview muted playsinline autoplay hidden aria-hidden="true"></video></div>
+              <Button variant="quiet" data-screen="">{a.screen}</Button>
+            </div>
+          </div>
+          <p class="hint">{a.screenHint}</p>
+          <p class="notice notice-error" data-err="camera" role="alert" hidden>{a.cameraError}</p>
+          <p class="notice notice-error" data-err="screen" role="alert" hidden>{a.screenError}</p>
+          <p class="notice notice-error" data-err="whole" role="alert" hidden>{a.screenWhole}</p>
+          <p class="notice notice-error" data-err="server" role="alert" hidden>{m.errors.server}</p>
+          <p class="no-pause">{a.noPause}</p>
+          <div class="go"><Button data-start="" disabled>{a.start}</Button><span class="left" data-left></span></div>
+        </div>
+        <div class="recorded">
+          <h2 class="cap">{a.recTitle}</h2>
+          <ul class="rows">{a.rec.map((line) => <li>{line}</li>)}</ul>
+          <p class="hint"><ContactSentence text={a.alt} /></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="work" data-work hidden>
+      <form class="test" data-test novalidate tabindex="-1">
+        <div data-tasks></div>
+        <p class="notice" data-confirm role="alert" hidden></p>
+        <p class="notice notice-error" data-err="send" role="alert" hidden>{m.errors.network}</p>
+        <div><Button type="submit" data-send="">{a.submit}</Button></div>
+      </form>
+      <aside class="bar">
+        <p class="clock num" data-clock></p>
+        <p class="rec" data-online><span class="dot" aria-hidden="true"></span>{a.recording}</p>
+        <p class="rec bad" data-offline role="alert" hidden><span class="dot" aria-hidden="true"></span>{a.offline}</p>
+        <div class="camera-slot" data-camera-slot></div>
+        <p class="cap answered">{a.answered} <span class="num" data-answered></span></p>
+        <span class="meter" aria-hidden="true"><i data-meter></i></span>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/assessment';
+</script>
+
+<style>
+  .assessment {
+    max-inline-size: 76rem;
+  }
+
+  [data-view]:not([hidden]),
+  .intro,
+  .panel,
+  .consent,
+  .recorded {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    justify-items: start;
+  }
+
+  .muted {
+    color: var(--text-3);
+  }
+
+  .setup {
+    display: grid;
+    gap: 2.5rem;
+    inline-size: 100%;
+  }
+
+  .columns {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .panel {
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--r-panel);
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .consent {
+    gap: 0.5rem;
+  }
+
+  .recorded .rows {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .recorded li {
+    padding-block: 0.875rem;
+  }
+
+  .devices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    inline-size: 100%;
+  }
+
+  .device {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  /* Vuoto finché non lo accendi: poi ti vedi, come ci vedremo noi. */
+  .shot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-3);
+    overflow: hidden;
+  }
+
+  .shot :global(.icon) {
+    --icon-size: 1.75rem;
+  }
+
+  .shot video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .shot .screen {
+    object-fit: contain;
+    background: #000000;
+    transform: none;
+  }
+
+  /* Già fatto: blu e senza effetto al passaggio. */
+  .devices :global(.btn[data-on]) {
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  .devices :global(.btn[data-on] .label)::before {
+    content: '✓ ' / '';
+  }
+
+  .no-pause {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .left {
+    color: var(--text-2);
+    font-size: var(--t-small);
+  }
+
+  [data-again]:not([hidden]) {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  video {
+    inline-size: 12rem;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--r);
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+
+  /* Il lavoro a sinistra; tempo, registrazione e fotocamera a destra, sempre in vista. */
+  .work {
+    display: grid;
+    gap: 1.5rem;
+    inline-size: 100%;
+  }
+
+  .bar {
+    position: sticky;
+    inset-block-start: 3.5rem;
+    z-index: 10;
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-inline: -1rem;
+    padding: 0.625rem 1rem;
+    border-block-end: 1px solid var(--line);
+    background: rgb(0 0 0 / 0.9);
+  }
+
+  .clock {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .rec {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: var(--t-small);
+    font-weight: 500;
+  }
+
+  .dot {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  .rec.bad .dot {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .camera-slot {
+    margin-inline-start: auto;
+  }
+
+  .camera-slot :global(video) {
+    inline-size: 4rem;
+  }
+
+  .answered,
+  .meter {
+    display: none;
+  }
+
+  .test {
+    display: grid;
+    gap: 2rem;
+    min-inline-size: 0;
+  }
+
+  .test:focus,
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  /* I compiti li crea lo script: niente classi con ambito. */
+  .test :global(.task) {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .test :global(.task + .task) {
+    margin-block-start: 3.5rem;
+    padding-block-start: 3.5rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .test :global(.count),
+  .test :global(.points) {
+    color: var(--text-3);
+    font-size: var(--t-small);
+    font-weight: 400;
+  }
+
+  .test :global(.points) {
+    margin-inline-start: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .test :global(.material) {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .test :global(.material p) {
+    line-height: 1.65;
+  }
+
+  .test :global(.material pre) {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.05);
+    font: var(--t-small) / 1.65 var(--font-mono);
+  }
+
+  .test :global(.question) {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    scroll-margin-block: 7rem;
+  }
+
+  .test :global(:is(legend, .question > label)) {
+    margin-block-end: 0.5rem;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .test :global(.options) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.5rem;
+  }
+
+  /* Con la barra laterale non c'è testata sopra. */
+  @media (min-width: 48em) {
+    .bar {
+      inset-block-start: 0;
+      background: #000000;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .columns {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 3.5rem;
+    }
+
+    .work {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .bar {
+      inset-block-start: 3rem;
+      order: 0;
+      display: grid;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    .clock {
+      font-size: 2.25rem;
+      line-height: 1;
+    }
+
+    .camera-slot {
+      margin: 0;
+    }
+
+    .camera-slot :global(video) {
+      inline-size: 100%;
+    }
+
+    .answered {
+      display: block;
+    }
+
+    .meter {
+      display: block;
+      block-size: 3px;
+      border-radius: 2px;
+      background: rgb(255 255 255 / 0.1);
+      overflow: hidden;
+    }
+
+    .meter i {
+      display: block;
+      block-size: 100%;
+      background: var(--accent);
+      transform-origin: left;
+      transform: scaleX(var(--done, 0));
+      transition: transform 400ms var(--ease-out);
+    }
+  }
+</style>

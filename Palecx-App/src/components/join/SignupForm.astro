@@ -1,0 +1,361 @@
+---
+import Button from '../Button.astro';
+import Turnstile from '../Turnstile.astro';
+import { pathFor, t, type Locale } from '../../i18n';
+import { COUNTRIES, FIELDS, LANGUAGES, LEVELS, WORK_STATUS } from '../../lib/catalog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const m = t(locale);
+const j = m.join;
+const s = j.skills;
+
+// Nomi di Paesi e lingue dal CLDR del browser di build (Intl): già corretti in ogni lingua.
+const cap = (name: string) => name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, locale);
+const regions = new Intl.DisplayNames([locale], { type: 'region' });
+const countries = COUNTRIES.filter((c) => c !== 'XX')
+  .map((code) => ({ code, name: regions.of(code) ?? code }))
+  .sort(byName);
+const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
+const languages = LANGUAGES.map((code) => ({ code, name: cap(languageNames.of(code) ?? code) })).sort(byName);
+
+const [consentBefore = '', consentAfter = ''] = j.consentLabel.split(j.consentLink);
+const [sentBefore = '', sentAfter = ''] = j.sent.text.split('{email}');
+
+const describedBy = (id: string, hint = false) => [hint ? `hint-${id}` : '', `err-${id}`].filter(Boolean).join(' ');
+---
+
+<form
+  class="form"
+  novalidate
+  data-js
+  data-signup
+  data-locale={locale}
+  data-errors={JSON.stringify(m.errors)}
+  data-remove-label={s.removeLanguage}
+  data-captcha-rejected={j.captchaRejected}
+>
+  <p class="notice notice-error" data-form-status role="alert" hidden></p>
+
+  <!-- Senza JS il modulo resta leggibile ma spento: niente invii in GET con i dati nell'indirizzo. -->
+  <div class="form-body" inert data-form-body>
+    <ol class="steps" data-progress>
+      {j.steps.map((title, i) => <li aria-current={i === 0 ? 'step' : undefined}><span class="visually-hidden">{j.progress.replace('{n}', String(i + 1))}: {title}</span></li>)}
+    </ol>
+
+    <fieldset class="step" data-step>
+      <legend tabindex="-1">{j.steps[0]}</legend>
+      <div class="pair">
+        <div class="field">
+          <label for="firstName">{j.who.firstName}</label>
+          <input class="input" id="firstName" name="firstName" type="text" autocomplete="given-name" maxlength="60" aria-describedby={describedBy('firstName')} data-field="firstName" />
+          <p class="field-error" id="err-firstName" data-field-error="firstName" hidden></p>
+        </div>
+        <div class="field">
+          <label for="lastName">{j.who.lastName}</label>
+          <input class="input" id="lastName" name="lastName" type="text" autocomplete="family-name" maxlength="60" aria-describedby={describedBy('lastName')} data-field="lastName" />
+          <p class="field-error" id="err-lastName" data-field-error="lastName" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">{j.who.email}</label>
+        <p class="hint" id="hint-email">{j.who.emailHint}</p>
+        <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" maxlength="254" aria-describedby={describedBy('email', true)} data-field="email" />
+        <p class="field-error" id="err-email" data-field-error="email" hidden></p>
+      </div>
+      <Button data-next="">{j.next}</Button>
+    </fieldset>
+
+    <fieldset class="step" data-step hidden>
+      <legend tabindex="-1">{j.steps[1]}</legend>
+      <div class="pair">
+        <div class="field">
+          <label for="country">{j.who.country}</label>
+          <select class="input" id="country" name="country" autocomplete="country" aria-describedby={describedBy('country')} data-field="country">
+            <option value="">{j.who.choose}</option>
+            {countries.map((c) => <option value={c.code}>{c.name}</option>)}
+            <option value="XX">{j.who.countryOther}</option>
+          </select>
+          <p class="field-error" id="err-country" data-field-error="country" hidden></p>
+        </div>
+        <div class="field">
+          <label for="university">{j.who.university}</label>
+          <input class="input" id="university" name="university" type="text" autocomplete="organization" maxlength="120" aria-describedby={describedBy('university')} data-field="university" />
+          <p class="field-error" id="err-university" data-field-error="university" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="program">{j.who.program}</label>
+        <p class="hint" id="hint-program">{j.who.programHint}</p>
+        <input class="input" id="program" name="program" type="text" maxlength="120" aria-describedby={`hint-program ${describedBy('program')}`} data-field="program" />
+        <p class="field-error" id="err-program" data-field-error="program" hidden></p>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="field">{s.field}</label>
+          <select class="input" id="field" name="field" aria-describedby={describedBy('field')} data-field="field">
+            <option value="">{j.who.choose}</option>
+            {FIELDS.map((f) => <option value={f}>{m.fields[f]}</option>)}
+          </select>
+          <p class="field-error" id="err-field" data-field-error="field" hidden></p>
+        </div>
+        <div class="field">
+          <label for="level">{s.level}</label>
+          <select class="input" id="level" name="level" aria-describedby={describedBy('level')} data-field="level">
+            <option value="">{j.who.choose}</option>
+            {LEVELS.map((l) => <option value={l}>{m.levels[l]}</option>)}
+          </select>
+          <p class="field-error" id="err-level" data-field-error="level" hidden></p>
+        </div>
+      </div>
+      <div class="actions">
+        <Button variant="quiet" data-back="">{j.back}</Button>
+        <Button data-next="">{j.next}</Button>
+      </div>
+    </fieldset>
+
+    <fieldset class="step" data-step hidden>
+      <legend tabindex="-1">{j.steps[2]}</legend>
+      <fieldset class="group" aria-describedby="hint-languages err-languages">
+        <legend>{s.languages}</legend>
+        <p class="hint" id="hint-languages">{s.languagesHint}</p>
+        <ol class="lang-rows" data-lang-rows>
+          <li class="lang-row" data-lang-row>
+            <div class="field">
+              <label for="lang-code-1" class="lang-label">{s.language} <span data-n>1</span></label>
+              <select class="input" id="lang-code-1" data-lang-code data-field="languages">
+                <option value="">{j.who.choose}</option>
+                {languages.map((l) => <option value={l.code}>{l.name}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="lang-level-1" class="lang-label">
+                {s.proficiency}<span class="visually-hidden">, {s.language} <span data-n>1</span></span>
+              </label>
+              <select class="input" id="lang-level-1" data-lang-level>
+                <option value="native">{s.native}</option>
+                <option value="c1">{s.c1}</option>
+              </select>
+            </div>
+            <button type="button" class="remove" data-lang-remove aria-label={`${s.removeLanguage} 1`} hidden>
+              {s.removeLanguage}
+            </button>
+          </li>
+        </ol>
+        <p class="field-error" id="err-languages" data-field-error="languages" hidden></p>
+        <div>
+          <Button variant="quiet" data-lang-add="">{s.addLanguage}</Button>
+        </div>
+      </fieldset>
+
+      <div class="field hours">
+        <label for="hoursPerWeek">{s.hours}</label>
+        <p class="hint" id="hint-hoursPerWeek">{s.hoursHint}</p>
+        <input class="input" id="hoursPerWeek" name="hoursPerWeek" type="number" inputmode="numeric" min="2" max="20" step="1" value="10" aria-describedby={describedBy('hoursPerWeek', true)} data-field="hoursPerWeek" />
+        <p class="field-error" id="err-hoursPerWeek" data-field-error="hoursPerWeek" hidden></p>
+      </div>
+
+      <fieldset class="group" aria-describedby="hint-workStatus err-workStatus">
+        <legend>{s.workStatus}</legend>
+        <p class="hint" id="hint-workStatus">{s.workHint}</p>
+        <div class="choices">
+          {
+            WORK_STATUS.map((w) => (
+              <label class="choice">
+                <input type="radio" name="workStatus" value={w} data-field="workStatus" />
+                <span>{s.work[w]}</span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="field-error" id="err-workStatus" data-field-error="workStatus" hidden></p>
+      </fieldset>
+
+      <div class="consent">
+      <label class="choice">
+        <input type="checkbox" name="consentPrivacy" aria-describedby="err-consentPrivacy" data-field="consentPrivacy" />
+        <span>
+          {consentBefore}<a href={pathFor('privacy', locale)} target="_blank" rel="noopener">{j.consentLink}</a>{consentAfter}
+        </span>
+      </label>
+      <p class="field-error" id="err-consentPrivacy" data-field-error="consentPrivacy" hidden></p>
+
+      <Turnstile locale={locale} />
+
+      </div>
+      <div class="actions">
+        <Button variant="quiet" data-back="">{j.back}</Button>
+        <Button type="submit" data-submit="">{j.submit}</Button>
+      </div>
+    </fieldset>
+  </div>
+</form>
+
+<div class="sent" data-sent tabindex="-1" hidden>
+  <h1>{j.sent.title}</h1>
+  <p class="sent-text">{sentBefore}<strong data-sent-email></strong>{sentAfter}</p>
+  <p class="spam">{j.sent.spam}</p>
+  <!-- Solo con la posta finta: il server dice dove leggerla. -->
+  <a class="btn btn-primary" data-inbox hidden>{j.sent.inbox}</a>
+</div>
+
+<script>
+  import '../../scripts/signup';
+</script>
+
+<style>
+  .form-body,
+  .step {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .step > legend {
+    float: inline-start;
+    inline-size: 100%;
+    margin-block-end: 0.25rem;
+    padding: 0;
+    font-size: var(--t-section);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .step > legend:focus {
+    outline: none;
+  }
+
+  /* Ogni passo sale di poco quando arriva. */
+  .step:not([hidden]) {
+    animation: rise 420ms var(--ease-out) both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.375rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps li {
+    position: relative;
+    block-size: 3px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.12);
+    overflow: hidden;
+  }
+
+  .steps li::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .steps li:is([data-done], [aria-current])::before {
+    transform: none;
+  }
+
+  .consent {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .actions :global(.btn) {
+    white-space: normal;
+  }
+
+  .lang-rows {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lang-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.75rem;
+  }
+
+  .lang-row label {
+    color: var(--text-2);
+    font-size: var(--t-small);
+    font-weight: 400;
+  }
+
+  @media (max-width: 29.99em) {
+    .lang-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .remove {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: var(--t-small);
+    cursor: pointer;
+  }
+
+  .remove:hover {
+    color: var(--text);
+  }
+
+  .sent {
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .sent:focus {
+    outline: none;
+  }
+
+  .sent p {
+    max-inline-size: 38ch;
+    color: var(--text-2);
+  }
+
+  .sent strong {
+    color: var(--text);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+</style>

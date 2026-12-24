@@ -1,0 +1,243 @@
+---
+// La mappa: tutte le persone in viaggio, dall'iscrizione all'esito, e gli agenti che lavorano.
+// Disegno in scripts/map.ts; qui i nomi (testo vero, cliccabile), i numeri e il diario.
+import Admin from '../../layouts/Admin.astro';
+import { adminPage, mapState, TEAM } from '../../server/admin';
+
+export const prerender = false;
+
+const ctx = await adminPage(Astro.request);
+if (!ctx) return new Response('Not found', { status: 404 });
+Astro.response.headers.set('cache-control', 'no-store');
+const state = mapState(ctx.people, ctx.tests, ctx.now);
+const STATS = [['live', 'taking a test'], ['reading', 'with the agents'], ['judged', 'judged'], ['you', 'waiting for you']] as const;
+---
+
+<Admin title="Map" ctx={ctx}>
+  <h1>Map</h1>
+  <p class="t-lead">{STATS.map(([k, label], i) => <>{i > 0 && ', '}<b class="num" data-stat={k}>{state.stats[k]}</b> {label}</>)}.</p>
+
+  <div class="scroller">
+    <div class="map" data-map data-state={JSON.stringify(state)}>
+      <canvas aria-hidden="true"></canvas>
+      <p class="place" data-place="identity"><b>Identity</b><span data-count-of="identity"></span></p>
+      {TEAM.map((a) => (
+        <a class="agent" href={`/admin/agents/#${a.field}`} data-agent={a.field}>
+          <b>{a.name}</b><span data-doing data-idle={a.subject}>{a.subject}</span>
+        </a>
+      ))}
+      <p class="place" data-place="argus"><b>Argus</b><span data-argus>Looks for text written by AI</span></p>
+      <p class="place end" data-place="pass"><b>Passed</b><span data-count-of="pass"></span></p>
+      <p class="place end" data-place="you"><b>Needs you</b><span data-count-of="you"></span></p>
+      <p class="place end" data-place="fail"><b>Not passed</b><span data-count-of="fail"></span></p>
+      <a class="tip" data-tip hidden>
+        <span class="shots"><img data-screen alt="" /><img class="cam" data-camera alt="" /></span>
+        <b data-tip-name></b><span data-tip-line></span>
+      </a>
+    </div>
+  </div>
+
+  <section aria-labelledby="feed">
+    <div class="top"><h2 id="feed">Just happened <span class="small" data-day>{state.day}</span></h2><a class="more" href="/admin/activity/">See everything</a></div>
+    <ol class="rows feed" data-feed aria-live="off"></ol>
+  </section>
+</Admin>
+
+<script>
+  import '../../scripts/map';
+</script>
+
+<style>
+  .t-lead {
+    margin-block: 0.5rem 1rem;
+  }
+
+  .t-lead b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .scroller {
+    container-type: inline-size;
+  }
+
+  .agent span,
+  .place span {
+    max-inline-size: 11rem;
+    overflow: hidden;
+    color: var(--text-3);
+    text-overflow: ellipsis;
+  }
+
+  .place span {
+    max-inline-size: 18rem;
+  }
+
+  /* Sta fra il bordo e le linee: va su più righe. */
+  .place [data-count-of='identity'] {
+    max-inline-size: 9rem;
+    white-space: normal;
+  }
+
+  .map {
+    position: relative;
+    block-size: max(46rem, 100svh - 9.5rem);
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: default;
+  }
+
+  .agent,
+  .place {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid;
+    inline-size: max-content;
+    font-size: var(--t-small);
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  .map b {
+    font-size: var(--t-ui);
+    font-weight: 500;
+  }
+
+  .agent b {
+    color: #d3d9df;
+    transition: color 300ms var(--ease-ui), transform 300ms var(--ease-ui);
+  }
+
+  /* Quando qualcuno legge si stringono le righe: chi non ha nessuno tiene solo il nome. */
+  .agent span {
+    transition: opacity 300ms var(--ease-ui);
+  }
+
+  .map[data-reading] .agent:not([data-active]) span {
+    opacity: 0;
+  }
+
+  /* Rimasto solo, il nome si allinea al suo segno. */
+  .map[data-reading] .agent:not([data-active]) b {
+    transform: translateY(0.55rem);
+  }
+
+  .agent[data-busy] b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .agent[data-busy] span {
+    color: var(--accent);
+  }
+
+  .agent:hover b {
+    color: var(--text);
+  }
+
+  .place {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .tip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 5;
+    display: grid;
+    gap: 0.125rem;
+    inline-size: 15rem;
+    padding: 0.75rem;
+    border-radius: var(--r);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    font-size: var(--t-small);
+    text-decoration: none;
+    pointer-events: none;
+  }
+
+  .tip > span:last-child {
+    color: var(--text-2);
+  }
+
+  .shots {
+    position: relative;
+    margin-block-end: 0.5rem;
+  }
+
+  .shots:not(:has(img[src])) {
+    display: none;
+  }
+
+  .shots img {
+    inline-size: 100%;
+    border-radius: 0.25rem;
+  }
+
+  .shots .cam {
+    position: absolute;
+    inset: auto 0.375rem 0.375rem auto;
+    inline-size: 32%;
+  }
+
+  section {
+    margin-block-start: 1rem;
+  }
+
+  .feed {
+    margin-block-start: 0.75rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .feed :global(a) {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    padding-block: 0.875rem;
+    text-decoration: none;
+  }
+
+  .feed :global(a:hover) {
+    background: var(--raised);
+  }
+
+  .feed :global(b) {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .feed :global(time) {
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .feed :global(li[data-new]) {
+    animation: arrive 700ms var(--ease-out);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  @container (min-width: 1200px) {
+    .agent span {
+      max-inline-size: 15rem;
+    }
+  }
+
+  /* In verticale (map.ts: TALL_BELOW) il viaggio scende dall'alto in basso. */
+  @container (max-width: 719.98px) {
+    .map {
+      block-size: 1190px;
+    }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+// Solo con la posta finta: le email che l'app avrebbe mandato, la più recente in cima.
+import '../styles/base.css';
+import { getEnv } from '../server/env';
+import { makeServices } from '../server/services';
+
+export const prerender = false;
+
+const env = getEnv();
+if (!env.mock) return new Response('Not found', { status: 404 });
+const mails = makeServices(env).sentMail.toReversed().slice(0, 30);
+---
+
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Test inbox | PALECX</title>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Test inbox</h1>
+      <p class="t-lead">Emails the app would have sent. Nothing left this computer.</p>
+      {mails.length === 0 && <p>No emails yet.</p>}
+      {mails.map((mail, i) => (
+        <article>
+          <h2 class="t-title">{mail.subject}</h2>
+          <p class="to">To {mail.to}</p>
+          <iframe srcdoc={mail.html.replace('<head>', '<head><base target="_top">')} title={mail.subject} loading={i > 1 ? 'lazy' : 'eager'} />
+        </article>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 44rem;
+    margin-inline: auto;
+    padding: 3rem var(--gutter) 6rem;
+  }
+
+  article {
+    display: grid;
+    gap: 0.5rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .to {
+    color: var(--text-3);
+    font-size: var(--t-small);
+  }
+
+  iframe {
+    inline-size: 100%;
+    block-size: 34rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--bg);
+  }
+</style>

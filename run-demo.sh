@@ -10,7 +10,24 @@ command -v python3 >/dev/null || { echo "python3 is needed to serve the website.
 
 [ -d Palecx-App/node_modules ] || (cd Palecx-App && npm install --no-audit --no-fund)
 
-(cd Palecx-Website && exec python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) &
+for port in 8765 4400; do
+  if lsof -iTCP:$port -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "Port $port is already in use, probably by an older run (that is how an old copy of the site shows up)."
+    echo "Stop it first:  kill \$(lsof -tiTCP:$port -sTCP:LISTEN)"
+    echo "Then run ./run-demo.sh again."
+    exit 1
+  fi
+done
+
+# no-store so the browser never shows a cached older copy of the site
+(cd Palecx-Website && exec python3 - <<'PY' >/dev/null 2>&1
+import http.server
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store"); super().end_headers()
+http.server.ThreadingHTTPServer(("127.0.0.1", 8765), H).serve_forever()
+PY
+) &
 SITE=$!
 trap 'kill $SITE 2>/dev/null' EXIT INT TERM
 

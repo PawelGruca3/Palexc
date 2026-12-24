@@ -27,6 +27,11 @@ export function sessionCookie(value: string, siteUrl: string): string {
   return `${SESSION_COOKIE}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_S}${secure}`;
 }
 
+export function clearSessionCookie(siteUrl: string): string {
+  const secure = siteUrl.startsWith('http://localhost') ? '' : '; Secure';
+  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`;
+}
+
 export function readCookie(req: Request, name: string): string | undefined {
   const header = req.headers.get('cookie');
   if (!header) return undefined;

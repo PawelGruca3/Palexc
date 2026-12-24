@@ -7,7 +7,7 @@ import { SESSION_COOKIE, readSession, signSession } from '../lib/session';
 import { parseSignup } from '../lib/validation';
 import { parseDiditWebhook, verifyDiditWebhook } from './didit';
 import type { Env } from './env-schema';
-import { clientIp, json, readCookie, readJson, sameOrigin, sessionCookie } from './http';
+import { clearSessionCookie, clientIp, json, readCookie, readJson, sameOrigin, sessionCookie } from './http';
 import { mailTemplates } from './mail-templates';
 import type { Services } from './services';
 import { MAX_ID_ATTEMPTS, TOKEN_TTL_MS, type Applicant, type IdResult, type IdStatus } from './store';
@@ -163,6 +163,9 @@ export const handleMe: Handler = async (req, svc, env, now) => {
   const approved = a.idStatus === 'approved';
   return json({
     firstName: a.firstName,
+    lastName: a.lastName,
+    field: a.field,
+    level: a.level,
     idStatus: a.idStatus,
     idAttempts: a.idAttempts,
     declineReason: a.idDeclineReason,
@@ -170,6 +173,12 @@ export const handleMe: Handler = async (req, svc, env, now) => {
     verifiedReferrals: approved ? await svc.store.countVerifiedReferrals(a.referralCode) : 0,
     locale: a.locale,
   });
+};
+
+/** Esce: il cookie di sessione viene tolto e il sito principale riprende. */
+export const handleLogout: Handler = async (req, _svc, env) => {
+  if (!sameOrigin(req, env.PUBLIC_SITE_URL)) return forbidden();
+  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie(env.PUBLIC_SITE_URL) });
 };
 
 export const handleCleanup: Handler = async (req, svc, env, now) => {

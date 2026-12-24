@@ -1,0 +1,139 @@
+---
+// Il riquadro del profilo in basso a sinistra (come nella demo di Pavel): iniziali, nome e materia di chi si è
+// iscritto, e "Esci", che riporta al sito principale. Si riempie con /api/me (scripts/profile.ts).
+// È un <details data-popover>: si chiude con Esc o con un clic fuori, come la scelta della lingua.
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const m = t(locale);
+// Dove si torna: l'indirizzo del sito principale. Senza, la radice di questo indirizzo.
+const website = (import.meta.env.PUBLIC_WEBSITE_URL || '').replace(/\/$/, '') || '/';
+---
+
+<details
+  class="me"
+  data-profile
+  data-popover
+  data-website={website}
+  data-fields={JSON.stringify(m.fields)}
+  data-levels={JSON.stringify(m.levels)}
+  hidden
+>
+  <summary aria-label={m.nav.account}>
+    <span class="av" data-av aria-hidden="true"></span>
+    <span class="who"><span data-name></span><span class="sub" data-sub></span></span>
+  </summary>
+  <div class="menu">
+    <button type="button" data-logout>{m.nav.logOut}</button>
+  </div>
+</details>
+
+<style>
+  .me {
+    position: relative;
+    margin-block-end: 0.5rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--r);
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .av {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--r);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .who {
+    display: grid;
+    min-inline-size: 0;
+    font-size: var(--t-ui);
+  }
+
+  .who > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sub {
+    color: var(--text-3);
+    font-size: var(--t-small);
+  }
+
+  .menu {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% + 0.5rem);
+    z-index: 30;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--surface);
+  }
+
+  .menu button {
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--t-ui);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    summary:hover,
+    .menu button:hover {
+      background: var(--raised);
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    /* Sul telefono la barra in alto è stretta: resta l'avatar e il menu si apre verso il basso. */
+    .me {
+      margin: 0 0.5rem 0 0;
+    }
+
+    .who {
+      display: none;
+    }
+
+    .menu {
+      inset-inline: auto 0;
+      inset-block: calc(100% + 0.5rem) auto;
+      inline-size: 12rem;
+    }
+  }
+</style>
+
+<script>
+  import { initProfile } from '../scripts/profile';
+  initProfile();
+</script>

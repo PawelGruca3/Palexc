@@ -10,6 +10,8 @@ export const pl = {
     label: 'Nawigacja główna',
     home: 'Strona główna PALECX',
     backToSite: 'Wróć na stronę',
+    logOut: 'Wyloguj się',
+    account: 'Konto',
     language: 'Język',
     /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
     skip: 'Przejdź do treści',

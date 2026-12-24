@@ -8,6 +8,8 @@ export const en = {
     label: 'Main navigation',
     home: 'PALECX home page',
     backToSite: 'Back to site',
+    logOut: 'Log out',
+    account: 'Account',
     language: 'Language',
     /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
     skip: 'Skip to content',

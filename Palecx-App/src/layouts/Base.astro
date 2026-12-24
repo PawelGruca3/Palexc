@@ -3,6 +3,7 @@ import '../styles/base.css';
 import Header from '../components/Header.astro';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
 import Legal from '../components/Legal.astro';
+import Profile from '../components/Profile.astro';
 import Shell from '../components/Shell.astro';
 import { pathFor, t, type Locale, type PageId } from '../i18n';
 
@@ -72,6 +73,7 @@ const waves = page !== 'assessment' && page !== 'privacy' && page !== 'imprint';
           <slot />
           <div class="page-legal"><Legal locale={locale} /></div>
           <Fragment slot="foot">
+            <Profile locale={locale} />
             <LanguageSwitch locale={locale} page={page} />
             <div class="side-legal"><Legal locale={locale} /></div>
           </Fragment>

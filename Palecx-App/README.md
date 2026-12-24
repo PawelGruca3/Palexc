@@ -22,6 +22,8 @@ npm install
 npm run demo
 ```
 
+The sign-up page has a "Back to site" link to the main website, which it expects at http://127.0.0.1:8765 (`WEBSITE_URL=http://127.0.0.1:8766 npm run demo` if you serve the site on another port).
+
 Then open http://localhost:4400/admin/ for the panel and http://localhost:4400/en/join/ for the sign-up. Email, ID check and database are fake, and everything is lost when you stop it. The panel starts empty: sign up once and you appear in it. In this mode the panel has no login, so run it on your own computer only.
 
 ## What is not here, on purpose

@@ -7,6 +7,7 @@ export const en = {
     join: 'Join',
     label: 'Main navigation',
     home: 'PALECX home page',
+    backToSite: 'Back to site',
     language: 'Language',
     /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
     skip: 'Skip to content',

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "dev:mock": "MOCK_EXTERNAL=1 PUBLIC_SITE_URL=http://localhost:${PORT:-4400} PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA SESSION_SECRET=mock-only ADMIN_EMAILS=boss@palecx.example,second@palecx.example AGENT_SECRET=mock-only DEMO=${DEMO:-} SUPABASE_URL=${SUPABASE_URL:-} DIDIT_API_KEY=${DIDIT_API_KEY:-} astro dev --port ${PORT:-4400} --ignore-lock",
+    "dev:mock": "MOCK_EXTERNAL=1 PUBLIC_SITE_URL=http://localhost:${PORT:-4400} PUBLIC_WEBSITE_URL=${WEBSITE_URL:-http://127.0.0.1:8765} PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA SESSION_SECRET=mock-only ADMIN_EMAILS=boss@palecx.example,second@palecx.example AGENT_SECRET=mock-only DEMO=${DEMO:-} SUPABASE_URL=${SUPABASE_URL:-} DIDIT_API_KEY=${DIDIT_API_KEY:-} astro dev --port ${PORT:-4400} --ignore-lock",
     "demo": "DEMO=1 npm run dev:mock",
     "build": "astro build",
     "preview": "astro preview",

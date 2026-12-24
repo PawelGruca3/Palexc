@@ -9,6 +9,7 @@ export const pl = {
     join: 'Dołącz',
     label: 'Nawigacja główna',
     home: 'Strona główna PALECX',
+    backToSite: 'Wróć na stronę',
     language: 'Język',
     /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
     skip: 'Przejdź do treści',

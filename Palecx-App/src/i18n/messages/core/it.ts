@@ -9,6 +9,7 @@ export const it = {
     join: 'Iscriviti',
     label: 'Navigazione principale',
     home: 'Pagina iniziale di PALECX',
+    backToSite: 'Torna al sito',
     language: 'Lingua',
     /** Stessa scritta del modulo aziende (companies.*.title): testata da 64em; sotto resta `talk`. */
     skip: 'Vai al contenuto',

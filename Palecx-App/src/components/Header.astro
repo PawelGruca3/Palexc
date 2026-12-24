@@ -9,11 +9,16 @@ interface Props {
 }
 
 const { locale, page } = Astro.props;
+// Address of the main website (PUBLIC_WEBSITE_URL); without it there is no "Back to site" link.
+const website = (import.meta.env.PUBLIC_WEBSITE_URL || '').replace(/\/$/, '');
 ---
 
 <header>
   <a class="brand" href={pathFor('join', locale)} aria-label={t(locale).nav.home}><img src="/logo.png" alt="" width="28" height="28" /><span>PALECX</span></a>
-  <LanguageSwitch locale={locale} page={page} />
+  <div class="end">
+    {website && <a class="back" href={website}>{t(locale).nav.backToSite}</a>}
+    <LanguageSwitch locale={locale} page={page} />
+  </div>
 </header>
 
 <style>
@@ -37,5 +42,26 @@ const { locale, page } = Astro.props;
 
   .brand img {
     border-radius: 0.375rem;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--text-2);
+    font-size: var(--t-small);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .back:hover {
+      color: var(--text);
+    }
   }
 </style>

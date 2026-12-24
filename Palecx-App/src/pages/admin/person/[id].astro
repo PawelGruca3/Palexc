@@ -1,0 +1,210 @@
+---
+// Una persona: a che punto è, cosa ha scritto iscrivendosi e tutte le prove che ha fatto, comprese quelle interrotte.
+import Button from '../../../components/Button.astro';
+import TestRow from '../../../components/admin/TestRow.astro';
+import Admin from '../../../layouts/Admin.astro';
+import { adminPage, ENDED_BY, endOf, ID_STATUS, m, nameOf, phaseOf, proofFrames, summary, TONE, waitingCases, when } from '../../../server/admin';
+
+export const prerender = false;
+
+const ctx = await adminPage(Astro.request);
+const p = ctx?.people.find((a) => a.id === Astro.params.id);
+if (!ctx || !p) return new Response('Not found', { status: 404 });
+Astro.response.headers.set('cache-control', 'no-store');
+const mine = ctx.tests.filter((x) => x.applicantId === p.id).sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
+const tests = await Promise.all(mine.map(async (x) => ({ x, t: summary(x, ctx.now), frames: await proofFrames(ctx.svc, x) })));
+const last = mine[0];
+const waiting = waitingCases(ctx).find((c) => c.p.id === p.id);
+const phase = phaseOf(p, last, ctx.now);
+const s = last && summary(last, ctx.now);
+const verified = p.idStatus === 'approved';
+const sent = Boolean(last?.submittedAt);
+const decided = Boolean(last?.result);
+
+/** Le tappe: fatte, quella di adesso, quelle che mancano. */
+const steps: { name: string; note: string; done: boolean; bad?: boolean }[] = [
+  { name: 'Signed up', note: when(p.createdAt), done: true },
+  { name: 'Email confirmed', note: p.emailVerifiedAt ? when(p.emailVerifiedAt) : 'Not yet', done: Boolean(p.emailVerifiedAt) },
+  { name: 'Identity', note: `${ID_STATUS[p.idStatus]}${p.idEventAt ? `, ${when(p.idEventAt)}` : ''}`, done: verified, bad: p.idStatus === 'declined' },
+  { name: 'Test', note: !last ? 'Not started' : sent ? `Sent, ${when(last.submittedAt!)}` : phase === 'live' ? `${s!.answered} of ${s!.questions} answered, ${s!.minutesLeft} min left` : ENDED_BY[last.interruptedBy ?? 'silence'], done: sent, bad: phase === 'interrupted' },
+  { name: 'Judged by the agents', note: last?.grading ? `${last.grading.agent}: ${last.grading.total} of 100. Argus: ${last.grading.detector.risk} AI risk` : last?.gradingState === 'failed' ? 'They could not read it' : '–', done: Boolean(last?.grading), bad: last?.gradingState === 'failed' },
+  { name: 'Result', note: decided ? `${last!.result === 'pass' ? 'Passed' : 'Not passed'}, decided by ${last!.reviewedBy}` : phase === 'you' ? 'Needs you' : '–', done: decided, bad: last?.result === 'fail' },
+];
+const current = steps.findIndex((x) => !x.done);
+
+const language = new Intl.DisplayNames(['en'], { type: 'language' });
+const country = new Intl.DisplayNames(['en'], { type: 'region' });
+const facts: [string, string][] = [
+  ['Email', p.email],
+  ['University', `${p.university}, ${p.country === 'XX' ? 'another country' : country.of(p.country)}`],
+  ['Degree programme', p.program || '–'],
+  ['Level', m.levels[p.level]],
+  ['Writes well in', p.languages.map((l) => `${language.of(l.code)} (${l.level === 'native' ? 'native' : 'C1+'})`).join(', ')],
+  ['Hours a week', String(p.hoursPerWeek)],
+  ['Work situation', m.join.skills.work[p.workStatus]],
+];
+---
+
+<Admin title={nameOf(p)} ctx={ctx}>
+  <div class:list={['page', { waiting }]}>
+    <header class="top">
+      <div>
+        <a class="back" href="/admin/students/">← Students</a>
+        <h1>{nameOf(p)}</h1>
+        <p class="t-lead">{m.fields[p.field]}</p>
+      </div>
+      {waiting && <Button href={`/admin/${waiting.x.id}/`}>Decide</Button>}
+    </header>
+
+    <div class="two">
+      <section aria-labelledby="path">
+        <h2 id="path">Where they are</h2>
+        <ol class="path" data-live="path">
+          {steps.map((x, i) => (
+            <li class:list={{ done: x.done, now: i === current, bad: x.bad }} aria-current={i === current ? 'step' : undefined}>
+              <b>{x.name}</b><span class="quiet">{x.note}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section aria-labelledby="about">
+        <h2 id="about">What they told us</h2>
+        <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+    </div>
+
+    <section aria-labelledby="tests" data-live="tests">
+      <h2 id="tests">Tests</h2>
+      {tests.length === 0 && <p class="quiet">No test yet.</p>}
+      <ol class="tests">
+        {tests.map(({ x, t, frames }) => (
+          <TestRow x={x} title={when(x.startedAt)} name={nameOf(p)} sub={t.phase === 'interrupted' ? ENDED_BY[x.interruptedBy ?? 'silence'] : `${t.answered} of ${t.questions} answered`} why={waiting?.x.id === x.id ? waiting.why : undefined} since={endOf(x)} button={false} now={ctx.now} frames={frames}>
+            <span class={`state is-${TONE[t.phase]}`}>{t.label}</span>
+          </TestRow>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Admin>
+
+<style>
+  .back {
+    margin-block-end: 0.5rem;
+  }
+
+  /* Se il caso aspetta, il test viene subito sotto il nome. */
+  .waiting .two {
+    order: 1;
+  }
+
+  .two {
+    display: grid;
+    gap: 3rem 4rem;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Il percorso: il filo diventa blu fin dove è arrivata. */
+  .path li {
+    position: relative;
+    display: grid;
+    gap: 0.125rem;
+    padding: 0 0 1.5rem 2rem;
+  }
+
+  .path li:last-child {
+    padding-block-end: 0;
+  }
+
+  .path b {
+    font-weight: 500;
+  }
+
+  .path li:not(.done, .now) b {
+    color: var(--text-2);
+  }
+
+  .path li::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.35rem;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: 0.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
+  }
+
+  .path li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: 1.1rem -0.35rem;
+    inset-inline-start: calc(0.375rem - 0.5px);
+    inline-size: 1px;
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .path .done::before {
+    background: var(--accent);
+    box-shadow: none;
+  }
+
+  .path .done:has(+ .done)::after {
+    background: var(--accent);
+  }
+
+  .path .now::before {
+    box-shadow: inset 0 0 0 2px #ffffff;
+  }
+
+  .path .bad::before {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  .facts {
+    border: 0;
+  }
+
+  .facts > div {
+    display: grid;
+    gap: 0.125rem 1.5rem;
+    padding-block: 0.75rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .facts > div:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tests {
+    border-block-start: 1px solid var(--line);
+  }
+
+  @media (min-width: 40em) {
+    .facts > div {
+      grid-template-columns: 10rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .two {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+</style>

@@ -1,6 +1,8 @@
 /* Role pages: language switcher, mobile menu and the page title. No other scripts run here. */
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+// The waitlist is the PALECX app, served at the same address. Its sign-up path per language (Palecx-App/src/i18n/routes.ts).
+const APP_JOIN = { en: 'join', de: 'anmelden', it: 'iscriviti', pl: 'dolacz' };
 $('#year').textContent = new Date().getFullYear();
 
 const I = window.PALECX_I18N;
@@ -15,6 +17,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   $$('[data-i18n]').forEach((el) => { el.innerHTML = tr(el.dataset.i18n); });
   document.title = tr(roleKey) + ' — PALECX';
+  $$('[data-apply]').forEach((el) => { el.href = `/${lang}/${APP_JOIN[lang]}/`; });
   $$('.lang__item').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.code === lang)));
 }
 

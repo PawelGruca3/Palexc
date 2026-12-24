@@ -7,6 +7,8 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
 // TODO: replace with the real PALECX inbox before publishing.
 const CONTACT_EMAIL = 'hello@palecx.example';
+// The waitlist is the PALECX app, served at the same address. Its sign-up path per language (Palecx-App/src/i18n/routes.ts).
+const APP_JOIN = { en: 'join', de: 'anmelden', it: 'iscriviti', pl: 'dolacz' };
 $('#year').textContent = new Date().getFullYear();
 
 /* ---------- 3D title: if it cannot start, an HTML title takes its place ---------- */
@@ -223,6 +225,7 @@ function applyLang() {
   $$('[data-i18n]').forEach((el) => { target(el).innerHTML = tr(el.dataset.i18n); });
   $$('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', tr(el.dataset.i18nAria)));
   document.title = tr('title');
+  $$('[data-apply]').forEach((el) => { el.href = `/${lang}/${APP_JOIN[lang]}/`; });
   renderNote();
   $$('.lang__item').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.code === lang)));
   $$('[data-tabs]').forEach((c) => c._rest && c._rest());

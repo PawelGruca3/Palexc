@@ -11,6 +11,10 @@ cd Palecx-Website && python3 -m http.server 8765
 
 Open http://127.0.0.1:8765
 
+## Apply now and the waitlist
+- "Apply now" (nav and hero) and the role pages' "Join waitlist" open the waitlist app (`Palecx-App`) at `/<lang>/<join path>/`, same address as the site. Run both together with `./run-demo.sh` from the repo root, then open http://localhost:8765 (demo mode: fake email, ID check and database). The sign-in page and its "Open Demo Platform" button are unchanged.
+- Opened on its own (python http.server, an artifact) those links lead nowhere; use the launcher.
+
 ## Before launch
 - `app.js`: set `CONTACT_EMAIL` (currently a placeholder).
 - `assets/hero.png`: cut-out of the supplied figure (BiRefNet matte via rembg; the head contour is smoothed, torso filled). It is opaque and does not move. `assets/waves.jpg` is the head-page background (3840x2160, upscaled from the supplied 2000px image, sharpened lightly and darkened). 

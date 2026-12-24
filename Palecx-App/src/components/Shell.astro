@@ -1,0 +1,211 @@
+---
+// Il guscio della piattaforma: barra laterale su computer, barra in basso sul telefono (come la demo di Pavel).
+import type { IconName } from '../lib/icons';
+import Icon from './ui/Icon.astro';
+
+interface Props {
+  home: string;
+  label: string;
+  /** Con `icon` sul telefono si vede il disegno sopra il nome; `count` è quante cose aspettano. */
+  nav: { href: string; label: string; current: boolean; icon?: IconName; count?: number }[];
+}
+
+const { home, label, nav } = Astro.props;
+---
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href={home}><img src="/logo.png" alt="" width="28" height="28" /><span>PALECX</span></a>
+    <slot name="top" />
+    <nav aria-label={label} data-live="nav">
+      {nav.map((n) => (
+        <a href={n.href} aria-current={n.current ? 'page' : undefined} class:list={{ drawn: n.icon }}>
+          {n.icon && <Icon name={n.icon} />}
+          <span>{n.label}</span>
+          {n.count ? <b class="num">{n.count}</b> : null}
+        </a>
+      ))}
+    </nav>
+    <div class="foot"><slot name="foot" /></div>
+  </aside>
+  <main id="main" tabindex="-1"><slot /></main>
+</div>
+
+<style>
+  .side {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--side);
+    padding: 1.5rem 1rem;
+    border-inline-end: 1px solid var(--line);
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: 2.5rem;
+    padding-inline: 0.5rem;
+    font-size: var(--t-small);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .brand img {
+    border-radius: 0.375rem;
+  }
+
+  nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: var(--r);
+    color: var(--text-2);
+    text-decoration: none;
+  }
+
+  nav a[aria-current] {
+    color: var(--text);
+  }
+
+  nav b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  nav :global(.icon) {
+    display: none;
+  }
+
+  /* Il filo blu scivola da una voce all'altra quando si cambia pagina. */
+  nav a[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.75rem;
+    inset-inline-start: 0;
+    inline-size: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    view-transition-name: nav-mark;
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      background: var(--raised);
+      color: var(--text);
+    }
+  }
+
+  .foot {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-start: auto;
+    color: var(--text-2);
+    font-size: var(--t-small);
+  }
+
+  main {
+    min-block-size: 100svh;
+    margin-inline-start: var(--side);
+    padding: 3rem clamp(1.5rem, 4vw, 4rem) 6rem 3rem;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  /* Mentre il test registra, uscire lo chiuderebbe: niente menu finché non è finito. */
+  :global(body[data-recording]) :is(nav, .foot) {
+    display: none;
+  }
+
+  :global(body[data-recording]) .brand {
+    pointer-events: none;
+  }
+
+  @media (max-width: 47.99em) {
+    .side {
+      position: sticky;
+      inset-block: 0 auto;
+      flex-direction: row;
+      align-items: center;
+      inline-size: auto;
+      block-size: 3.5rem;
+      padding: 0 1rem;
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--line);
+      background: #000000;
+    }
+
+    .brand {
+      margin: 0;
+      padding: 0;
+    }
+
+    nav {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 0;
+      border-block-start: 1px solid var(--line);
+      background: #000000;
+      padding-block-end: env(safe-area-inset-bottom);
+    }
+
+    nav a {
+      justify-content: center;
+      gap: 0.375rem;
+      min-block-size: 3.5rem;
+      border-radius: 0;
+    }
+
+    nav .drawn {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0;
+      font-size: 0.6875rem;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    nav .drawn :global(.icon) {
+      display: block;
+    }
+
+    nav .drawn b {
+      position: absolute;
+      inset: 0.375rem auto auto calc(50% + 0.625rem);
+      font-size: 0.6875rem;
+    }
+
+    nav a[aria-current]::before {
+      inset: 0 1rem auto;
+      inline-size: auto;
+      block-size: 2px;
+    }
+
+    .foot {
+      margin: 0 0 0 auto;
+    }
+
+    main {
+      margin: 0;
+      padding: 1.5rem 1rem 7rem;
+    }
+  }
+</style>

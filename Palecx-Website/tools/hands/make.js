@@ -6,30 +6,24 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
+/* both hands: turned to show a little of the palm, so every finger reads as its own curve below the index */
+const FINGERS_POSE = {
+  thumb: { curl: [22, 30, 30], spread: 20 },
+  'index-finger': { curl: [2, 4, 4] },
+  'middle-finger': { curl: [18, 34, 26] },
+  'ring-finger': { curl: [36, 50, 36] },
+  'pinky-finger': { curl: [56, 62, 42] },
+};
 const PARAMS = {
-  // left side: the robot reaches in from the upper left, seen from the thumb side, index finger leading
+  // left side: the robot reaches in from the upper left, index finger leading
   robot: {
-    kind: 'robot', model: 'left.glb', cols: 104, width: 0.5474, above: 0.215, below: 0.12,
-    tilt: -13, yaw: -14, roll: -58, thick: 1.12, indexLen: 1.34,
-    angles: {
-      thumb: { curl: [-14, 2, 8], spread: 0 },
-      'index-finger': { curl: [3, 4, 4] },
-      'middle-finger': { curl: [30, 44, 34] },
-      'ring-finger': { curl: [50, 62, 44] },
-      'pinky-finger': { curl: [68, 74, 50] },
-    },
+    kind: 'robot', model: 'left.glb', cols: 104, width: 0.5474, above: 0.215, below: 0.14,
+    tilt: -13, yaw: 18, roll: -112, thick: 1.12, indexLen: 1.34, angles: FINGERS_POSE,
   },
   // right side: the human hand, rendered pointing right and mirrored on the page
   human: {
     kind: 'human', model: 'left.glb', cols: 104, width: 0.5474, above: 0.12, below: 0.25,
-    tilt: 20, yaw: -16, roll: -56, indexLen: 1.14,
-    angles: {
-      thumb: { curl: [-14, 2, 8], spread: 0 },
-      'index-finger': { curl: [0, 2, 2] },
-      'middle-finger': { curl: [34, 50, 38] },
-      'ring-finger': { curl: [54, 68, 46] },
-      'pinky-finger': { curl: [72, 78, 50] },
-    },
+    tilt: 20, yaw: 18, roll: -112, indexLen: 1.14, angles: FINGERS_POSE,
   },
 };
 

@@ -109,3 +109,10 @@ body.home{
   .brand{left:var(--s2);font-size:20px}
   .home .nav__acct{right:var(--s2)}
 }
+/* short laptop screens: less air above, so the hands stay on the first screen */
+@media (min-width:900px) and (max-height:760px){
+  .home .hero{padding-top:96px}
+  .hero__copy{gap:var(--s2)}
+  .home .hook{font-size:clamp(38px,7.6vh,56px)}
+  .hero__stage{min-height:250px}
+}

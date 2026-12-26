@@ -90,6 +90,7 @@ function robot({ joint: raw, F, N }, P) {
   const g = new THREE.Group();
   const shell = new THREE.MeshStandardMaterial({ color: 0xd9dde2, metalness: 0.35, roughness: 0.34 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x4d555f, metalness: 0.55, roughness: 0.38 });
+  const mid = new THREE.MeshStandardMaterial({ color: 0x9aa2ac, metalness: 0.4, roughness: 0.4 });
   const ball = (p, r, m) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); s.position.copy(p); g.add(s); };
   const seg = (a, b, ra, rb, m, gap) => {
     const d = b.clone().sub(a).normalize();
@@ -125,17 +126,17 @@ function robot({ joint: raw, F, N }, P) {
     const a = wrist.clone().lerp(k, 0.38).addScaledVector(N, -0.006), b = wrist.clone().lerp(k, 0.74).addScaledVector(N, -0.006);
     g.add(limb(a, b, 0.0085, 0.0105, shell));
   });
-  ball(wrist, 0.019, dark);
+  ball(wrist, 0.019, mid);
   // forearm: two struts and a casing, running off the edge of the picture
   const back = F.clone().negate();
   const side = F.clone().cross(N).normalize();
   const at = (d, s = 0) => wrist.clone().addScaledVector(back, d).addScaledVector(side, s);
   g.add(limb(at(0.028, 0), at(0.052, 0), 0.022, 0.024, shell));
-  g.add(limb(at(0.066, 0.014), at(0.13, 0.019), 0.0085, 0.01, dark));
-  g.add(limb(at(0.066, -0.014), at(0.13, -0.019), 0.0085, 0.01, dark));
+  g.add(limb(at(0.06, 0.012), at(0.135, 0.016), 0.0115, 0.013, mid));
+  g.add(limb(at(0.06, -0.012), at(0.135, -0.016), 0.0115, 0.013, mid));
   g.add(limb(at(0.142, 0), at(0.175, 0), 0.026, 0.028, shell));
   g.add(limb(at(0.214, 0), at(0.55, 0), 0.030, 0.044, shell));
-  [[0.236, 0.0325], [0.33, 0.037]].forEach(([d, r]) => g.add(limb(at(d), at(d + 0.008), r, r, dark)));
+  [[0.236, 0.0325], [0.33, 0.037]].forEach(([d, r]) => g.add(limb(at(d), at(d + 0.008), r, r, mid)));
   return g;
 }
 
@@ -239,7 +240,7 @@ async function render(P) {
       const x = c + dx, y = r + dy;
       if (x >= 0 && x < cols && y >= 0 && y < rows) step = Math.max(step, near[y * cols + x] - near[r * cols + c]);
     }
-    return step > 7 ? 0.34 : step > 4 ? 0.65 : 1;
+    return step > 7 ? 0.5 : step > 4 ? 0.74 : 1;
   };
   const dots = [];
   for (let r = 0; r < rows; r++) {
@@ -251,7 +252,7 @@ async function render(P) {
       }
       if (a / (SS * SS) < 0.34) continue;
       const k = near[r * cols + c] ? shade(c, r) : 1;
-      dots.push([c, r, Math.min(9, Math.round((a / (SS * SS)) * 9 * (k < 0.5 ? 0.4 : 1))), Math.round((R / a) * k), Math.round((G / a) * k), Math.round((B / a) * k)]);
+      dots.push([c, r, Math.min(9, Math.round((a / (SS * SS)) * 9)), Math.round((R / a) * k), Math.round((G / a) * k), Math.round((B / a) * k)]);
     }
   }
   renderer.dispose();

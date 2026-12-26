@@ -54,11 +54,12 @@
     if (narrow) {
       // phones: the hands sit on two levels so they stay large
       k = Math.min((W * 0.68) / ROBOT[0], h / 375);
-      robotY = top + (h - 375 * k) / 2 - 180 * k;
-      humanY = robotY + 66 * k;
+      humanY = top + (h - 375 * k) / 2 - 114 * k;
+      robotY = humanY - 60 * k;
     } else {
       k = Math.min(W / PAGE, H / 380);
-      robotY = humanY = Math.min(0, H - 470 * k); // shorter screens: move up so the thumb stays in view
+      humanY = Math.min(0, H - 470 * k); // shorter screens: move up so the thumb stays in view
+      robotY = humanY + 11 * k;
     }
     const make = (d, x0, y0, side) => {
       const p = d.pitch * k;
@@ -69,7 +70,7 @@
     const midX = (ROBOT[0] * k + right + HUMAN[0] * k) / 2;
     // between the fingertips, but always below the button and inside the first screen
     const size = Math.max(0, Math.round(Math.min(narrow ? W * 0.3 : 150 * k, h - 32)));
-    const midY = Math.max(top + 8 + size / 2, narrow ? (ROBOT[1] * k + robotY + HUMAN[1] * k + humanY) / 2 : 322 * k + robotY);
+    const midY = Math.max(top + 8 + size / 2, narrow ? (ROBOT[1] * k + robotY + HUMAN[1] * k + humanY) / 2 : 322 * k + humanY);
     slot.style.width = slot.style.height = size + 'px';
     slot.style.left = Math.round(midX) + 'px';
     slot.style.top = Math.round(midY) + 'px';

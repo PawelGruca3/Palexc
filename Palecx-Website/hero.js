@@ -1,6 +1,6 @@
 /* Front page: the two dotted hands. They reach in from the sides, then drift very slightly and lean toward the pointer.
-   The dots come from hands-data.js (see tools/hands). The space between the fingertips is .hero__object: put your own
-   object inside it in index.html and it is sized and placed here. */
+   The dots come from hands-data.js (see tools/hands). The space between the fingertips is .hero__object: it is
+   sized and placed here, and cube.js draws the glass cube in it. */
 (() => {
   const hero = document.getElementById('top');
   const canvas = hero && hero.querySelector('.hands');
@@ -52,10 +52,10 @@
     narrow = W < 900;
     let k, robotY, humanY; // scale, and how far down each hand is moved
     if (narrow) {
-      // phones: the hands sit on two levels so they stay large
-      k = Math.min((W * 0.68) / ROBOT[0], h / 375);
-      humanY = top + (h - 375 * k) / 2 - 114 * k;
-      robotY = humanY - 60 * k;
+      // phones: one hand above the other, with room for the cube in between
+      k = Math.min((W * 0.56) / ROBOT[0], h / 428);
+      robotY = top + (h - 428 * k) / 2 - 177 * k;
+      humanY = robotY + 115 * k;
     } else {
       k = Math.min(W / PAGE, H / 380);
       humanY = Math.min(0, H - 470 * k); // shorter screens: move up so the thumb stays in view
@@ -67,10 +67,10 @@
     };
     const right = W - PAGE * k;
     pieces = [make(hands.robot, 0, robotY, -1), make(hands.human, right, humanY, 1)];
-    const midX = (ROBOT[0] * k + right + HUMAN[0] * k) / 2;
+    const midX = (ROBOT[0] * k + right + HUMAN[0] * k) / 2 + (narrow ? W * 0.11 : 0);
     // between the fingertips, but always below the button and inside the first screen
-    const size = Math.max(0, Math.round(Math.min(narrow ? W * 0.3 : 150 * k, h - 32)));
-    const midY = Math.max(top + 8 + size / 2, narrow ? (ROBOT[1] * k + robotY + HUMAN[1] * k + humanY) / 2 : 322 * k + humanY);
+    const size = Math.max(0, Math.round(Math.min((narrow ? 140 : 150) * k, h - 32)));
+    const midY = Math.max(top + 8 + size / 2, narrow ? 368 * k + robotY : 322 * k + humanY);
     slot.style.width = slot.style.height = size + 'px';
     slot.style.left = Math.round(midX) + 'px';
     slot.style.top = Math.round(midY) + 'px';

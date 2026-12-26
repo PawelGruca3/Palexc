@@ -11,11 +11,11 @@ const CONTACT_EMAIL = 'hello@palecx.example';
 const APP_JOIN = { en: 'join', de: 'anmelden', it: 'iscriviti', pl: 'dolacz' };
 $('#year').textContent = new Date().getFullYear();
 
-/* ---------- 3D title: if it cannot start, an HTML title takes its place ---------- */
-const body = document.body;
-const titleTimer = setTimeout(() => body.classList.add('no-webgl'), 5000);
-addEventListener('palecx:title-ready', () => { clearTimeout(titleTimer); body.classList.remove('no-webgl'); });
-addEventListener('palecx:title-failed', () => { clearTimeout(titleTimer); body.classList.add('no-webgl'); });
+/* the menu gets a fade behind it once the page is scrolled */
+const nav = $('#nav');
+const navState = () => nav && nav.classList.toggle('is-scrolled', scrollY > 24);
+addEventListener('scroll', navState, { passive: true });
+navState();
 
 /* ---------- Magnetic buttons: the button leans, the label leads ---------- */
 const mags = $$('.btn, [data-magnetic]');

@@ -11,13 +11,14 @@
 try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){window.__reload=1;history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}}catch(e){}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <noscript><style>.hero__fallback{display:block}</style></noscript>
+  <link rel="stylesheet" href="home.css">
 </head>
-<body>
+<body class="home">
   <a class="skip t-label" href="#main" data-i18n="skip">Skip to content</a>
 
   <!-- NAV -->
   <header class="nav" id="nav">
+    <a class="brand" href="#top">PALECX</a>
     <div class="wrap">
       <div class="nav__bar glass">
         <nav class="tabs nav__tabs" id="menu" data-tabs aria-label="Main">
@@ -47,22 +48,15 @@ try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')
   <main id="main">
     <!-- HEAD PAGE -->
     <section class="hero" id="top">
-      <canvas class="hero__title" id="title3d" aria-hidden="true"></canvas>
-      <div class="hero__fallback t-display" aria-hidden="true">PALECX</div>
-      <h1 class="sr">PALECX</h1>
-      <img class="hero__figure" src="assets/hero.png" alt="" width="1104" height="1612" fetchpriority="high">
-
-      <div class="wrap hero__wrap">
-        <div class="grid">
-          <div class="c-6 hero__copy">
-            <p class="t-headline hook" data-i18n="hook" data-i18n-html>Get paid to teach your <span class="hook__u">expertise</span></p>
-            <p class="t-body hook__sub" data-i18n="hook_sub">Remote projects matched to your field. Flexible hours, expert-only work.</p>
-            <div class="actions">
-              <a class="btn btn--ring t-label" href="/en/join/" data-apply data-i18n="nav_apply">Apply now</a>
-            </div>
-          </div>
-        </div>
+      <div class="hero__copy">
+        <h1 class="t-headline hook" data-i18n="hook" data-i18n-html>Get paid to teach your <span class="hook__u">expertise</span></h1>
+        <p class="hook__sub" data-i18n="hook_sub">Remote projects matched to your field. Flexible hours, expert-only work.</p>
+        <a class="pill" href="/en/join/" data-apply data-magnetic><span data-i18n="nav_apply">Apply now</span><span class="pill__arrow" aria-hidden="true">&rarr;</span></a>
       </div>
+      <canvas class="hands" aria-hidden="true"></canvas>
+      <div class="hero__stage" aria-hidden="true"></div>
+      <!-- Your object goes in here, for example: <img src="assets/object.png" alt=""> -->
+      <div class="hero__object"></div>
     </section>
 
     <!-- ROLES & PAY -->
@@ -327,6 +321,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')
   <script defer src="app.js"></script>
   <script defer src="waves.js"></script>
   <script defer src="blob.js"></script>
-  <script defer src="hero3d.bundle.js" onerror="document.body.classList.add('no-webgl')"></script>
+  <script defer src="hands-data.js"></script>
+  <script defer src="hero.js"></script>
 </body>
 </html>

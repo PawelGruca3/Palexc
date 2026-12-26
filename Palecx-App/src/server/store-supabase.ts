@@ -139,7 +139,12 @@ export function supabaseStore(url: string, serviceRoleKey: string): Store {
     getApplicant: (id) => one('id', id),
     findApplicantByReferral: (code) => one('referral_code', code),
 
-    async insertApplicant(a: NewApplicant) {
+    async getPasswordHash(id: string) {
+      const row = check(await db.from('applicants').select('password_hash').eq('id', id).maybeSingle(), 'password hash');
+      return (row as { password_hash: string | null } | null)?.password_hash ?? null;
+    },
+
+    async insertApplicant(a: NewApplicant, passwordHash?: string) {
       const at = a.createdAt.toISOString();
       const row = check(
         await db
@@ -163,6 +168,7 @@ export function supabaseStore(url: string, serviceRoleKey: string): Store {
             referred_by: a.referredBy,
             consent_privacy_at: at,
             last_contact_at: at,
+            ...(passwordHash ? { password_hash: passwordHash } : {}),
           })
           .select('*')
           .single(),

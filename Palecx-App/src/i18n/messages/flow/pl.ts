@@ -14,8 +14,8 @@ export const pl = {
   join: {
     next: 'Dalej',
     back: 'Wstecz',
-    steps: ['Kim jesteś', 'Co studiujesz', 'Jak pracujesz'],
-    progress: 'Krok {n} z\u00a03',
+    steps: ['Kim jesteś', 'Utwórz hasło', 'Co studiujesz', 'Jak pracujesz'],
+    progress: 'Krok {n} z\u00a04',
     intro: 'Za darmo, kilka minut. Przygotuj dowód osobisty lub paszport; zdjęcia dokumentu widzi tylko Didit.',
     expired: 'Link wygasł albo został już użyty. Wpisz ponownie swój e-mail, a\u00a0wyślemy nowy.',
     noscript: 'Żeby się zapisać, włącz JavaScript: obsługuje zabezpieczenie przed botami.',
@@ -33,6 +33,11 @@ export const pl = {
       university: 'Uczelnia',
       program: 'Kierunek studiów',
       programHint: 'Na przykład: licencjat z informatyki',
+    },
+    account: {
+      password: 'Hasło',
+      passwordHint: 'Co najmniej 10 znaków. Kilka słów po kolei daje mocne hasło.',
+      confirm: 'Powtórz hasło',
     },
     skills: {
       title: 'Co potrafisz',

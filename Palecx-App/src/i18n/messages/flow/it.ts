@@ -14,8 +14,8 @@ export const it = {
   join: {
     next: 'Continua',
     back: 'Indietro',
-    steps: ['Chi sei', 'Cosa studi', 'Come lavori'],
-    progress: 'Passo {n} di 3',
+    steps: ['Chi sei', 'Crea una password', 'Cosa studi', 'Come lavori'],
+    progress: 'Passo {n} di 4',
     intro: 'Gratis, pochi minuti. Tieni pronta la carta d’identità o il passaporto; le foto del documento le vede solo Didit.',
     expired: 'Il link è scaduto o è già stato usato. Inserisci di nuovo la tua email per riceverne uno nuovo.',
     noscript: 'Per iscriverti serve JavaScript attivo: serve al controllo anti-bot.',
@@ -33,6 +33,11 @@ export const it = {
       university: 'Università',
       program: 'Corso di studi',
       programHint: 'Per esempio: laurea triennale in Informatica',
+    },
+    account: {
+      password: 'Password',
+      passwordHint: 'Almeno 10 caratteri. Alcune parole di fila ne fanno una forte.',
+      confirm: 'Ripeti la password',
     },
     skills: {
       title: 'Cosa sai fare',

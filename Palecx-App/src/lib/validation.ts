@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { LOCALES } from '../i18n/locales';
 import { COUNTRIES, FIELDS, LANGUAGES, LEVELS, WORK_STATUS } from './catalog';
 
-export type ErrorCode = 'required' | 'invalid' | 'too_long' | 'too_many' | 'consent';
-const CODES = new Set<string>(['required', 'invalid', 'too_long', 'too_many', 'consent']);
+export type ErrorCode = 'required' | 'invalid' | 'too_long' | 'too_many' | 'consent' | 'too_short' | 'mismatch';
+const CODES = new Set<string>(['required', 'invalid', 'too_long', 'too_many', 'consent', 'too_short', 'mismatch']);
 
 /** Campo assente → `required`, tipo sbagliato → `invalid`. */
 const missingOr = (fallback: ErrorCode) => (issue: { input?: unknown }) =>
@@ -25,6 +25,16 @@ const email = z
   .max(254, { error: 'too_long' })
   .pipe(z.email({ error: 'invalid' }));
 
+/** Nessun trim: gli spazi fanno parte della password. Il confronto con la ripetizione lo fa il modulo. */
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 128;
+const password = z
+  .string({ error: missingOr('invalid') })
+  .min(1, { error: 'required' })
+  .min(PASSWORD_MIN, { error: 'too_short' })
+  .max(PASSWORD_MAX, { error: 'too_long' })
+  .refine((v) => v.trim() !== '', { error: 'required' });
+
 const oneOf = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: missingOr('invalid') });
 
 const turnstileToken = z.string({ error: missingOr('invalid') }).min(1, { error: 'required' }).max(4096, { error: 'too_long' });
@@ -33,6 +43,7 @@ const signupSchema = z.object({
   firstName: text(1, 60),
   lastName: text(1, 60),
   email,
+  password,
   country: oneOf(COUNTRIES),
   university: text(2, 120, 'invalid'),
   program: text(2, 120, 'invalid'),

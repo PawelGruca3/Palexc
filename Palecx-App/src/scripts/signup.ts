@@ -10,6 +10,8 @@ const ORDER = [
   'firstName',
   'lastName',
   'email',
+  'password',
+  'passwordConfirm',
   'country',
   'university',
   'program',
@@ -107,6 +109,7 @@ function init(form: HTMLFormElement): void {
       firstName: pick(data, 'firstName'),
       lastName: pick(data, 'lastName'),
       email: pick(data, 'email'),
+      password: pick(data, 'password'),
       country: pick(data, 'country'),
       university: pick(data, 'university'),
       program: pick(data, 'program'),
@@ -150,10 +153,17 @@ function init(form: HTMLFormElement): void {
     if (n >= 0 && n !== at()) go(n);
     return n >= 0 && fields.show(found);
   };
+  /** La ripetizione deve essere uguale alla password: lo sa solo il modulo, il server non la riceve. */
+  const mismatch = (): Partial<Record<string, ErrorCode>> => {
+    const again = form.elements.namedItem('passwordConfirm') as HTMLInputElement | null;
+    const first = form.elements.namedItem('password') as HTMLInputElement | null;
+    return again && first && again.value !== first.value ? { passwordConfirm: again.value === '' ? 'required' : 'mismatch' } : {};
+  };
   const next = () => {
     fields.clearAll();
     const parsed = parseSignup(read());
-    if (parsed.ok || !showHere(parsed.errors)) go(at() + 1);
+    const found = { ...(parsed.ok ? {} : parsed.errors), ...mismatch() };
+    if (!showHere(found)) go(at() + 1);
   };
   form.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', next));
   form.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go(at() - 1)));
@@ -171,6 +181,7 @@ function init(form: HTMLFormElement): void {
 
     const payload = read();
     const parsed = parseSignup(payload);
+    if (showAnywhere(mismatch())) return;
     if (!parsed.ok) {
       const { turnstileToken: captchaMissing, ...found } = parsed.errors;
       if (showAnywhere(found)) return;

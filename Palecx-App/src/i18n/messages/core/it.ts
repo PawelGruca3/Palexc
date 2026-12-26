@@ -48,6 +48,8 @@ export const it = {
     invalid: 'Controlla questo dato.',
     email: 'Scrivi un indirizzo email completo, per esempio nome@uni.it.',
     too_long: 'È troppo lungo.',
+    too_short: 'Usa almeno 10 caratteri.',
+    mismatch: 'Le due password non coincidono.',
     languages: 'Aggiungi almeno una lingua.',
     duplicate: 'Ogni lingua una volta sola.',
     too_many: 'Al massimo 6 lingue.',

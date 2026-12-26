@@ -46,6 +46,8 @@ export const en = {
     invalid: 'Check this value.',
     email: 'Enter a full email address, like name@uni.eu.',
     too_long: 'This is too long.',
+    too_short: 'Use at least 10 characters.',
+    mismatch: 'The two passwords do not match.',
     languages: 'Add at least one language.',
     duplicate: 'Each language only once.',
     too_many: 'Up to 6 languages.',

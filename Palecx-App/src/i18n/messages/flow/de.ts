@@ -14,8 +14,8 @@ export const de = {
   join: {
     next: 'Weiter',
     back: 'Zurück',
-    steps: ['Wer du bist', 'Was du studierst', 'Wie du arbeitest'],
-    progress: 'Schritt {n} von 3',
+    steps: ['Wer du bist', 'Passwort festlegen', 'Was du studierst', 'Wie du arbeitest'],
+    progress: 'Schritt {n} von 4',
     intro: 'Kostenlos, ein paar Minuten. Halte Personalausweis oder Reisepass bereit; die Ausweisfotos sieht nur Didit.',
     expired: 'Der Link ist abgelaufen oder wurde schon benutzt. Gib deine E-Mail noch einmal ein, dann bekommst du einen neuen.',
     noscript: 'Für die Anmeldung muss JavaScript aktiv sein: Es steuert die Prüfung gegen Bots.',
@@ -33,6 +33,11 @@ export const de = {
       university: 'Hochschule',
       program: 'Studiengang',
       programHint: 'Zum Beispiel: Bachelor Informatik',
+    },
+    account: {
+      password: 'Passwort',
+      passwordHint: 'Mindestens 10 Zeichen. Ein paar Wörter hintereinander sind stark.',
+      confirm: 'Passwort wiederholen',
     },
     skills: {
       title: 'Was du kannst',

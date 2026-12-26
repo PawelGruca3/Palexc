@@ -12,8 +12,8 @@ export const en = {
   join: {
     next: 'Continue',
     back: 'Back',
-    steps: ['Who you are', 'What you study', 'How you work'],
-    progress: 'Step {n} of 3',
+    steps: ['Who you are', 'Create a password', 'What you study', 'How you work'],
+    progress: 'Step {n} of 4',
     intro: 'Free, a few minutes. Have an ID card or passport ready; only Didit sees your ID photos.',
     expired: 'The link has expired or has already been used. Enter your email again to get a new one.',
     noscript: 'To sign up you need JavaScript turned on: it runs the anti-bot check.',
@@ -31,6 +31,11 @@ export const en = {
       university: 'University',
       program: 'Degree programme',
       programHint: 'For example: Bachelor in Computer Science',
+    },
+    account: {
+      password: 'Password',
+      passwordHint: 'At least 10 characters. A few words in a row make a strong one.',
+      confirm: 'Repeat password',
     },
     skills: {
       title: 'What you can do',

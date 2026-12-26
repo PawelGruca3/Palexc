@@ -1,7 +1,7 @@
 import { pathFor } from '../i18n/routes';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '../i18n/locales';
 import { tierOf } from '../lib/catalog';
-import { randomToken, sha256Hex, timingSafeEqualHex } from '../lib/crypto';
+import { hashPassword, randomToken, sha256Hex, timingSafeEqualHex } from '../lib/crypto';
 import { makeReferralCode } from '../lib/referral';
 import { SESSION_COOKIE, readSession, signSession } from '../lib/session';
 import { parseSignup } from '../lib/validation';
@@ -47,6 +47,11 @@ export const handleSignup: Handler = async (req, svc, env, now) => {
   if (!parsed.ok) return json({ errors: parsed.errors }, 400);
   const d = parsed.data;
 
+  // Si calcola sempre, anche se l'email è già nota: così la risposta non ci mette meno tempo e non rivela chi c'è già.
+  // La password si sceglie solo iscrivendosi la prima volta: chi riscrive un'email già nota non può cambiarla
+  // (sarebbe un modo per prendere l'account di un altro). Un cambio password avrà il suo passaggio, con l'email.
+  const passwordHash = await hashPassword(d.password);
+
   const existing = await svc.store.findApplicantByEmail(d.email);
   if (existing) {
     // Stessa risposta di un'iscrizione nuova: dall'esterno non si capisce se l'email c'era già.
@@ -77,7 +82,7 @@ export const handleSignup: Handler = async (req, svc, env, now) => {
       referralCode,
       referredBy: inviter ? inviter.referralCode : null,
       createdAt: now,
-    });
+    }, passwordHash);
   }
   await sendConfirmation(svc, env, applicant, now);
   return sentReply(env);

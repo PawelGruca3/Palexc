@@ -43,7 +43,13 @@ export class MemoryStore implements Store {
     return null;
   }
 
-  async insertApplicant(n: NewApplicant) {
+  private passwordHashes = new Map<string, string>();
+
+  async getPasswordHash(id: string) {
+    return this.passwordHashes.get(id) ?? null;
+  }
+
+  async insertApplicant(n: NewApplicant, passwordHash?: string) {
     if (await this.findApplicantByEmail(n.email)) throw new Error('duplicate email');
     if (await this.findApplicantByReferral(n.referralCode)) throw new Error('duplicate referral code');
     const a: Applicant = {
@@ -64,6 +70,7 @@ export class MemoryStore implements Store {
       seenTests: [],
     };
     this.applicants.set(a.id, a);
+    if (passwordHash) this.passwordHashes.set(a.id, passwordHash);
     return { ...a };
   }
 

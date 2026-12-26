@@ -106,7 +106,10 @@ export interface Store {
   findApplicantByEmail(email: string): Promise<Applicant | null>;
   getApplicant(id: string): Promise<Applicant | null>;
   findApplicantByReferral(code: string): Promise<Applicant | null>;
-  insertApplicant(a: NewApplicant): Promise<Applicant>;
+  /** `passwordHash` è l'hash scelto nel modulo (mai la password). Non fa parte di `Applicant`: non esce con i dati dell'iscritto. */
+  insertApplicant(a: NewApplicant, passwordHash?: string): Promise<Applicant>;
+  /** L'hash della password di una persona, per l'accesso con password; null se non ne ha scelta una. */
+  getPasswordHash(id: string): Promise<string | null>;
   /** Aggiorna `last_contact_at` (per esempio quando la stessa email si iscrive di nuovo). */
   touchApplicant(id: string, at: Date): Promise<void>;
   createEmailToken(applicantId: string, tokenHash: string, expiresAt: Date): Promise<void>;

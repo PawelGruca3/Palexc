@@ -48,6 +48,8 @@ export const pl = {
     invalid: 'Sprawdź tę wartość.',
     email: 'Wpisz pełny adres e-mail, np. imie@uczelnia.pl.',
     too_long: 'To jest za długie.',
+    too_short: 'Użyj co najmniej 10 znaków.',
+    mismatch: 'Oba hasła nie są takie same.',
     languages: 'Dodaj co najmniej jeden język.',
     duplicate: 'Każdy język tylko raz.',
     too_many: 'Najwyżej 6 języków.',

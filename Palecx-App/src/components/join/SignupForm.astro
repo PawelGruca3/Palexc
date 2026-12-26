@@ -72,6 +72,25 @@ const describedBy = (id: string, hint = false) => [hint ? `hint-${id}` : '', `er
 
     <fieldset class="step" data-step hidden>
       <legend tabindex="-1">{j.steps[1]}</legend>
+      <div class="field">
+        <label for="password">{j.account.password}</label>
+        <p class="hint" id="hint-password">{j.account.passwordHint}</p>
+        <input class="input" id="password" name="password" type="password" autocomplete="new-password" maxlength="128" spellcheck="false" aria-describedby={describedBy('password', true)} data-field="password" />
+        <p class="field-error" id="err-password" data-field-error="password" hidden></p>
+      </div>
+      <div class="field">
+        <label for="passwordConfirm">{j.account.confirm}</label>
+        <input class="input" id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="128" spellcheck="false" aria-describedby={describedBy('passwordConfirm')} data-field="passwordConfirm" />
+        <p class="field-error" id="err-passwordConfirm" data-field-error="passwordConfirm" hidden></p>
+      </div>
+      <div class="actions">
+        <Button variant="quiet" data-back="">{j.back}</Button>
+        <Button data-next="">{j.next}</Button>
+      </div>
+    </fieldset>
+
+    <fieldset class="step" data-step hidden>
+      <legend tabindex="-1">{j.steps[2]}</legend>
       <div class="pair">
         <div class="field">
           <label for="country">{j.who.country}</label>
@@ -119,7 +138,7 @@ const describedBy = (id: string, hint = false) => [hint ? `hint-${id}` : '', `er
     </fieldset>
 
     <fieldset class="step" data-step hidden>
-      <legend tabindex="-1">{j.steps[2]}</legend>
+      <legend tabindex="-1">{j.steps[3]}</legend>
       <fieldset class="group" aria-describedby="hint-languages err-languages">
         <legend>{s.languages}</legend>
         <p class="hint" id="hint-languages">{s.languagesHint}</p>
@@ -249,7 +268,7 @@ const describedBy = (id: string, hint = false) => [hint ? `hint-${id}` : '', `er
 
   .steps {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.375rem;
     margin: 0 0 0.75rem;
     padding: 0;

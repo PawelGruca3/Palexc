@@ -4,7 +4,8 @@
 Units: the page is 723 units wide, x from the left edge, y from the top. Every part is a drawn contour that is inflated
 into a rounded surface and lit; soft strokes add creases and highlights; the picture is then averaged into dots.
 To change a hand, move the contour points."""
-import base64, json, os, sys
+import base64, json, os
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 K = 4  # paint samples per unit
@@ -13,6 +14,9 @@ K = 4  # paint samples per unit
 def curve(pts, sharp=False, n=8):
     p = np.array(pts, float)
     if sharp:
+        for q in (.16, .25):
+            n = np.roll(p, -1, 0)
+            p = np.stack([p + (n - p) * q, n + (p - n) * q], 1).reshape(-1, 2)
         return p
     out, m = [], len(p)
     for i in range(m):
@@ -81,23 +85,28 @@ class Paint:
         self.tone += amount * g
         self.red += red * g
 
-    def dots(self, pitch, phase, colour, threshold=.34, edge=.3):
+    def soften(self, r):
+        """even out the light inside the shape without letting the black around it creep in"""
+        w = blur(self.cover.astype(float), r)
+        self.tone = np.where(self.cover, blur(self.tone * self.cover, r) / np.maximum(w, 1e-3), self.tone)
+
+    def dots(self, pitch, phase, colour):
+        """averages the picture into dots; along the outline a dot shrinks instead of turning darker"""
         x0, y0 = self.o
         x1, y1 = x0 + self.X.shape[1] / K, y0 + self.X.shape[0] / K
         cx = np.arange(phase[0] + np.ceil((x0 - phase[0]) / pitch) * pitch + pitch / 2, x1 - pitch / 2, pitch)
         cy = np.arange(phase[1] + np.ceil((y0 - phase[1]) / pitch) * pitch + pitch / 2, y1 - pitch / 2, pitch)
-        rgb, out, rng = colour(self), [], np.random.default_rng(9)
+        rgb, out = colour(self), []
         for r, y in enumerate(cy):
             for c, x in enumerate(cx):
                 j0, j1 = int((y - pitch / 2 - y0) * K), int((y + pitch / 2 - y0) * K)
                 i0, i1 = int((x - pitch / 2 - x0) * K), int((x + pitch / 2 - x0) * K)
                 m = self.cover[j0:j1, i0:i1]
-                if m.mean() < threshold:
+                if m.mean() < .16:
                     continue
-                v = rgb[j0:j1, i0:i1][m].mean(0) * (edge + (1 - edge) * min(1, m.mean() * 1.25)) * (1 + rng.normal() * .035)
-                v = np.clip(np.round(v), 0, 255).astype(int)
-                if v.max() > 7:
-                    out.append([c, r, *v.tolist()])
+                v = np.clip(np.round(rgb[j0:j1, i0:i1][m].mean(0)), 0, 255).astype(int)
+                if v.max() > 6:
+                    out.append([c, r, int(round(255 * min(1, m.mean() * 1.15) ** .5)), *v.tolist()])
         return dict(pitch=pitch, x=round(float(cx[0]), 2), y=round(float(cy[0]), 2), dots=out)
 
 
@@ -126,7 +135,12 @@ def robot():
         t = t - .22 * smooth(1.1, 0, d)                  # crisp edge
         P.tone = np.where(inside, np.clip(t * gain + base, 0, 1.2), P.tone)
         P.cover |= inside
+        P.d = d
         return inside
+
+    def bevel(inside, w=1.7, dark=.42, lit=.10):
+        """a machined edge: falls off to the outside, with a fine bright line just inside"""
+        P.tone = np.where(inside, P.tone * (1 - dark * smooth(w, 0, P.d)) + lit * np.exp(-((P.d - w * 1.25) / .75) ** 2) * P.tone * 1.6, P.tone)
 
     def rod(a, b, w, tone):
         (ax, ay), (bx, by) = a, b
@@ -152,11 +166,12 @@ def robot():
     plate([(-32, 176), (4, 180), (20, 185), (33, 190), (36, 203), (28, 207), (16, 208), (14, 216), (-32, 214)], 9, 15, .34, 0)
     P.tone = np.where((X < 40) & (Y < 220), P.tone * smooth(-14, 34, X), P.tone)
     # palm shell under the back plate
-    plate([(66, 246), (134, 250), (135, 272), (146, 274), (148, 283), (132, 283), (123, 277), (110, 277), (105, 285), (97, 286), (96, 279),
-           (100, 274), (95, 269), (90, 261), (76, 256)], 9, 5, .62, .02)
-    P.tone = np.where(P.cover & (Y > 250) & (X > 88) & (X < 150) & (Y < 288), .34 + .07 * np.cos((X - 118) / 14), P.tone)
-    P.dab([(103, 271), (118, 270), (133, 270)], 1.9, .26, within=P.cover); P.dab([(100, 276), (104, 275)], 2, .2, within=P.cover)
-    P.dab([(98, 283), (106, 283)], 3, -.05, within=P.cover)
+    palm = plate([(66, 246), (134, 250), (135, 272), (146, 274), (148, 283), (132, 283), (123, 277), (110, 277), (105, 285), (97, 286), (96, 279),
+                  (100, 274), (95, 269), (90, 261), (76, 256)], 9, 5, .62, .02)
+    v = np.interp(Y, [250, 254, 258, 263, 267, 270, 273, 276, 280, 286], [.16, .24, .33, .36, .40, .58, .40, .30, .36, .26])
+    P.tone = np.where(palm, v * (.80 + .20 * smooth(90, 112, X)) * (1 - .14 * smooth(126, 136, X)), P.tone)
+    bevel(palm, 1.2, .35, .05)
+    P.dab([(100, 276), (104, 275)], 2, .16, within=palm); P.dab([(134.5, 262), (134.5, 271)], 1, -.12, within=palm)
     # back of the hand: one long polished plate
     back = plate([(43, 202), (68, 201), (84, 206), (99, 211), (113, 216), (126, 221), (138, 226), (150, 231), (161, 237), (162, 245),
                   (150, 247), (142, 250), (137, 255), (92, 255), (64, 249), (36, 247), (26, 242), (27, 232), (35, 224), (35, 211)],
@@ -165,52 +180,57 @@ def robot():
     base = .21 + .53 * smooth(34, 120, X) + .13 * np.exp(-(((X - 58) / 26) ** 2 + ((Y - 208) / 12) ** 2))
     P.tone = np.where(back, base * (.60 + .40 * smooth(256, 238, Y)) * (.92 + .08 * smooth(208, 222, Y - (X - 60) * .3)) + .40 * glow
                       + .045 * np.cos((Y - 214 - (X - 60) * .22) / 2.6) * smooth(50, 90, X), P.tone)   # brushed metal
-    P.dab([(141, 247), (152, 233)], 1.5, -.55, within=back)              # seam before the knuckle
-    P.dab([(38, 231), (92, 238)], 1.2, -.06, within=back)
+    bevel(back, 2.6, .30, .07)
+    P.dab([(141, 247), (152, 233)], 1.1, -.62, within=back)              # seam before the knuckle
+    P.dab([(142.8, 247.6), (153.8, 233.6)], .8, .16, within=back)
+    P.dab([(36, 232), (70, 236.5), (112, 243)], .8, -.10, within=back)   # fine panel line
+    P.dab([(36, 233.6), (70, 238.1), (112, 244.6)], .7, .05, within=back)
     # ball of the thumb
     ball = plate([(43, 251), (63, 250), (71, 256), (77, 263), (82, 269), (85, 275), (85, 281), (73, 282), (71, 288), (66, 292), (61, 298),
                   (54, 299), (48, 293), (43, 286), (38, 278), (35, 270), (35, 257)], 15, 15, .55, .0, 1.2)
     P.tone = np.where(ball, .17 + .30 * smooth(38, 76, X + (Y - 270) * .12) + .16 * np.exp(-(((X - 71) / 8) ** 2 + ((Y - 272) / 11) ** 2))
                       + .12 * np.exp(-((Y - 253) / 5) ** 2), P.tone)
+    bevel(ball, 2.6, .40, .10)
     P.dab([(76, 280), (83, 280)], 2.4, .30, within=ball)
     # thumb
-    plate([(77, 290), (94, 290), (96, 297), (101, 303), (104, 309), (104, 318), (99, 326), (93, 332), (88, 333), (82, 327), (77, 319),
+    th = plate([(77, 290), (94, 290), (96, 297), (101, 303), (104, 309), (104, 318), (99, 326), (93, 332), (88, 333), (82, 327), (77, 319),
            (70, 312), (70, 300), (74, 295)], 9, 58, .92, .0, .8)
-    th = P.cover & (X > 69) & (X < 105) & (Y > 289.5) & (Y < 334) & (Y > 250 + (100 - X) * 1.0)
     u = X - np.interp(Y, [290, 300, 312, 324, 334], [86, 92, 99, 103, 98])
     P.tone = np.where(th, .30 + .50 * np.exp(-(u / 5.2) ** 2) + .16 * np.exp(-((u + 9) / 7) ** 2) * smooth(312, 296, Y) - .10 * smooth(320, 334, Y), P.tone)
-    P.dab([(80, 292), (92, 292)], 2, .30, within=th); P.dab([(98, 313), (102, 319)], 2.6, .25, within=th)
+    P.dab([(80, 292), (92, 292)], 2, .30, within=th); P.dab([(98, 313), (102, 319)], 2.6, .25, within=th); bevel(th, 2.0, .40, .06)
     plate([(113, 321), (118, 322), (124, 328), (130, 335), (133, 343), (131, 355), (120, 355), (111, 351), (104, 344), (103, 340), (108, 333)],
           8, 52, .88, .02, .8)
     # index finger: three machined segments
     first = plate([(148, 247), (194, 247), (195, 252), (193, 272), (153, 273), (149, 266), (145, 260)], 8, 0, 1, .03)
     bands = np.interp(Y, [247, 249.5, 253, 257, 262, 266.5, 271, 273], [.80, .88, 1.10, .58, .32, .56, .34, .22])
     P.tone = np.where(first, bands - .10 * smooth(150, 146, X) - .08 * smooth(190, 194, X), P.tone)
+    bevel(first, 1.0, .30, .04)
     # middle finger, first segment sits under the index finger
     m1 = plate([(163, 273), (192, 273), (196, 279), (198, 288), (193, 294), (164, 295), (161, 287), (153, 282), (153, 277)], 10, 25, .52, .07)
     P.dab([(160, 280), (182, 288)], 3.5, .06, within=m1)
     P.dab([(184, 275), (190, 279), (195, 286)], 3.6, .55, within=m1); P.dab([(166, 292), (190, 292)], 1.8, .12, within=m1)
     m2 = plate([(192, 297), (205, 297), (206, 315), (210, 319), (210, 330), (188, 330), (187, 314), (190, 304)], 8, 90, .50, .14)
-    P.tone = np.where(m2, .41 + .05 * np.cos((X - 198) / 4) - .10 * smooth(204, 211, X), P.tone)
-    P.dab([(190, 313), (190, 322)], 2, .20, within=m2)
+    P.tone = np.where(m2, .27 + .27 * np.exp(-((X - 195.5) / 5.5) ** 2) + .13 * np.exp(-((X - 206) / 2.6) ** 2) - .06 * smooth(318, 330, Y), P.tone)
+    bevel(m2, 1.5, .40, .05)
     m3 = plate([(188, 334), (205, 334), (206, 348), (202, 356), (199, 365), (189, 365), (184, 358), (184, 347), (187, 342)], 8, 80, .48, .13)
-    P.tone = np.where(m3, .34 + .05 * np.cos((Y - 345) / 5), P.tone)
-    P.dab([(203, 337), (203, 338)], 2.4, .2, within=m3); P.dab([(190, 340), (187, 352)], 2.2, .2, within=m3); P.dab([(191, 363), (197, 363)], 1.8, .16, within=m3)
-    plate([(205, 251), (213, 251), (222, 257), (232, 261), (232, 268), (225, 272), (224, 277), (212, 278), (208, 272), (202, 269), (202, 260)],
+    P.tone = np.where(m3, .22 + .30 * np.exp(-((X - 190.5 - (345 - Y) * .12) / 5) ** 2) + .10 * np.exp(-((X - 202.5) / 2.4) ** 2) + .10 * np.exp(-((Y - 362) / 2.2) ** 2), P.tone)
+    bevel(m3, 1.6, .40, .05)
+    i2 = plate([(205, 251), (213, 251), (222, 257), (232, 261), (232, 268), (225, 272), (224, 277), (212, 278), (208, 272), (202, 269), (202, 260)],
           7, 32, 1.04, .02)
-    P.dab([(207, 253), (218, 259), (230, 263)], 2.7, .75, within=P.cover & (X < 236) & (X > 202))
-    plate([(234, 264), (240, 266), (249, 271), (257, 275), (263, 280), (262, 285), (255, 290), (246, 290), (239, 286), (229, 283), (228, 277), (233, 273)],
+    P.dab([(207, 253), (218, 259), (230, 263)], 2.7, .75, within=i2)
+    i3 = plate([(234, 264), (240, 266), (249, 271), (257, 275), (263, 280), (262, 285), (255, 290), (246, 290), (239, 286), (229, 283), (228, 277), (233, 273)],
           7, 30, 1.04, .02)
-    P.dab([(234, 266.5), (246, 272.5), (256, 279)], 2.7, .70, within=P.cover & (X > 228) & (Y < 292) & (Y > 260))
+    P.dab([(234, 266.5), (246, 272.5), (256, 279)], 2.7, .70, within=i3)
     cut = np.abs((X - 230.5) * .80 + (Y - 271) * -.45) < 1.0
     P.tone = np.where(cut & (Y > 258) & (Y < 284) & (X > 220), .04, P.tone)
     cut = np.abs((X - 105.5) * .62 + (Y - 327) * .78) < 2.2
     P.tone = np.where(cut & (X > 92) & (X < 118) & (Y > 316) & (Y < 340), .10, P.tone)
+    P.soften(.55)
     # screw heads catching the light
     for x, y, v in [(84.5, 257.5, .7), (194.5, 249, .9), (203.5, 297.5, 1), (106.5, 315, .75), (110.5, 319.5, .4), (58, 301.5, .35), (91, 279, .34)]:
         rod((x - .1, y), (x + .1, y), 2.7, v)
     metal = [(0, (0, 0, 0)), (.1, (22, 22, 22)), (.3, (74, 74, 74)), (.55, (146, 146, 146)), (.8, (214, 214, 214)), (1, (255, 255, 255))]
-    return P.dots(3.7, (-1.4, .1), lambda p: ramp(p.tone, metal), .4, .6)
+    return P.dots(3.1, (-1.4, .1), lambda p: ramp(p.tone, metal))
 
 
 # ------------------------------------------------------------------ human
@@ -270,10 +290,18 @@ def human():
     P.dab([(531, 408), (546, 405), (566, 405)], 3.2, .30, -.3, thumb)
     P.dab([(566, 409), (590, 411), (608, 412)], 4.5, .28, -.3, thumb)
     P.dab([(525, 420), (540, 421)], 4, .0, .55, thumb); P.dab([(543, 412), (545, 422)], 2.5, -.04, .5, thumb)
-    P.dab([(568, 404), (588, 403.5)], 2.6, -.42, .6)
+    P.dab([(566, 404), (582, 403.5)], 2.4, -.36, .5)
+    # small folds and tendons
+    for a, b, w, v in [((506, 319), (508, 327), .9, -.09), ((509, 319), (511, 326), .8, -.06), ((538, 323), (541, 332), 1.1, -.08), ((542, 323), (545, 331), .9, -.05),
+                       ((588, 366), (614, 384), 2.4, .05), ((592, 374), (616, 392), 2.0, -.05), ((560, 341), (586, 356), 2.6, .05), ((640, 384), (676, 404), 3.0, .04),
+                       ((556, 406), (558, 413), .8, -.08), ((560, 406), (562, 412), .7, -.05)]:
+        P.dab([a, b], w, v, .02, within=body | thumb)
+    P.dab([(478, 319.5), (489, 319)], 2.0, .12, -.35, within=body)      # nail
+    P.dab([(589, 372), (590, 400)], 4.5, -.10, .15, within=body)        # the palm rolls into the hollow
     # the lamp only reaches the near side of the arm: shadow band underneath, light dying to the right
-    edge = np.interp(X, [530, 552, 590, 630, 680, 740], [430, 419, 420, 421, 424, 428])
-    under = smooth(edge - 3, edge + 6, Y) * smooth(528, 556, X) * P.cover
+    edge = np.interp(X, [530, 552, 590, 630, 680, 740], [430, 419, 420.5, 423, 430, 440])
+    wide = np.interp(X, [552, 600, 660, 740], [1, 1.5, 3.4, 4.5])
+    under = smooth(edge - 4 * wide, edge + 6 * wide, Y) * smooth(528, 556, X) * P.cover
     bottom = np.interp(X, [540, 586, 601, 629, 668, 715], [434, 440, 444, 461, 476, 497])
     shade = .37 - .06 * smooth(585, 620, X) + .13 * np.exp(-((Y - bottom) / 6) ** 2)
     P.tone = P.tone * (1 - under) + under * np.minimum(shade, P.tone)
@@ -281,12 +309,13 @@ def human():
     P.tone *= 1 - .95 * np.clip((X + (Y - 400) * .06 - 604) / 134, 0, 1) ** 1.05
     P.red *= 1 - .8 * smooth(590, 650, X)
     grey = smooth(600, 670, X)
-    P.tone = np.where(P.cover, blur(P.tone, .7), P.tone)
+    P.tone = np.where(P.cover, P.tone, P.tone)
+    P.soften(1.0)
     rng = np.random.default_rng(4)  # skin is never even
-    grain = blur(rng.normal(size=X.shape), 1.5); grain /= grain.std()
+    grain = blur(rng.normal(size=X.shape), .9); grain /= grain.std()
     mott = blur(rng.normal(size=X.shape), 4.5); mott /= mott.std()
-    P.tone *= 1 + .055 * grain + .045 * mott
-    P.red += (.07 * grain + .07 * mott) * smooth(680, 620, X)
+    P.tone *= 1 + .022 * grain + .028 * mott
+    P.red += (.02 * grain + .06 * mott) * smooth(680, 620, X)
     skin = [(0, (0, 0, 0)), (.12, (31, 20, 16)), (.28, (84, 52, 43)), (.42, (128, 84, 69)), (.58, (178, 128, 107)), (.74, (217, 172, 148)),
             (.88, (244, 215, 194)), (1, (255, 246, 236))]
 
@@ -295,17 +324,19 @@ def human():
         c = c * (1 - .45 * grey[..., None]) + c.mean(-1, keepdims=True) * np.array([1.06, 1, .93]) * .45 * grey[..., None]
         r = np.clip(p.red, 0, 1)[..., None]
         return c * (1 - r) + c * np.array([1.03, .70, .74]) * r
-    return P.dots(4.2, (-1, 1.8), colour, .42)
+    return P.dots(3.1, (-1, 1.8), colour)
+
+
+def paint(name):
+    return dict(robot=robot, human=human)[name]()
 
 
 if __name__ == '__main__':
-    hands = dict(robot=robot(), human=human())
-    if len(sys.argv) > 1:
-        json.dump(hands, open(sys.argv[1], 'w'))
+    with ProcessPoolExecutor(2) as pool:
+        hands = dict(zip(('robot', 'human'), pool.map(paint, ('robot', 'human'))))
     for k, h in hands.items():
         print(k, len(h['dots']), 'dots')
         h['dots'] = base64.b64encode(bytes(v for d in h['dots'] for v in d)).decode()
-    if len(sys.argv) < 2:
-        out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../hands-data.js')
-        open(out, 'w').write('/* Dot data for the two hands on the front page, made by tools/hands/make.py. */\nwindow.PALECX_HANDS = '
-                             + json.dumps(hands, separators=(',', ':')) + ';\n')
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../hands-data.js')
+    open(out, 'w').write('/* Dot data for the two hands on the front page, made by tools/hands/make.py. */\nwindow.PALECX_HANDS = '
+                         + json.dumps(hands, separators=(',', ':')) + ';\n')

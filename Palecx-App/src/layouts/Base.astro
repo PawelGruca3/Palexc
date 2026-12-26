@@ -1,0 +1,130 @@
+---
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import LanguageSwitch from '../components/LanguageSwitch.astro';
+import Legal from '../components/Legal.astro';
+import Profile from '../components/Profile.astro';
+import Shell from '../components/Shell.astro';
+import { pathFor, t, type Locale, type PageId } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  page: PageId;
+  title: string;
+  description: string;
+}
+
+const { locale, page, title, description } = Astro.props;
+const m = t(locale);
+// Dentro la piattaforma (barra laterale) si entra dopo aver confermato l'email.
+const INSIDE = ['done', 'verify', 'assessment'] as const;
+const inside = INSIDE.some((p) => p === page);
+const nav = INSIDE.map((p) => ({ href: pathFor(p, locale), label: m.nav[p], current: p === page }));
+const waves = page !== 'assessment' && page !== 'privacy' && page !== 'imprint';
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Prima di disegnare la pagina: gli avvisi "serve JavaScript" spariscono senza lampeggiare. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // Moduli e pulsanti che funzionano con JavaScript (data-js): un clic arrivato prima del loro
+      // script non ricarica la pagina e non si perde. Lo script, quando è pronto, lo riprende (form-kit.ts: ready).
+      document.addEventListener('submit', function (e) {
+        var f = e.target;
+        if (f.matches && f.matches('form[data-js]:not([data-ready])')) { e.preventDefault(); f.setAttribute('data-pending', ''); }
+      }, true);
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button[data-js]:not([data-ready])');
+        if (b) { e.preventDefault(); b.setAttribute('data-pending', ''); }
+      }, true);
+      // Dissolvenza fra pagine (base.css): se si clicca un altro link mentre è in corso, il browser la
+      // interrompe e rifiuta le sue promesse. Non è un errore della pagina: lo assorbiamo qui.
+      (function () {
+        function quiet(e) {
+          var vt = e.viewTransition;
+          if (!vt) return;
+          var no = function () {};
+          vt.ready && vt.ready.catch(no);
+          vt.finished && vt.finished.catch(no);
+          vt.updateCallbackDone && vt.updateCallbackDone.catch(no);
+        }
+        window.addEventListener('pageswap', quiet);
+        window.addEventListener('pagereveal', quiet);
+      })();
+    </script>
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- L'app non va nei motori di ricerca: ci si arriva dal sito. -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#000000" />
+  </head>
+  <body class:list={{ waves }}>
+    <a class="skip-link" href="#main">{m.nav.skip}</a>
+    {
+      inside ? (
+        <Shell home={pathFor('done', locale)} label={m.nav.label} nav={nav}>
+          <slot />
+          <div class="page-legal"><Legal locale={locale} /></div>
+          <Fragment slot="foot">
+            <Profile locale={locale} />
+            <LanguageSwitch locale={locale} page={page} />
+            <div class="side-legal"><Legal locale={locale} /></div>
+          </Fragment>
+        </Shell>
+      ) : (
+        <>
+          <Header locale={locale} page={page} />
+          <main id="main" tabindex="-1" class="gate">
+            <slot />
+          </main>
+          <footer><Legal locale={locale} /></footer>
+        </>
+      )
+    }
+  </body>
+</html>
+
+<script>
+  // Il movimento sta nei componenti (ognuno carica il suo script).
+  // Il codice d'invito (?ref=) passa a tutti i link interni: vedi src/scripts/ref.ts.
+  import '../scripts/ref';
+</script>
+
+<style>
+  .gate {
+    padding: clamp(1rem, 6svh, 4rem) 1rem 2rem;
+  }
+
+  .gate:focus {
+    outline: none;
+  }
+
+  footer {
+    display: grid;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  /* Nella barra laterale su computer, in fondo alla pagina sul telefono. */
+  .page-legal {
+    display: none;
+  }
+
+  @media (max-width: 47.99em) {
+    .side-legal {
+      display: none;
+    }
+
+    .page-legal {
+      display: block;
+      margin-block-start: 3rem;
+    }
+  }
+</style>

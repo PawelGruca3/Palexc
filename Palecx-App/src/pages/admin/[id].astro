@@ -1,0 +1,1135 @@
+---
+// Una prova. Finché è viva: schermo, webcam e risposte in diretta. Dopo: giudizio degli agenti, registrazione
+// da scorrere con i segnali sulla barra del tempo, risposte con i criteri. La decisione sta sempre a destra.
+import Stage from '../../components/admin/Stage.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Admin from '../../layouts/Admin.astro';
+import { DETECTOR } from '../../lib/agents';
+import { BEAT_MS, clock, FRAME_NAME } from '../../lib/recording';
+import { typingSignals } from '../../lib/typing';
+import { t } from '../../i18n';
+import { adminPage, ago, clues, copied, ENDED_BY, endOf, frameUrl, lastFrames, nameOf, proofAt, summary, TONE, waitingCases, when } from '../../server/admin';
+import { byTeam } from '../../server/assessment';
+import { autoMax, findTest, PASS_MARK } from '../../server/tests-catalog';
+
+export const prerender = false;
+
+const ctx = await adminPage(Astro.request);
+const id = Astro.params.id ?? '';
+const x = ctx && /^[0-9a-f-]{36}$/.test(id) ? await ctx.svc.store.getAssessment(id) : null;
+const person = x && (await ctx!.svc.store.getApplicant(x.applicantId));
+const found = x && findTest(x.testKey);
+if (!ctx || !x || !person || !found) return new Response('Not found', { status: 404 });
+Astro.response.headers.set('cache-control', 'no-store');
+const { test, set } = found;
+const s = summary(x, ctx.now);
+const live = s.phase === 'live';
+const latest = live ? lastFrames(x) : null;
+
+const events = await ctx.svc.store.listEvents(x.id);
+const names = live ? [] : await ctx.svc.store.listFrames(x.id);
+// Un battito = le foto con lo stesso istante.
+const beats = new Map<number, { ms: number; screen?: string; camera?: string }>();
+for (const name of names) {
+  const source = FRAME_NAME.exec(name)?.[1] as 'screen' | 'camera' | undefined;
+  if (!source) continue;
+  const ms = Number(name.slice(0, 8));
+  beats.set(ms, { ...(beats.get(ms) ?? { ms }), [source]: name });
+}
+const frames = [...beats.values()].sort((a, b) => a.ms - b.ms);
+const endMs = endOf(x).getTime() - x.startedAt.getTime();
+// I buchi contano: più di 3 battiti senza foto vuol dire registrazione ferma o rete assente.
+const gaps = live || x.recordingDeletedAt ? [] : [...frames.map((f) => f.ms), endMs].flatMap((ms, i, all) => (ms - (all[i - 1] ?? 0) > BEAT_MS * 3 ? [{ from: all[i - 1] ?? 0, to: ms }] : []));
+
+const LABEL: Record<string, string> = { paste: 'Pasted text', left: 'Left the test page', back: 'Came back', no_frame: 'Picture missing', two_screens: 'Second monitor connected' };
+const log = [
+  ...events.map((e) => {
+    const quoted = e.kind === 'paste';
+    const label = LABEL[e.kind] ?? e.kind;
+    return { ms: e.at.getTime() - x.startedAt.getTime(), label: e.detail && !quoted ? `${label} (${e.detail})` : label, detail: quoted ? e.detail : null };
+  }),
+  ...gaps.map((g) => ({ ms: g.from, label: `No pictures for ${clock(g.to - g.from)}`, detail: null })),
+  ...(s.phase === 'interrupted' ? [{ ms: endMs, label: ENDED_BY[x.interruptedBy ?? 'silence'], detail: null }] : []),
+].sort((a, b) => a.ms - b.ms);
+const g = x.grading;
+
+// La barra del tempo: quando era fuori dalla pagina, dove ha incollato, dove mancano le foto.
+const at = (ms: number) => Math.min(100, (Math.max(0, ms) * 100) / Math.max(1, endMs));
+const moments = events.map((e) => ({ kind: e.kind, ms: e.at.getTime() - x.startedAt.getTime() })).sort((a, b) => a.ms - b.ms);
+const spans = [
+  ...moments.flatMap((e, i) => (e.kind === 'left' ? [{ kind: 'away', from: e.ms, to: moments.slice(i).find((b) => b.kind === 'back')?.ms ?? endMs }] : [])),
+  ...gaps.map((gap) => ({ kind: 'gap', ...gap })),
+];
+const shots = frames.filter((f) => f.screen);
+const FILM = Math.min(12, shots.length);
+const film = Array.from({ length: FILM }, (_, i) => shots[Math.floor(((i + 0.5) * shots.length) / FILM)]!);
+
+// Se aspetta noi, si passa da un caso all'altro senza tornare all'elenco.
+const cases = waitingCases(ctx);
+const place = cases.findIndex((c) => c.x.id === x.id);
+const around = (step: number) => (place >= 0 && cases.length > 1 ? cases[(place + step + cases.length) % cases.length]! : null);
+const [before, next] = [around(-1), around(1)];
+// Il testo pronto per lo studente: quello dell'agente se decidiamo come lui, una bozza con i fatti misurati se sembra copiato.
+const { n: copies, total: written } = copied(x);
+const verdict = g && (g.total >= PASS_MARK ? 'pass' : 'fail');
+const draft = {
+  pass: verdict === 'pass' ? g!.summary : '',
+  fail: verdict === 'fail' ? g!.summary : copies ? t(person.locale).assessment.draftCopied.replace('{n}', String(copies)).replace('{total}', String(written)) : '',
+};
+const writes = new Intl.DisplayNames(['en'], { type: 'language' }).of(person.locale);
+const RISKS = ['low', 'medium', 'high'] as const;
+---
+
+<Admin title={nameOf(person)} ctx={ctx}>
+  <div class:list={['page', { over: x.submittedAt }]} data-phase={live ? 'live' : 'over'}>
+    <header class="head">
+      <div class="where">
+        <a class="back" href={place >= 0 ? '/admin/review/' : `/admin/person/${person.id}/`}>← {place >= 0 ? 'Needs you' : 'All tests of this person'}</a>
+        {next && before && (
+          <span class="queue">
+            <span class="small">{place + 1} of {cases.length}</span>
+            <a class="btn btn-quiet" href={`/admin/${before.x.id}/`} data-key="k" aria-label={`Previous: ${nameOf(before.p)}`}><Icon name="chevron" class="up" /><kbd aria-hidden="true">K</kbd></a>
+            <a class="btn btn-quiet" href={`/admin/${next.x.id}/`} data-key="j" aria-label={`Next: ${nameOf(next.p)}`}><Icon name="chevron" /><kbd aria-hidden="true">J</kbd></a>
+          </span>
+        )}
+      </div>
+      <div data-live="head">
+        <h1>
+          {nameOf(person)}
+          <span class={`state is-${TONE[s.phase]}`}>{s.label}</span>
+        </h1>
+        <p class="t-lead">
+          {set.about.en}, <a href={`/admin/person/${person.id}/`}>{person.university}</a>. {live ? `${s.minutesLeft} minutes left.` : `${when(x.startedAt)}.`}
+          {place >= 0 && ` It came to you ${ago(cases[place]!.since, ctx.now)}.`}
+        </p>
+        <ul class="clues">
+          {clues(x, events, ctx.now).map((c) => <li class:list={{ flag: c.bad }}>{c.ms === null || live ? c.text : <button type="button" data-jump={c.ms}>{c.text}</button>}</li>)}
+        </ul>
+      </div>
+      {place >= 0 && <a class="btn btn-primary jump" href="#decision">Decide</a>}
+    </header>
+
+    <div class="main">
+    <section class="recording" aria-labelledby="recording">
+      <h2 id="recording">{live ? 'Screen and camera, now' : 'Recording'}</h2>
+      {
+        live ? (
+          <div data-live="stage">{latest ? <Stage {...latest} name={nameOf(person)} /> : <p class="notice">Waiting for the first picture.</p>}</div>
+        ) : frames.length > 0 ? (
+          <div class="viewer" data-viewer data-id={x.id} data-frames={JSON.stringify(frames)} data-start={proofAt(x, events) ?? 0}>
+            <div class="stage">
+              <img data-screen alt={`Screen of ${nameOf(person)}`} />
+              <img class="camera" data-camera alt={`Camera of ${nameOf(person)}`} />
+            </div>
+            <div class="track">
+              <div class="film" aria-hidden="true">{film.map((f) => <img src={frameUrl(x.id, f.screen!)} alt="" loading="lazy" />)}</div>
+              <div class="lane" aria-hidden="true">
+                {spans.map((e) => <i class={e.kind} style={`--from: ${at(e.from)}; --to: ${at(e.to)}`} />)}
+                {moments.filter((e) => e.kind === 'paste' || e.kind === 'two_screens').map((e) => <i class="hit" style={`--from: ${at(e.ms)}`} />)}
+              </div>
+              <input type="range" min="0" max={endMs} value="0" step="any" aria-label="Position in the recording" data-seek />
+            </div>
+            <div class="controls">
+              <button class="btn btn-quiet btn-sm" type="button" data-play>Play fast</button>
+              <span class="num"><output data-time>00:00</output> <span class="quiet">of {clock(endMs)}</span></span>
+              <ul class="legend">
+                {moments.some((e) => e.kind === 'paste') && <li class="hit">Pasted</li>}
+                {spans.some((e) => e.kind === 'away') && <li class="away">Away from the test</li>}
+                {gaps.length > 0 && <li class="gap">No pictures</li>}
+                <li>One picture every {BEAT_MS / 1000} seconds</li>
+              </ul>
+            </div>
+          </div>
+        ) : (
+          <p class="notice">{x.recordingDeletedAt ? `Recording deleted on ${when(x.recordingDeletedAt)}.` : 'No pictures were recorded.'}</p>
+        )
+      }
+      <div class="log" data-live={live ? 'log' : undefined}>
+        <h3>What happened</h3>
+        {
+          log.length > 0 ? (
+            <ol tabindex="0" aria-label="Events" data-scroll>
+              {log.map((e) => (
+                <li>
+                  {live ? <p class="event"><span class="at">{clock(e.ms)}</span><span>{e.label}</span></p> : <button class="event" type="button" data-jump={e.ms}><span class="at">{clock(e.ms)}</span><span>{e.label}</span></button>}
+                  {e.detail && <details open={live}><summary>Show the text</summary><q>{e.detail}</q></details>}
+                </li>
+              ))}
+            </ol>
+          ) : <p class="quiet">{x.recordingDeletedAt || (!live && frames.length === 0) ? 'Nothing left to show.' : 'No pasting, never left the page, no gaps in the recording.'}</p>
+        }
+      </div>
+    </section>
+
+    {
+      x.submittedAt && (
+        <section class="verdict" data-live="verdict" aria-label="Judgement">
+          {g && x.gradingState === 'failed' && <p class="notice notice-error again">The second reading failed. What you see is the last one that worked.</p>}
+          {g ? (
+            <>
+              <article>
+                <h2>{g.agent}</h2>
+                <p class="big">{g.total}<span> of 100</span></p>
+                <span class:list={['meter', { under: g.total < PASS_MARK, open: s.phase === 'you' }]} style={`--score: ${g.total}; --pass: ${PASS_MARK}`} role="img" aria-label={`${g.total} points, ${PASS_MARK} to pass`}></span>
+                <p class="small">Choices {x.autoScore ?? 0} of {autoMax(test)}, writing {g.total - (x.autoScore ?? 0)} of {100 - autoMax(test)}. {PASS_MARK} to pass.</p>
+                <div class="long" lang={person.locale}><p>{g.summary}</p></div>
+                <button class="all" type="button" data-all aria-expanded="false">Read all</button>
+              </article>
+              <article class="argus">
+                <h2>{g.detector.agent}</h2>
+                <p class="big">{{ low: 'Low', medium: 'Medium', high: 'High' }[g.detector.risk]}<span> AI risk</span></p>
+                <span class="risk" data-risk={g.detector.risk} aria-hidden="true">{RISKS.map((_, i) => <i class:list={{ on: i <= RISKS.indexOf(g.detector.risk) }} />)}</span>
+                <p class="small">A clue, not a proof. Look at the recording.</p>
+                <div class="long"><ul>{g.detector.reasons.map((r) => <li>{r}</li>)}</ul></div>
+                <button class="all" type="button" data-all aria-expanded="false">Read all</button>
+              </article>
+            </>
+          ) : (
+            <p class="t-lead">{x.gradingState === 'failed' ? 'The agents could not read this test. Ask them again, or decide yourself.' : s.phase === 'reading' ? `The ${set.about.en} agent and ${DETECTOR.name} are reading the answers.` : 'In the queue. An agent picks it up in a few seconds when the team is running.'}</p>
+          )}
+        </section>
+      )
+    }
+
+    <section class="answers" aria-labelledby="answers">
+      <h2 id="answers">Answers</h2>
+      <div class="tasks" data-live="answers">
+      {
+        test.tasks.map((task) => (
+          <article>
+            <h3 lang={set.lang}>{task.title}</h3>
+            <details><summary>Show the case</summary><div class="material" lang={set.lang}>{task.material.map((line) => (line.startsWith('```') ? <pre>{line.slice(4)}</pre> : <p>{line}</p>))}</div></details>
+            <dl>
+              {task.questions.map((q) => {
+                const given = x.answers[q.id];
+                const label = (v?: string) => q.options?.find((o) => o.id === v)?.label;
+                const right = given === q.correct;
+                const signals = x.recordingDeletedAt ? [] : typingSignals(given ?? '', x.typing[q.id]);
+                const judged = g?.questions.find((k) => k.id === q.id)?.criteria;
+                return (
+                  <div>
+                    <dt lang={set.lang}>{q.prompt}</dt>
+                    {q.options ? (
+                      <dd class="chosen">
+                        {live ? <span /> : <Icon name={right ? 'check' : 'close'} label={right ? 'Right' : 'Wrong'} class={right ? 'ok' : 'bad'} />}
+                        <span>{label(given) ?? (live ? '…' : 'No answer')}{!live && !right && <span class="right">Right answer: {label(q.correct)}</span>}</span>
+                      </dd>
+                    ) : (
+                      <dd>
+                        <p class="written">{given?.trim() || (live ? '…' : 'No answer')}</p>
+                        {signals.map((line) => <p class="signal">{line}</p>)}
+                        {judged && (
+                          <details class="why-points" open={judged.some((c) => c.awarded < c.max)}>
+                          <summary>{judged.reduce((n, c) => n + c.awarded, 0)} of {judged.reduce((n, c) => n + c.max, 0)} points, read why</summary>
+                          <ul class="criteria">
+                            {judged.map((c) => <li><span class:list={['pts', { bad: c.awarded === 0 }]}>{c.awarded} of {c.max}</span><span>{c.text}<span class="why">{c.why}</span></span></li>)}
+                          </ul>
+                          </details>
+                        )}
+                      </dd>
+                    )}
+                  </div>
+                );
+              })}
+            </dl>
+          </article>
+        ))
+      }
+      </div>
+    </section>
+
+    </div>
+
+    {
+      x.submittedAt && (
+        <aside class="decide" aria-labelledby="decision">
+          <h2 id="decision" tabindex="-1">Your decision</h2>
+          <div data-live="decided">
+            <p class="quiet" data-draft={JSON.stringify(draft)}>{x.reviewedAt ? `${x.reviewedBy} decided on ${when(x.reviewedAt)}. Your decision replaces it.` : verdict === 'pass' && g!.detector.risk === 'high' ? `${g!.agent} gave enough points to pass. ${DETECTOR.name} has doubts, so it is up to you.` : g ? 'The agents gave their opinion. The decision is yours.' : 'The agents have not decided yet.'}</p>
+          </div>
+          <details open={!x.reviewedAt} data-form>
+            <summary>Change the decision</summary>
+            <form data-review data-id={x.id}>
+              <fieldset>
+                <legend class="visually-hidden">Result</legend>
+                <label class="choice"><input type="radio" name="result" value="pass" required checked={x.result === 'pass'} /><span>Passed<kbd aria-hidden="true">1</kbd></span></label>
+                <label class="choice"><input type="radio" name="result" value="fail" required checked={x.result === 'fail'} /><span>Not passed<kbd aria-hidden="true">2</kbd></span></label>
+              </fieldset>
+              <div class="then">
+                <div class="field">
+                  <label for="reason">What {person.firstName} will read</label>
+                  <textarea class="input" id="reason" name="reason" aria-describedby="reason-hint" lang={person.locale} required maxlength="2000" rows="7">{x.reason ?? ''}</textarea>
+                  <p class="hint" id="reason-hint">Write it in {writes}. The email leaves as soon as you save. You can change the decision later: that sends a new email.</p>
+                </div>
+                <Button type="submit">Save and email {person.firstName}</Button>
+              </div>
+              <p class="notice notice-error" role="alert" data-failed hidden>Not saved. Try again.</p>
+              <p class="notice notice-error" role="alert" data-unmailed hidden>Saved, but the email did not go out. Save again to resend it.</p>
+            </form>
+          </details>
+          <p class="notice" role="status" data-saved hidden>Saved, and sent to {person.firstName} by email.</p>
+          {next && <a class="after" href={`/admin/${next.x.id}/`} data-after><span>Next: {nameOf(next.p)}</span><Icon name="arrow" /></a>}
+          <button class="all" type="button" data-regrade={x.id}>Ask the agents to judge it again</button>
+          {ctx.agentsDecide && !byTeam(x) && <p class="small">If their result is clear, {person.firstName} gets it by email at once.</p>}
+          <p class="notice notice-error" role="alert" data-unasked hidden>The agents were not asked. Try again.</p>
+        </aside>
+      )
+    }
+
+    <section class="remove">
+      <h2 class="t-title">Delete this test</h2>
+      <p class="quiet">Removes the recording, the answers and the result for good. The student can then take another test, with other questions. Use it when someone withdraws consent.</p>
+      <p class="notice notice-error" role="alert" data-undeleted hidden>Not deleted. Try again.</p>
+      <div><Button variant="quiet" data-delete={x.id} data-name={nameOf(person)}>Delete the test</Button></div>
+    </section>
+  </div>
+</Admin>
+
+<script>
+  import { clock } from '../../lib/recording';
+  import { postJson, setLoading } from '../../scripts/form-kit';
+
+  /** I tasti valgono solo quando non si sta scrivendo o usando un comando. */
+  const free = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('dialog[open]') && !(e.target as Element).closest('input, textarea') && !(e.key === ' ' && (e.target as Element).closest('button, a, summary'));
+
+  const viewer = document.querySelector<HTMLElement>('[data-viewer]');
+  if (viewer) {
+    const frames = JSON.parse(viewer.dataset.frames!) as { ms: number; screen?: string; camera?: string }[];
+    const $ = <T extends HTMLElement>(name: string) => viewer.querySelector<T>(`[data-${name}]`)!;
+    const seek = $<HTMLInputElement>('seek');
+    const play = $<HTMLButtonElement>('play');
+    const events = [...document.querySelectorAll<HTMLButtonElement>('.log [data-jump]')];
+    const url = (name: string) => `/api/admin/frame?id=${viewer.dataset.id}&name=${name}`;
+    let playing = false;
+    let run = 0;
+    let now = 0;
+    /** L'ultima foto scattata in quel momento: fra due foto non si inventa niente. */
+    const frameAt = (ms: number) => Math.max(0, frames.findLastIndex((f) => f.ms <= ms));
+
+    const show = async (i: number) => {
+      now = Math.min(frames.length - 1, Math.max(0, i));
+      const frame = frames[now]!;
+      seek.value = String(frame.ms);
+      $('time').textContent = clock(frame.ms);
+      seek.setAttribute('aria-valuetext', clock(frame.ms));
+      const last = events.findLastIndex((b) => frameAt(Number(b.dataset.jump)) <= now);
+      events.forEach((b, k) => b.toggleAttribute('data-now', k === last));
+      await Promise.all(
+        (['screen', 'camera'] as const).map((source) => {
+          const img = $<HTMLImageElement>(source);
+          const name = frame[source];
+          img.hidden = !name;
+          if (!name) return;
+          img.src = url(name);
+          return img.decode().catch(() => undefined);
+        }),
+      );
+    };
+    const setPlaying = async (on: boolean) => {
+      const mine = ++run; // un clic nuovo ferma il giro di prima
+      playing = on;
+      play.textContent = on ? 'Pause' : 'Play fast';
+      if (on && now === frames.length - 1) now = -1;
+      // Otto battiti al secondo: 45 minuti di test in circa un minuto.
+      while (playing && mine === run && now < frames.length - 1) {
+        await Promise.all([show(now + 1), new Promise((r) => setTimeout(r, 125))]);
+      }
+      if (playing && mine === run) void setPlaying(false);
+    };
+    const go = (i: number) => {
+      if (playing) void setPlaying(false);
+      void show(i);
+    };
+    const step = (e: KeyboardEvent) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      go(now + by);
+    };
+    play.addEventListener('click', () => void setPlaying(!playing));
+    seek.addEventListener('input', () => go(frameAt(Number(seek.value))));
+    seek.addEventListener('keydown', step);
+    document.addEventListener('click', (e) => {
+      const jump = (e.target as Element).closest<HTMLElement>('[data-jump]');
+      if (!jump) return;
+      go(frameAt(Number(jump.dataset.jump)));
+      viewer.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!free(e)) return;
+      if (e.key !== ' ') return step(e);
+      e.preventDefault();
+      void setPlaying(!playing);
+    });
+    void show(frameAt(Number(viewer.dataset.start)));
+  }
+
+  // I giudizi lunghi si aprono; i bottoni si rifanno a ogni aggiornamento, quindi si ascolta la pagina.
+  document.addEventListener('click', (e) => {
+    const all = (e.target as Element).closest<HTMLElement>('[data-all]');
+    if (!all) return;
+    const open = all.previousElementSibling!.toggleAttribute('data-open');
+    all.setAttribute('aria-expanded', String(open));
+    all.textContent = open ? 'Show less' : 'Read all';
+  });
+
+  const page = (name: string) => document.querySelector<HTMLElement>(`[data-${name}]`);
+  const review = document.querySelector<HTMLFormElement>('[data-review]');
+  const reason = review?.querySelector('textarea');
+  let written = false;
+  reason?.addEventListener('input', () => (written = reason.value.trim() !== ''));
+  // Il testo segue la scelta: mai un elogio a chi non passa. Quello che scriviamo noi non si tocca.
+  review?.addEventListener('change', (e) => {
+    const { name, value } = e.target as HTMLInputElement;
+    if (name === 'result' && !written) reason!.value = JSON.parse(page('draft')!.dataset.draft!)[value];
+  });
+  review?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = review.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    if (button.hasAttribute('data-loading')) return;
+    setLoading(button, true);
+    const data = new FormData(review);
+    const r = await postJson('/api/admin/review', { id: review.dataset.id, result: data.get('result'), reason: data.get('reason') });
+    setLoading(button, false);
+    const outcome = !r.ok ? 'failed' : r.answer.mailed ? 'saved' : 'unmailed';
+    for (const name of ['saved', 'failed', 'unmailed']) page(name)!.hidden = name !== outcome;
+    if (outcome !== 'saved') return;
+    // Fatto: il modulo si chiude e il bottone grande diventa il caso dopo.
+    document.querySelector<HTMLDetailsElement>('[data-form]')!.open = false;
+    page('after')?.classList.add('btn', 'btn-primary');
+    page('after')?.focus();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!free(e)) return;
+    if (e.key === 'j' || e.key === 'k') document.querySelector<HTMLAnchorElement>(`[data-key="${e.key}"]`)?.click();
+    // 1 e 2 scelgono e basta: a salvare, e a mandare l'email, è sempre il bottone.
+    if (e.key === '1' || e.key === '2') review?.querySelectorAll<HTMLInputElement>('[name="result"]')[Number(e.key) - 1]!.click();
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-regrade]')?.addEventListener('click', async (e) => {
+    const button = e.currentTarget as HTMLButtonElement;
+    if (button.hasAttribute('data-loading')) return;
+    setLoading(button, true);
+    const r = await postJson('/api/admin/regrade', { id: button.dataset.regrade });
+    if (r.ok) return location.reload();
+    setLoading(button, false);
+    page('unasked')!.hidden = false;
+  });
+
+  const remove = document.querySelector<HTMLButtonElement>('[data-delete]')!;
+  remove.addEventListener('click', async () => {
+    if (remove.hasAttribute('data-loading')) return;
+    if (!confirm(`Delete the test, the recording and the result of ${remove.dataset.name}? This cannot be undone.`)) return;
+    setLoading(remove, true);
+    const r = await postJson('/api/admin/delete', { id: remove.dataset.delete });
+    if (r.ok) return location.assign('/admin/students/');
+    setLoading(remove, false);
+    document.querySelector<HTMLElement>('[data-undeleted]')!.hidden = false;
+  });
+</script>
+
+<style>
+  .page {
+    gap: 2.5rem;
+  }
+
+  .main {
+    display: grid;
+    gap: 3.5rem;
+    min-inline-size: 0;
+  }
+
+  .head,
+  .head > [data-live] {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .where,
+  .queue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-block-size: 2.25rem;
+  }
+
+  .queue .small {
+    margin-inline-end: 0.5rem;
+  }
+
+  .queue .btn {
+    min-block-size: 2.25rem;
+    padding: 0 0.625rem;
+  }
+
+  .queue :global(.up) {
+    transform: rotate(180deg);
+  }
+
+  h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+  }
+
+  h1 .state {
+    color: var(--text);
+    font-size: var(--t-lead);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .t-lead strong {
+    display: block;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* I fatti misurati, in fila: quelli che pesano hanno il segno, e portano al momento giusto. */
+  .clues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    color: var(--text-2);
+    list-style: none;
+  }
+
+  .clues li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 1.5rem;
+  }
+
+  .clues .flag {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .clues .flag::before {
+    content: '';
+    inline-size: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: var(--danger);
+    transform: rotate(45deg) scale(0.85);
+  }
+
+  .clues button,
+  .all {
+    justify-self: start;
+    min-block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .all {
+    color: var(--text-2);
+  }
+
+  .all[data-loading] {
+    cursor: progress;
+    opacity: 0.5;
+  }
+
+  .verdict {
+    gap: 2.5rem 3rem;
+  }
+
+  .again {
+    grid-column: 1 / -1;
+  }
+
+  .verdict article {
+    display: grid;
+    gap: 0.875rem;
+    align-content: start;
+  }
+
+  .big {
+    margin-block-start: -0.25rem;
+    font-size: var(--t-big);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .big span {
+    color: var(--text-2);
+    font-size: var(--t-title);
+    letter-spacing: 0;
+  }
+
+  .risk {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .risk i {
+    block-size: 3px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .risk .on {
+    background: var(--text-2);
+  }
+
+  .risk[data-risk='high'] .on {
+    background: var(--danger);
+  }
+
+  /* Le prime righe; il resto a richiesta. */
+  .long {
+    max-inline-size: 62ch;
+    max-block-size: 4.8em;
+    overflow: hidden;
+    line-height: 1.6;
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+
+  .long[data-open] {
+    max-block-size: none;
+    mask-image: none;
+  }
+
+  .verdict ul,
+  .criteria,
+  .legend {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Dove la decisione non sta di fianco, ci si arriva con un tocco. */
+  .jump {
+    justify-self: start;
+  }
+
+  /* ---- registrazione ---- */
+
+  .viewer {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .track {
+    position: relative;
+    border-radius: var(--r);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .film {
+    display: flex;
+    block-size: 3.5rem;
+    border-radius: var(--r) var(--r) 0 0;
+    overflow: hidden;
+  }
+
+  .film img {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: left top;
+    opacity: 0.55;
+  }
+
+  /* La testina è larga 10 px e sta sempre dentro: la corsia parte dal suo centro. */
+  .lane {
+    position: relative;
+    block-size: 1.5rem;
+    margin-inline: 5px;
+  }
+
+  .lane i {
+    position: absolute;
+    inset-block: 0.375rem;
+    inset-inline: calc(var(--from) * 1%) calc((100 - var(--to)) * 1%);
+    min-inline-size: 2px;
+    border-radius: 2px;
+  }
+
+  .away {
+    --mark: #8b95a0;
+  }
+
+  .hit {
+    --mark: var(--danger);
+  }
+
+  .lane .away,
+  .away::before,
+  .lane .hit,
+  .hit::before {
+    background: var(--mark);
+  }
+
+  .lane .gap,
+  .gap::before {
+    background: repeating-linear-gradient(135deg, #8b95a0 0 2px, transparent 2px 5px);
+  }
+
+  .lane .hit {
+    inset-block: 0;
+    inset-inline: calc(var(--from) * 1%) auto;
+    inline-size: 3px;
+    margin-inline-start: -1.5px;
+    box-shadow: 0 0 0 1.5px var(--bg);
+  }
+
+  .track input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: ew-resize;
+  }
+
+  .track input::-webkit-slider-runnable-track {
+    block-size: 5rem;
+    background: none;
+  }
+
+  .track input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 10px;
+    block-size: 5rem;
+    border: 0;
+    background: linear-gradient(90deg, transparent 4px, #ffffff 4px 6px, transparent 6px);
+  }
+
+  .track input::-moz-range-track {
+    background: none;
+  }
+
+  .track input::-moz-range-thumb {
+    inline-size: 10px;
+    block-size: 5rem;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(90deg, transparent 4px, #ffffff 4px 6px, transparent 6px);
+  }
+
+  .track:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .track input:focus-visible {
+    outline: 0;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .controls button {
+    min-inline-size: 7rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-inline-start: auto;
+    color: var(--text-2);
+    font-size: var(--t-small);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend li[class]::before {
+    content: '';
+    inline-size: 0.875rem;
+    block-size: 0.625rem;
+    border-radius: 2px;
+  }
+
+  .legend li.hit::before {
+    inline-size: 3px;
+    block-size: 0.875rem;
+  }
+
+  .at {
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    margin-block-start: 1rem;
+  }
+
+  .log ol {
+    max-block-size: 26rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .log li {
+    border-block-end: 1px solid var(--line);
+  }
+
+  .event {
+    display: flex;
+    gap: 1rem;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: 2.75rem;
+    align-items: center;
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+  }
+
+  .log button {
+    cursor: pointer;
+  }
+
+  .log button[data-now] .at {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .log details {
+    padding: 0 0 0.75rem 3.75rem;
+  }
+
+  .log summary {
+    min-block-size: 1.5rem;
+    padding: 0;
+    font-size: var(--t-small);
+  }
+
+  q {
+    display: block;
+    padding-block-start: 0.5rem;
+    color: var(--text-2);
+    font-size: var(--t-small);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- risposte ---- */
+
+  .page .answers,
+  .answers article {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .answers article {
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .answers dl {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .answers dl > div {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .answers dt {
+    color: var(--text-2);
+  }
+
+  .answers dd {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .chosen {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .right {
+    display: block;
+    color: var(--text-2);
+    font-size: var(--t-small);
+  }
+
+  .tasks {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  summary {
+    inline-size: fit-content;
+    padding-block: 0.625rem;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+
+  .material {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 66ch;
+  }
+
+  .material pre {
+    margin: 0;
+    overflow-x: auto;
+    font: var(--t-small) / 1.6 var(--font-mono);
+  }
+
+  .written {
+    max-inline-size: 66ch;
+    text-wrap: wrap;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .signal {
+    margin-block-start: 0.5rem;
+    color: var(--danger);
+    font-size: var(--t-small);
+  }
+
+  .criteria {
+    margin-block-start: 0.5rem;
+  }
+
+  /* La registrazione e il suo comando stanno in una schermata. */
+  .recording :global(.stage) {
+    max-block-size: 54svh;
+    inline-size: 100%;
+  }
+
+  .criteria li {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  .pts {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .why {
+    display: block;
+    color: var(--text-2);
+  }
+
+  .remove {
+    max-inline-size: 66ch;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  /* ---- decisione ---- */
+
+  .decide,
+  .then,
+  .decide form {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .decide fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .decide .choice {
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    gap: 0.625rem;
+    padding: 0.75rem 0.625rem 0.75rem 0.75rem;
+  }
+
+  .decide .choice input {
+    appearance: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+    transition: box-shadow var(--dur-ui);
+  }
+
+  .decide .choice input:checked {
+    box-shadow: inset 0 0 0 5.5px var(--accent);
+  }
+
+  .decide .choice span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+
+  kbd {
+    color: var(--text-3);
+    font: 500 0.75rem / 1.8 var(--font);
+  }
+
+  /* Prima della decisione il modulo è aperto e il titolino non serve. */
+  .decide details[open] > summary {
+    display: none;
+  }
+
+  .decide summary {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.25em;
+  }
+
+  /* Il testo e il bottone arrivano solo dopo aver scelto. */
+  .decide form:not(:has(:checked)) .then {
+    display: none;
+  }
+
+  .decide > .notice {
+    padding: 0.75rem 1rem;
+  }
+
+  .after {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .after:not(.btn) {
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--line);
+  }
+
+  @media (hover: hover) {
+    .log button:hover {
+      background: var(--raised);
+    }
+
+    .film:has(+ .lane):hover img,
+    .track:hover .film img {
+      opacity: 0.8;
+    }
+
+    :is(.all, .clues button):hover {
+      color: var(--text);
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  @media (min-width: 48em) {
+    .verdict:has(article) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .answers dl > div {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    kbd {
+      display: none !important;
+    }
+
+    .legend {
+      margin: 0;
+    }
+
+    .film img:nth-child(even) {
+      display: none;
+    }
+
+    .argus {
+      order: -1;
+    }
+  }
+
+  /* La decisione resta sullo schermo mentre si guardano le prove. */
+  @media (min-width: 75em) {
+    .over {
+      grid-template-columns: minmax(0, 1fr) 21.5rem;
+      gap: 2.5rem;
+    }
+
+    .over .head {
+      grid-column: 1 / -1;
+    }
+
+    .jump {
+      display: none;
+    }
+
+    .decide {
+      position: sticky;
+      inset-block-start: 2rem;
+      align-self: start;
+      max-block-size: calc(100svh - 4rem);
+      padding-inline-start: 2rem;
+      border-inline-start: 1px solid var(--line);
+      overflow-y: auto;
+    }
+
+    .page:not(.over) .recording {
+      grid-template-columns: minmax(0, 7fr) minmax(16rem, 3fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 2rem;
+    }
+
+    .page:not(.over) .recording h2 {
+      grid-column: 1 / -1;
+    }
+
+    .page:not(.over) .log {
+      margin: 0;
+    }
+  }
+</style>

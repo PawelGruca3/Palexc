@@ -1,0 +1,16 @@
+---
+// Un elenco di cose successe, con l'ora: il giorno lo scrive chi lo usa.
+import { clockTime, type Fact } from '../../server/admin';
+
+interface Props {
+  facts: Fact[];
+}
+const { facts } = Astro.props;
+---
+
+<ol class="facts">
+  {facts.map((f) => {
+    const [before = '', after = ''] = f.mark ? f.text.split(f.mark) : [f.text];
+    return <li><a href={f.href}><time datetime={f.at.toISOString()}>{clockTime(f.at)}</time><span>{before}{f.mark && <b class={f.tone}>{f.mark}</b>}{after}</span></a></li>;
+  })}
+</ol>

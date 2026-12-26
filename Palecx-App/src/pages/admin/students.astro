@@ -1,0 +1,433 @@
+---
+// Tutti gli iscritti: schede per stato, materia, ordine e ricerca. Scheda, materia e ordine stanno nell'indirizzo.
+import Icon from '../../components/ui/Icon.astro';
+import Admin from '../../layouts/Admin.astro';
+import { FIELDS } from '../../lib/catalog';
+import { adminPage, ID_STATUS, latestTests, m, initialsOf, nameOf, phaseOf, stamp, subjectOf, summary, TONE, type Phase } from '../../server/admin';
+import { PASS_MARK } from '../../server/tests-catalog';
+
+export const prerender = false;
+
+const ctx = await adminPage(Astro.request);
+if (!ctx) return new Response('Not found', { status: 404 });
+Astro.response.headers.set('cache-control', 'no-store');
+const { people, tests, now } = ctx;
+const q = Astro.url.searchParams;
+
+const SHOW: { key: string; label: string; phases: Phase[] }[] = [
+  { key: '', label: 'Everyone', phases: [] },
+  { key: 'you', label: 'Needs you', phases: ['you'] },
+  { key: 'pass', label: 'Passed', phases: ['pass'] },
+  { key: 'fail', label: 'Not passed', phases: ['fail'] },
+  { key: 'now', label: 'In progress', phases: ['live', 'queued', 'reading'] },
+  { key: 'off', label: 'Interrupted or not started', phases: ['interrupted', 'ready', 'identity'] },
+];
+const show = SHOW.find((x) => x.key === q.get('show')) ?? SHOW[0]!;
+const field = FIELDS.find((f) => f === q.get('field')) ?? '';
+
+const latest = latestTests(tests);
+const all = people.map((p) => {
+  const x = latest.get(p.id);
+  const s = x && summary(x, now);
+  const phase = phaseOf(p, x, now);
+  return { p, x, s, phase, score: x?.grading?.total ?? null, risk: s?.risk ?? null };
+});
+type Row = (typeof all)[number];
+const RISK = { low: 1, medium: 2, high: 3 };
+const SORT: Record<string, (a: Row, b: Row) => number> = {
+  name: (a, b) => nameOf(a.p).localeCompare(nameOf(b.p)),
+  points: (a, b) => (b.score ?? -1) - (a.score ?? -1),
+  risk: (a, b) => (b.risk ? RISK[b.risk] : 0) - (a.risk ? RISK[a.risk] : 0),
+  new: (a, b) => b.p.createdAt.getTime() - a.p.createdAt.getTime(),
+  // Di norma: chi aspetta noi in cima, poi i più nuovi.
+  '': (a, b) => Number(b.phase === 'you') - Number(a.phase === 'you') || SORT.new!(a, b),
+};
+const sort = SORT[q.get('sort') ?? ''] ? (q.get('sort') ?? '') : '';
+const mine = all.filter((r) => !field || r.p.field === field);
+const words = q.get('q') ?? '';
+const inTab = (r: Row, tab: (typeof SHOW)[number]) => !tab.key || tab.phases.includes(r.phase);
+const rows = mine.filter((r) => inTab(r, show)).sort(SORT[sort]);
+/** Lo stesso indirizzo con una cosa cambiata. */
+const link = (change: Record<string, string>) => {
+  const next = new URLSearchParams(Object.entries({ show: show.key, field, sort, q: words, ...change }).filter(([, v]) => v));
+  return `?${next}`;
+};
+const country = new Intl.DisplayNames(['en'], { type: 'region' });
+const HEAD = [['name', 'Student'], ['', 'Subject'], ['', 'University', 'uni'], ['', 'Status'], ['points', 'Points'], ['risk', 'AI risk'], ['new', 'Signed up']] as const;
+---
+
+<Admin title="Students" ctx={ctx}>
+  <div class="page">
+    <h1>Students</h1>
+    <div class="body">
+      <nav class="tabs" aria-label="Status" data-live="tabs">
+        {SHOW.map((tab) => <a href={link({ show: tab.key })} aria-current={tab === show ? 'page' : undefined}>{tab.label}<span class="num">{mine.filter((r) => inTab(r, tab)).length}</span></a>)}
+      </nav>
+      <form class="tools" data-tools>
+        <label class="search">
+          <Icon name="search" />
+          <span class="visually-hidden">Search students</span>
+          <input type="search" name="q" value={words} placeholder="Name, email, university or country" autocomplete="off" data-search />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        {show.key && <input type="hidden" name="show" value={show.key} />}
+        {sort && <input type="hidden" name="sort" value={sort} />}
+        <label>
+          <span class="visually-hidden">Subject</span>
+          <select class="input" name="field">
+            <option value="">All subjects</option>
+            {FIELDS.map((f) => <option value={f} selected={f === field}>{m.fields[f]}</option>)}
+          </select>
+        </label>
+        <noscript><button class="btn btn-quiet">Filter</button></noscript>
+      </form>
+      <div data-live="people">
+        {rows.length > 0 ? (
+          <table>
+            <thead>
+              <tr>
+                {HEAD.map(([key, label, name = key]) => (
+                  <th scope="col" class={name || undefined} aria-sort={key && key === sort ? (key === 'name' ? 'ascending' : 'descending') : undefined}>
+                    {key ? <a href={link({ sort: key === sort ? '' : key })}>{label}{key === sort && <Icon name="chevron" />}</a> : label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ p, x, s, phase, score, risk }) => (
+                <tr data-row>
+                  <td class="name">
+                    <div>
+                      <span class="face" aria-hidden="true">{initialsOf(p)}</span>
+                      <span><a class="who" href={`/admin/person/${p.id}/`}>{nameOf(p)}</a><span class="small">{p.email}</span></span>
+                    </div>
+                  </td>
+                  <td title={m.fields[p.field]}>{subjectOf(p.field)}</td>
+                  <td><span class="cut" title={p.university}>{p.university}</span><span class="visually-hidden">{p.country === 'XX' ? '' : country.of(p.country)}</span></td>
+                  <td class="status">{x ? <a class={`state is-${TONE[phase]}`} href={`/admin/${x.id}/`}>{phase === 'live' ? `${s!.minutesLeft} min left` : s!.label}<span class="visually-hidden">: test of {nameOf(p)}</span></a> : <span class={`state is-${TONE[phase]}`}>{phase === 'ready' ? 'No test yet' : `Identity: ${ID_STATUS[p.idStatus].toLowerCase()}`}</span>}</td>
+                  <td class="points">{score === null ? <span class="quiet">–</span> : <><b class="num">{score}</b><span class:list={['meter', { under: score < PASS_MARK, open: phase === 'you' }]} style={`--score: ${score}; --pass: ${PASS_MARK}`} /></>}</td>
+                  <td class:list={['risk', risk === 'high' ? 'bad' : 'quiet']}>{risk ?? '–'}</td>
+                  <td class="new quiet">{stamp(p.createdAt, now)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <p class="quiet empty">{people.length ? 'Nobody here with these filters.' : 'Nobody has signed up yet.'} {(show.key || field) && <a href="/admin/students/">See everyone</a>}</p>}
+      </div>
+      <p class="quiet empty" data-nobody hidden>Nobody matches this search.</p>
+    </div>
+  </div>
+</Admin>
+
+<script>
+  // La ricerca nasconde le righe; vale anche dopo ogni aggiornamento in diretta.
+  const tools = document.querySelector<HTMLFormElement>('[data-tools]')!;
+  const input = tools.querySelector<HTMLInputElement>('[data-search]')!;
+  const box = document.querySelector<HTMLElement>('[data-live="people"]')!;
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const filter = () => {
+    const words = plain(input.value).split(/\s+/);
+    const rows = [...box.querySelectorAll<HTMLElement>('[data-row]')];
+    rows.forEach((tr) => (tr.hidden = !words.every((w) => plain(tr.textContent!).includes(w))));
+    document.querySelector<HTMLElement>('[data-nobody]')!.hidden = rows.length === 0 || rows.some((tr) => !tr.hidden);
+  };
+  // La ricerca sta nell'indirizzo: resta cambiando scheda, materia o ordine, e tornando indietro.
+  const keep = () => {
+    const url = new URL(location.href);
+    if (input.value) url.searchParams.set('q', input.value);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    document.querySelectorAll<HTMLAnchorElement>('main a[href^="?"]').forEach((a) => {
+      const to = new URLSearchParams(a.search);
+      if (input.value) to.set('q', input.value);
+      else to.delete('q');
+      a.setAttribute('href', `?${to}`);
+    });
+  };
+  input.addEventListener('input', () => {
+    filter();
+    keep();
+  });
+  addEventListener('pageshow', filter);
+  tools.addEventListener('change', (e) => e.target !== input && tools.submit());
+  tools.addEventListener('submit', (e) => e.preventDefault()); // Invio nella ricerca: ha già filtrato
+  new MutationObserver(filter).observe(box, { childList: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || (e.target as Element).closest('input, textarea, select')) return;
+    e.preventDefault();
+    input.focus();
+  });
+  filter();
+</script>
+
+<style>
+  .page {
+    gap: 1.5rem;
+  }
+
+  .body {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .body > * {
+    min-inline-size: 0;
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 0.5rem;
+  }
+
+  .tools select {
+    font-size: var(--t-ui);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    block-size: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--text-2);
+    overflow: hidden;
+    cursor: text;
+    transition: box-shadow 200ms, background 200ms;
+  }
+
+  .search::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 350ms var(--ease-out);
+  }
+
+  .search:focus-within {
+    background: rgb(59 158 250 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px rgb(59 158 250 / 0.14);
+  }
+
+  .search:focus-within::after {
+    transform: none;
+  }
+
+  .search input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+  }
+
+  .search input::placeholder {
+    color: var(--text-3);
+  }
+
+  kbd {
+    display: grid;
+    place-items: center;
+    inline-size: 1.375rem;
+    aspect-ratio: 1;
+    border-radius: 0.375rem;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    font: 500 0.75rem var(--font);
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  th {
+    padding: 0.5rem 1.25rem 0.75rem 0;
+    color: var(--text-2);
+    font-size: var(--t-small);
+    font-weight: 400;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  th a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+
+  th[aria-sort] {
+    color: var(--text);
+  }
+
+  th :global(.icon) {
+    --icon-size: 0.875rem;
+  }
+
+  th.name {
+    inline-size: 23%;
+  }
+
+  th.points {
+    inline-size: 8.5rem;
+  }
+
+  th.risk {
+    inline-size: 5.5rem;
+  }
+
+  th.uni {
+    inline-size: 20%;
+  }
+
+  th.new {
+    inline-size: 6.25rem;
+  }
+
+  td {
+    padding: 0.5rem 1.25rem 0.5rem 0;
+    border-block-start: 1px solid var(--line);
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+
+  tr {
+    position: relative;
+    transition: background var(--dur-ui);
+  }
+
+  td.name div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  /* Tutta la riga porta alla persona; lo stato, sopra, porta al test. */
+  .who {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .who::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .status a {
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+  }
+
+  td .small,
+  .cut {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  td.points b {
+    display: block;
+    margin-block-end: 0.375rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  td.risk::first-letter {
+    text-transform: uppercase;
+  }
+
+  td.new {
+    font-size: var(--t-small);
+    white-space: nowrap;
+  }
+
+  .empty {
+    padding-block: 2rem;
+  }
+
+  @media (hover: hover) {
+    tbody tr:hover {
+      background: var(--raised);
+    }
+
+    :is(th a, .status a):hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: var(--line-strong);
+    }
+  }
+
+  @media (max-width: 74.99em) {
+    :is(th, td):is(:nth-child(3), :nth-child(7)) {
+      display: none;
+    }
+
+    th.name {
+      inline-size: 34%;
+    }
+  }
+
+  /* Stretto: ogni persona è due righe, nome e punti, poi lo stato. */
+  @media (max-width: 63.99em) {
+    .tools {
+      grid-template-columns: 1fr;
+    }
+
+    thead {
+      display: none;
+    }
+
+    table,
+    tbody {
+      display: block;
+    }
+
+    tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 4.5rem;
+      gap: 0.375rem 1rem;
+      padding-block: 1rem;
+      border-block-start: 1px solid var(--line);
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    td.points {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+    }
+
+    td.name {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    td.status {
+      grid-column: 1;
+      padding-inline-start: 3.125rem;
+    }
+
+    :is(td:nth-child(2), td.risk) {
+      display: none;
+    }
+  }
+</style>

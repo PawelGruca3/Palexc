@@ -11,13 +11,14 @@
 try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){window.__reload=1;history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}}catch(e){}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <noscript><style>.hero__fallback{display:block}</style></noscript>
+  <link rel="stylesheet" href="home.css">
 </head>
-<body>
+<body class="home">
   <a class="skip t-label" href="#main" data-i18n="skip">Skip to content</a>
 
   <!-- NAV -->
   <header class="nav" id="nav">
+    <a class="brand" href="#top">PALECX</a>
     <div class="wrap">
       <div class="nav__bar glass">
         <nav class="tabs nav__tabs" id="menu" data-tabs aria-label="Main">
@@ -40,29 +41,22 @@ try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')
     </div>
     <div class="nav__acct">
       <a class="nav__signin t-label" href="signin.html" data-i18n="nav_signin">Sign in</a>
-      <a class="nav__apply t-label" href="signin.html" data-i18n="nav_apply">Apply now</a>
+      <a class="nav__apply t-label" href="/en/join/" data-apply data-i18n="nav_apply">Apply now</a>
     </div>
   </header>
 
   <main id="main">
     <!-- HEAD PAGE -->
     <section class="hero" id="top">
-      <canvas class="hero__title" id="title3d" aria-hidden="true"></canvas>
-      <div class="hero__fallback t-display" aria-hidden="true">PALECX</div>
-      <h1 class="sr">PALECX</h1>
-      <img class="hero__figure" src="assets/hero.png" alt="" width="1104" height="1612" fetchpriority="high">
-
-      <div class="wrap hero__wrap">
-        <div class="grid">
-          <div class="c-6 hero__copy">
-            <p class="t-headline hook" data-i18n="hook" data-i18n-html>Get paid to teach your <span class="hook__u">expertise</span></p>
-            <p class="t-body hook__sub" data-i18n="hook_sub">Remote projects matched to your field. Flexible hours, expert-only work.</p>
-            <div class="actions">
-              <a class="btn btn--ring t-label" href="signin.html" data-i18n="nav_apply">Apply now</a>
-            </div>
-          </div>
-        </div>
+      <div class="hero__copy">
+        <h1 class="t-headline hook" data-i18n="hook" data-i18n-html>Get paid to teach your <span class="hook__u">expertise</span></h1>
+        <p class="hook__sub" data-i18n="hook_sub">Remote projects matched to your field. Flexible hours, expert-only work.</p>
+        <a class="pill" href="/en/join/" data-apply data-magnetic><span data-i18n="nav_apply">Apply now</span><span class="pill__arrow" aria-hidden="true">&rarr;</span></a>
       </div>
+      <canvas class="hands" aria-hidden="true"></canvas>
+      <div class="hero__stage" aria-hidden="true"></div>
+      <!-- cube.js draws the glass cube in here -->
+      <div class="hero__object" aria-hidden="true"></div>
     </section>
 
     <!-- ROLES & PAY -->
@@ -73,31 +67,34 @@ try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')
           <h2 class="t-headline" data-i18n="roles_h">Pick a role. See the pay.</h2>
         </div>
 
-        <a class="c-4 role neu" href="role-law-expert.html">
-          <div class="role__top"><h3 class="t-title" data-i18n="r_law_x">Law expert</h3><span class="tag t-label" data-i18n="tag_law">Law</span></div>
-          <div class="role__pay"><span class="role__amt t-headline"><span data-i18n="pay_rng">€18 to €25</span><span class="role__unit muted" data-i18n="u_hr">/h</span></span></div>
-          <span class="role__more t-label muted" data-i18n="rp_view">View role</span>
-        </a>
-        <a class="c-4 role neu" href="role-medicine-expert.html">
-          <div class="role__top"><h3 class="t-title" data-i18n="r_med_x">Medicine expert</h3><span class="tag t-label" data-i18n="tag_med">Medicine</span></div>
-          <div class="role__pay"><span class="role__amt t-headline"><span data-i18n="pay_rng">€18 to €25</span><span class="role__unit muted" data-i18n="u_hr">/h</span></span></div>
-          <span class="role__more t-label muted" data-i18n="rp_view">View role</span>
-        </a>
-        <a class="c-4 role neu" href="role-finance-expert.html">
-          <div class="role__top"><h3 class="t-title" data-i18n="r_fin_x">Finance expert</h3><span class="tag t-label" data-i18n="tag_fin">Finance</span></div>
-          <div class="role__pay"><span class="role__amt t-headline"><span data-i18n="pay_rng">€18 to €25</span><span class="role__unit muted" data-i18n="u_hr">/h</span></span></div>
-          <span class="role__more t-label muted" data-i18n="rp_view">View role</span>
-        </a>
-        <a class="c-6 role neu" href="role-cybersecurity-expert.html">
-          <div class="role__top"><h3 class="t-title" data-i18n="r_cyber_x">Cybersecurity expert</h3><span class="tag t-label" data-i18n="tag_cyber">Cybersecurity</span></div>
-          <div class="role__pay"><span class="role__amt role__amt--txt t-title muted" data-i18n="pay_task">Rate shown before a task.</span></div>
-          <span class="role__more t-label muted" data-i18n="rp_view">View role</span>
-        </a>
-        <a class="c-6 role neu" href="role-product-tester.html">
-          <div class="role__top"><h3 class="t-title" data-i18n="r_test">Product testing expert</h3><span class="tag t-label" data-i18n="tag_prod">Product</span></div>
-          <div class="role__pay"><span class="role__amt role__amt--txt t-title muted" data-i18n="pay_task">Rate shown before a task.</span></div>
-          <span class="role__more t-label muted" data-i18n="rp_view">View role</span>
-        </a>
+        <!-- one row per role: copy a row to add one -->
+        <div class="c-12 roles">
+          <a class="role" href="role-law-expert.html">
+            <h3 class="role__name t-title" data-i18n="r_law_x">Law expert</h3>
+            <span class="role__line"><span class="dots" aria-hidden="true"></span><span class="role__pay t-title"><span data-i18n="pay_rng">€18 to €25</span><span class="muted" data-i18n="u_hr">/h</span></span></span>
+            <span class="role__go" aria-hidden="true">&rarr;</span>
+          </a>
+          <a class="role" href="role-medicine-expert.html">
+            <h3 class="role__name t-title" data-i18n="r_med_x">Medicine expert</h3>
+            <span class="role__line"><span class="dots" aria-hidden="true"></span><span class="role__pay t-title"><span data-i18n="pay_rng">€18 to €25</span><span class="muted" data-i18n="u_hr">/h</span></span></span>
+            <span class="role__go" aria-hidden="true">&rarr;</span>
+          </a>
+          <a class="role" href="role-finance-expert.html">
+            <h3 class="role__name t-title" data-i18n="r_fin_x">Finance expert</h3>
+            <span class="role__line"><span class="dots" aria-hidden="true"></span><span class="role__pay t-title"><span data-i18n="pay_rng">€18 to €25</span><span class="muted" data-i18n="u_hr">/h</span></span></span>
+            <span class="role__go" aria-hidden="true">&rarr;</span>
+          </a>
+          <a class="role" href="role-cybersecurity-expert.html">
+            <h3 class="role__name t-title" data-i18n="r_cyber_x">Cybersecurity expert</h3>
+            <span class="role__line"><span class="dots" aria-hidden="true"></span><span class="role__pay role__pay--txt t-body muted" data-i18n="pay_task">Rate shown before a task.</span></span>
+            <span class="role__go" aria-hidden="true">&rarr;</span>
+          </a>
+          <a class="role" href="role-product-tester.html">
+            <h3 class="role__name t-title" data-i18n="r_test">Product testing expert</h3>
+            <span class="role__line"><span class="dots" aria-hidden="true"></span><span class="role__pay role__pay--txt t-body muted" data-i18n="pay_task">Rate shown before a task.</span></span>
+            <span class="role__go" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -326,7 +323,10 @@ try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')
   <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
   <script defer src="waves.js"></script>
+  <script defer src="role-dots.js"></script>
   <script defer src="blob.js"></script>
-  <script defer src="hero3d.bundle.js" onerror="document.body.classList.add('no-webgl')"></script>
+  <script defer src="hands-data.js"></script>
+  <script defer src="hero.js"></script>
+  <script defer src="cube.js"></script>
 </body>
 </html>

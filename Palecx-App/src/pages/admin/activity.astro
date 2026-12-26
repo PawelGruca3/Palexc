@@ -1,0 +1,249 @@
+---
+// Tutto quello che è successo, giorno per giorno e persona per persona: una riga con le sue tappe, che si apre.
+import Facts from '../../components/admin/Facts.astro';
+import Admin from '../../layouts/Admin.astro';
+import { adminPage, clockTime, dayOf, history, latestTests, nameOf, phaseOf, STEPS, TONE, type Fact } from '../../server/admin';
+
+export const prerender = false;
+
+const ctx = await adminPage(Astro.request);
+if (!ctx) return new Response('Not found', { status: 404 });
+Astro.response.headers.set('cache-control', 'no-store');
+const { people, tests, now } = ctx;
+const LIMIT = 1000;
+const all = history(people, tests, now);
+const latest = latestTests(tests);
+const byId = new Map(people.map((p) => [p.id, p]));
+const KIND: Record<string, (f: Fact) => boolean> = { stopped: (f) => f.mark === 'test over' || f.mark === 'identity declined', flagged: (f) => f.mark === 'text written by AI', team: (f) => f.by === 'team' };
+const BY = [['', 'By person'], ['stopped', 'Interrupted'], ['flagged', 'Flagged by Argus'], ['team', 'Your decisions']] as const;
+const by = BY.find(([k]) => k === Astro.url.searchParams.get('by'))?.[0] ?? '';
+const shown = by ? all.filter(KIND[by]!) : all;
+const days = [...Map.groupBy(shown.slice(0, LIMIT), (f) => dayOf(f.at))].map(([day, facts]) => ({
+  day,
+  facts,
+  rows: [...Map.groupBy(facts, (f) => f.who)].map(([id, own]) => {
+    const p = byId.get(id)!;
+    const x = latest.get(id);
+    const past = new Set(all.filter((f) => f.who === id && f.at < own.at(-1)!.at).map((f) => f.step));
+    const phase = phaseOf(p, x, now);
+    // La sesta tappa c'è solo se tocca o è toccata a noi.
+    const steps = phase === 'you' || all.some((f) => f.who === id && f.step === 5) ? STEPS : STEPS.slice(0, 5);
+    return { p, own, past, steps, phase, score: own.some((f) => f.step === 4) ? x?.grading?.total : undefined };
+  }),
+}));
+---
+
+<Admin title="Activity" ctx={ctx}>
+  <div class="page">
+    <header class="top">
+      <div>
+        <h1>Activity</h1>
+        <p class="t-lead">The dots are the steps: {STEPS.slice(0, 5).join(', ').toLowerCase()}. A sixth one is your decision. Open a line to read what happened.</p>
+      </div>
+    </header>
+    <div class="body">
+      <nav class="tabs" aria-label="What to show" data-live="tabs">
+        {BY.map(([k, label]) => <a href={k ? `?by=${k}` : '?'} aria-current={k === by ? 'page' : undefined}>{label}<span class="num">{k ? all.filter(KIND[k]!).length : people.length}</span></a>)}
+      </nav>
+      <div class="days" data-live="days">
+        {days.map(({ day, facts, rows }) => (
+          <section>
+            <h2>{day}<span class="small">{rows.length === 1 ? '1 person' : `${rows.length} people`}</span></h2>
+            {by ? <Facts facts={facts} /> : (
+              <ul>
+                {rows.map(({ p, own, past, steps, phase, score }) => (
+                  <li>
+                    <details data-key={`${day} ${p.id}`}>
+                      <summary>
+                        <span class="name">{nameOf(p)}</span>
+                        <span class="steps">
+                          {steps.map((step, i) => {
+                            const f = own.find((k) => k.step === i);
+                            return <i class:list={{ on: f, past: !f && past.has(i), bad: f?.mark === 'test over' || f?.mark === 'identity declined' }} title={f ? `${step}, ${clockTime(f.at)}` : past.has(i) ? `${step}, on an earlier day` : step} />;
+                          })}
+                          <span class="visually-hidden">{own.length} events.</span>
+                        </span>
+                        <span class="small num">{clockTime(own.at(-1)!.at)}{own.length > 1 && ` to ${clockTime(own[0]!.at)}`}</span>
+                        <span class={`state is-${TONE[phase]}`}>{{ identity: 'Not verified', ready: 'No test yet', live: 'Taking the test', queued: 'With the agents', reading: 'With the agents', you: 'Needs you', pass: 'Passed', fail: 'Not passed', interrupted: 'Interrupted' }[phase]}</span>
+                        <b class="num">{score ?? ''}</b>
+                      </summary>
+                      <Facts facts={own} />
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+        {shown.length === 0 && <p class="quiet">{by === 'team' ? 'No decisions from you yet. When you decide a test, it shows up here.' : 'Nothing here yet.'}</p>}
+        {shown.length > LIMIT && <p class="quiet">Only the latest {LIMIT} events are shown.</p>}
+      </div>
+    </div>
+  </div>
+</Admin>
+
+<style>
+  .body,
+  .days {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .days section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    font-size: var(--t-title);
+  }
+
+  h2 span {
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--line);
+    list-style: none;
+  }
+
+  li {
+    border-block-end: 1px solid var(--line);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    min-block-size: 3.25rem;
+    padding-block: 0.625rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  summary b {
+    text-align: end;
+    font-weight: 600;
+  }
+
+  /* Le tappe: piena se è successa quel giorno, rossa e vuota se lì si è fermato. */
+  .steps {
+    display: flex;
+    inline-size: 7.5rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .steps i {
+    position: relative;
+    inline-size: 0.625rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+  }
+
+  .steps i + i::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - 0.5px);
+    inset-inline-end: 100%;
+    inline-size: 0.75rem;
+    block-size: 1px;
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .steps .on {
+    background: var(--text);
+    box-shadow: none;
+  }
+
+  .steps .on + .on::before {
+    background: var(--text);
+  }
+
+  .steps .past {
+    background: #7d868f;
+    box-shadow: none;
+  }
+
+  .steps .bad {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  details :global(.facts) {
+    margin-block: 0.25rem 1rem;
+    margin-inline-start: 1.5rem;
+  }
+
+  details :global(.facts li:last-child) {
+    border: 0;
+  }
+
+  @media (hover: hover) {
+    summary:hover {
+      background: var(--raised);
+    }
+  }
+
+  /* Stretto: nome e punti, sotto stato e tappe. */
+  @media (max-width: 74.99em) {
+    summary > .small {
+      display: none;
+    }
+
+    summary .steps {
+      grid-row: 2;
+      grid-column: 2;
+    }
+
+    summary .state {
+      grid-row: 2;
+      grid-column: 1;
+      color: var(--text-2);
+    }
+
+    summary b {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+
+  /* Il giorno resta a sinistra mentre l'elenco scorre. */
+  @media (min-width: 64em) {
+    .days section {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    h2 {
+      position: sticky;
+      inset-block-start: 2rem;
+      display: grid;
+      gap: 0.125rem;
+      align-self: start;
+      padding-block-start: 0.875rem;
+    }
+
+  }
+
+  @media (min-width: 75em) {
+    summary {
+      grid-template-columns: minmax(0, 1.4fr) auto 8.5rem 9rem 2.5rem;
+    }
+  }
+</style>

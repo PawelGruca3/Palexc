@@ -351,34 +351,32 @@ ol,ul{list-style:none;padding:0;margin:0}
 
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .tag{flex:none;padding:4px var(--s1);border-radius:6px;background:rgba(59,158,250,.14);box-shadow:inset 0 0 0 1px rgba(59,158,250,.35);color:#8cc4ff}
-/* Roles and pay: compact cards */
-.role{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;align-content:flex-start;gap:var(--s2);padding:var(--s3);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
-.role:hover{transform:translateY(-4px)}
-.role[hidden]{display:none}
+/* Roles and pay: a plain list, one row per role; the dots (role-dots.js) lead from the role to its pay */
+.roles{display:grid;grid-template-columns:auto 1fr auto}
+.role{grid-column:1/-1;display:grid;grid-template-columns:260px 1fr auto;grid-template-columns:subgrid;column-gap:32px;align-items:center;min-height:80px;outline-offset:-2px}
+.role__line{display:flex;align-items:center;gap:32px;min-width:0}
+.role__line .dots{flex:1}
+.role__pay{white-space:nowrap;text-align:right}
+.role__go{font:400 18px/1 var(--font);color:var(--muted);transition:transform .5s var(--ease),color .3s ease}
+.role:hover .role__go,.role:focus-visible .role__go{transform:translateX(6px);color:var(--accent)}
+.dots{display:block;min-width:0;height:49px}
+.dots canvas{display:block;width:100%;height:100%}
 #roles .head{margin-bottom:calc(var(--s4) - var(--s3))}
-.role__pay{display:grid;gap:4px}
-.role__amt{white-space:nowrap;font-size:clamp(24px,2.7vw,34px)}
-.role__amt--txt{font-size:inherit;white-space:normal}
-.role__unit{font-weight:600}
-.role__top{flex:1 0 100%;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
-.role{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.09);transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s ease}
-.role:hover,.role:focus-visible{border-color:rgba(255,255,255,.18)}
-.role::after{content:"";position:absolute;left:var(--s3);right:var(--s3);bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
-.role:hover::after,.role:focus-visible::after{transform:scaleX(1)}
-.role__more{display:flex;align-items:center;gap:var(--s1);transition:color .25s ease}
-.role__more::after{content:"\2192";transition:transform .3s var(--ease)}
-.role:hover .role__more{color:var(--text)}
-.role:hover .role__more::after{transform:translateX(4px);color:var(--accent)}
+@media (max-width:900px){
+  .roles{grid-template-columns:1fr auto}
+  .role__line{display:contents}
+  .role{column-gap:var(--s2);row-gap:4px;padding:var(--s3) 0 0}
+  .role__name,.role__pay{grid-column:1;text-align:left}
+  .role__pay{white-space:normal}
+  .role__go{grid-column:2;grid-row:1/3}
+  .role .dots{grid-column:1/-1;grid-row:3}
+}
 
 /* ---------- Role pages ---------- */
 .nav--static .tab.is-active{background:rgba(255,255,255,.14)}
 .rp{padding:calc(var(--s5) + var(--s3)) 0 var(--s5)}
 .rp__head{display:grid;gap:var(--s2);justify-items:start;margin-bottom:var(--s3)}
-.art{display:block} /* dotted pictures, drawn by role-art.js */
-.art canvas{display:block;width:100%;height:100%}
-.role .art{flex:0 0 calc(100% + 2*var(--pad,var(--s3)));height:148px;margin:calc(-1*var(--pad,var(--s3))) calc(-1*var(--pad,var(--s3))) 0}
-.rp__head{position:relative}
-.rp__head .art{position:absolute;right:0;bottom:0;width:calc((100% - 2*var(--s3))/3);height:158px}
+.rp__head .dots{width:100%}
 .rp__back{transition:color .2s ease}
 .rp__back:hover{color:var(--text)}
 .rp__main{display:grid;gap:var(--s4);align-content:start}
@@ -397,7 +395,6 @@ ol,ul{list-style:none;padding:0;margin:0}
 .rp__facts dd{margin:0;text-align:right}
 .rp__side .btn{width:100%}
 @media (max-width:900px){
-  .rp__head .art{position:static;width:100%;height:148px;margin-top:var(--s1)}
   .rp__head{order:-2}
   .rp__side{order:-1;position:static;padding:var(--s3);margin-bottom:var(--s2)}
 }

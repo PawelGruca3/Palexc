@@ -75,7 +75,9 @@ body.home{
 .home .head{justify-items:center;text-align:center;gap:var(--s2)}
 .home .head.c-4,.home .head.c-5{grid-column:1/-1}
 .home #roles .head,.home #companies .head,.home #faq .head,.home #contact .head{margin-bottom:var(--s4)}
-.home .role{border-color:var(--line);padding:32px;min-height:232px}
+.home .role{--pad:32px;border-color:var(--line);padding:var(--pad)}
+.home .role__amt{font-size:28px}
+.home .role__amt--txt{font-size:inherit}
 .home .role::after{left:32px;right:32px}
 .home .strip__bar{padding:32px var(--s4)}
 .home .verify__copy{gap:var(--s2)}
@@ -129,8 +131,8 @@ body.home{
   .home .hero{padding-top:112px}
   .hero__copy{width:calc(100% - var(--s4) + var(--s2))}
   .home .hook__sub{font-size:14px}
-  .home .role,.home .co__checks li{padding:var(--s3)}
-  .home .role{min-height:200px}
+  .home .co__checks li{padding:var(--s3)}
+  .home .role{--pad:var(--s3)}
   .home .role::after{left:var(--s3);right:var(--s3)}
   .home .form{padding:var(--s3) var(--s2);gap:var(--s2)}
   .hero__stage{min-height:400px}

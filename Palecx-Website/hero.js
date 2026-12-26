@@ -58,7 +58,7 @@
       humanY = robotY + 115 * k;
     } else {
       k = Math.min(W / PAGE, H / 380);
-      humanY = Math.min(0, H - 470 * k); // shorter screens: move up so the thumb stays in view
+      humanY = Math.min(0, H - 456 * k); // shorter screens: move up so the thumb stays in view
       robotY = humanY + 11 * k;
     }
     const make = (d, x0, y0, side) => {
@@ -68,9 +68,10 @@
     const right = W - PAGE * k;
     pieces = [make(hands.robot, 0, robotY, -1), make(hands.human, right, humanY, 1)];
     const midX = (ROBOT[0] * k + right + HUMAN[0] * k) / 2 + (narrow ? W * 0.11 : 0);
-    // between the fingertips, but always below the button and inside the first screen
-    const size = Math.max(0, Math.round(Math.min((narrow ? 140 : 150) * k, h - 32)));
-    const midY = Math.max(top + 8 + size / 2, narrow ? 368 * k + robotY : 322 * k + humanY);
+    // between the fingertips, with a clear gap to the button above and to the end of the first screen
+    const gap = Math.max(48, Math.min(80, H * 0.07));
+    const size = Math.max(0, Math.round(Math.min(narrow ? 140 * k : 126 * k, 400, h - gap - 32)));
+    const midY = Math.max(top + gap + size / 2, narrow ? 368 * k + robotY : 322 * k + humanY);
     slot.style.width = slot.style.height = size + 'px';
     slot.style.left = Math.round(midX) + 'px';
     slot.style.top = Math.round(midY) + 'px';

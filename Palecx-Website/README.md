@@ -24,7 +24,7 @@ Open http://127.0.0.1:8765
 ## Notes
 - Languages (English, German, Italian, Polish): English text is in `index.html` (elements with `data-i18n`), the other languages in `i18n.js`. Have a native speaker review the German, Italian and Polish before launch.
 - Front page: `home.css` holds its look (only `index.html` loads it), `hero.js` draws the two dotted hands from `hands-data.js` and makes the dots near the cursor grow (`GROW` and `PUSH` at the top set how much). To change a pose, edit the points in `tools/hands/make.py` and run `python3 tools/hands/make.py` (needs numpy).
-- Glass cube between the hands: `cube.js` (WebGL2, no libraries). Colours are in `PALETTE`, speeds in `SPIN`, `TURN` and `PAUSE`. Browsers without WebGL2 get the still picture `assets/cube.webp`.
+- Glass cube between the hands: `cube.js` (WebGL2, no libraries). Colours are in `PALETTE`, brightness in `LIGHT`, speeds in `SPIN`, `TURN` and `PAUSE`. Browsers without WebGL2 get the still picture `assets/cube.webp`.
 - The old 3D title and figure (`src/`, `hero3d.bundle.js`, `assets/hero.png`) are no longer used by any page.
 - Five text styles only: `.t-display .t-headline .t-title .t-body .t-label`. Spacing scale `--s1..--s5`, 12-column `.grid`. Dark mode only.
 - Fonts (SIL OFL): Geist (front page), DM Sans (other pages), JetBrains Mono (small labels and the front-page subline).

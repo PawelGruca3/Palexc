@@ -1,6 +1,6 @@
 /* Front page: the glass cube between the hands. 27 small glass blocks drawn with WebGL2 (no libraries).
    The whole cube tumbles slowly in every direction while single layers turn, like a puzzle cube.
-   Colours: PALETTE. Speed of the tumble: SPIN. Pause between turns: PAUSE. */
+   Colours: PALETTE. Brightness: LIGHT. Speed of the tumble: SPIN. Pause between turns: PAUSE. */
 (() => {
   const slot = document.querySelector('.hero__object');
   if (!slot) return;
@@ -19,16 +19,17 @@
 
   /* two colours per glass: straight through, and at a slant */
   const PALETTE = [
-    [[.09, .15, .54], [.34, .24, .74]],  // 0 indigo
-    [[1.0, .87, 1.0], [.60, .76, 1.0]],  // 1 pink to sky
-    [[.43, .24, .73], [.52, .45, .66]],  // 2 purple
-    [[.41, .53, .86], [.57, .67, .95]],  // 3 blue
-    [[.46, .39, .77], [.64, .42, .72]],  // 4 violet
-    [[.95, .73, .98], [.77, .46, .72]],  // 5 pink
-    [[.72, .47, .76], [.80, .50, .70]],  // 6 mauve
-    [[.94, .97, 1.0], [.80, .78, .97]],  // 7 clear
-    [[.71, .70, .96], [.63, .53, .96]],  // 8 lilac
+    [[.05, .12, .38], [.10, .23, .60]],  // 0 navy
+    [[.66, .85, 1.0], [.36, .66, 1.0]],  // 1 ice to sky
+    [[.10, .27, .64], [.20, .42, .78]],  // 2 deep blue
+    [[.23, .62, .98], [.38, .69, .97]],  // 3 the page's accent blue
+    [[.41, .36, .80], [.50, .48, .88]],  // 4 violet
+    [[.50, .75, 1.0], [.30, .56, .92]],  // 5 pale blue
+    [[.20, .40, .72], [.32, .54, .86]],  // 6 steel
+    [[.76, .90, 1.0], [.54, .75, 1.0]],  // 7 clear
+    [[.54, .64, .96], [.46, .54, .94]],  // 8 periwinkle
   ];
+  const LIGHT = 0.76; // overall brightness, kept low so the headline and the button stand out first
   const MILK = [.25, 1, .1, .9, .35, .9, .05, .85, .6]; // 0 clear, 1 frosted
   // glass per outer side: rows from the top, left to right
   const FRONT = [0, 1, 2, 3, 4, 1, 5, 3, 6], RIGHT = [8, 8, 7, 1, 8, 7, 1, 6, 7], BOTTOM = [6, 3, 8, 8, 8, 6, 4, 7, 8];
@@ -60,11 +61,11 @@
     return smoothstep(e, -e, q.x) * smoothstep(e, -e, q.y);
   }
   vec3 room(vec3 d, float e){                                    // what the glass mirrors
-    vec3 c = mix(vec3(.018, .02, .07), vec3(.16, .13, .34), smoothstep(-.7, .9, d.y));
-    c += vec3(1.9, 1.7, 2.0) * box(d, vec3(.75, .55, .55), vec3(0, 1, 0), vec2(.34, .62), e);
-    c += vec3(1.35, .85, 1.5) * box(d, vec3(-.55, .85, .35), vec3(0, 0, 1), vec2(.75, .16), e);
-    c += vec3(.45, .65, 1.5) * box(d, vec3(-.9, -.25, .5), vec3(0, 1, 0), vec2(.14, .9), e);
-    c += vec3(.8, .8, 1.3) * box(d, vec3(.25, -.95, .35), vec3(0, 0, 1), vec2(.8, .22), e);
+    vec3 c = mix(vec3(.012, .02, .06), vec3(.09, .15, .32), smoothstep(-.7, .9, d.y));
+    c += vec3(1.65, 1.8, 2.0) * box(d, vec3(.75, .55, .55), vec3(0, 1, 0), vec2(.34, .62), e);
+    c += vec3(.75, 1.0, 1.55) * box(d, vec3(-.55, .85, .35), vec3(0, 0, 1), vec2(.75, .16), e);
+    c += vec3(.55, .60, 1.5) * box(d, vec3(-.9, -.25, .5), vec3(0, 1, 0), vec2(.14, .9), e);
+    c += vec3(.65, .85, 1.3) * box(d, vec3(.25, -.95, .35), vec3(0, 0, 1), vec2(.8, .22), e);
     return c;
   }
   float glow(vec3 d){                                            // the soft light that shines through the glass
@@ -118,15 +119,16 @@
     float px = fwidth(vP.x) + fwidth(vP.y) + fwidth(vP.z);
     float e1 = max(.026, px * 1.2), k = open * .8 + .12;
     c *= 1. - .34 * k * smoothstep(e1, .0, r1);                 // rounded inner edges: a dark and a bright line
-    c += (c * .55 + vec3(.05, .045, .09)) * smoothstep(e1, .0, abs(r1 - .05)) * .42 * k;
-    c += vec3(.10, .08, .18) * smoothstep(e1, .0, r2) * .16 * open;
+    c += (c * .55 + vec3(.035, .05, .09)) * smoothstep(e1, .0, abs(r1 - .05)) * .42 * k;
+    c += vec3(.07, .10, .18) * smoothstep(e1, .0, r2) * .16 * open;
 
     // on the surface
     vec3 R = reflect(-V, N);
     float bev = 1. - smoothstep(.90, .999, dot(normalize(vN), side));
-    c = mix(c, c * .50 + vec3(.10, .08, .30) * .45, bev * .8);
+    c = mix(c, c * .50 + vec3(.07, .11, .30) * .45, bev * .8);
     c += room(R, .10) * (F * 1.1 + .045);
     c += room(R, .22) * bev * .20;                              // light catches the polished edges
+    c *= ${LIGHT.toFixed(2)};
     c = c * (1. + c * .16) / (1. + c * .20);
     o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.12)), 1.);
   }`;

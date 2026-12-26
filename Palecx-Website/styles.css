@@ -353,10 +353,11 @@ ol,ul{list-style:none;padding:0;margin:0}
 .tag{flex:none;padding:4px var(--s1);border-radius:6px;background:rgba(59,158,250,.14);box-shadow:inset 0 0 0 1px rgba(59,158,250,.35);color:#8cc4ff}
 /* Roles and pay: a plain list, one row per role; the dots (role-dots.js) lead from the role to its pay */
 .roles{display:grid;grid-template-columns:auto 1fr auto}
-.role{grid-column:1/-1;display:grid;grid-template-columns:260px 1fr auto;grid-template-columns:subgrid;column-gap:32px;align-items:center;min-height:80px;outline-offset:-2px}
+.role{grid-column:1/-1;display:grid;grid-template-columns:260px 1fr auto;grid-template-columns:subgrid;column-gap:32px;align-items:center;min-height:80px;outline-offset:8px}
 .role__line{display:flex;align-items:center;gap:32px;min-width:0}
 .role__line .dots{flex:1}
-.role__pay{white-space:nowrap;text-align:right}
+.role__pay{white-space:nowrap;text-align:right;transition:color .3s ease}
+.role:hover .role__pay,.role:focus-visible .role__pay{color:var(--accent);transition-delay:.3s} /* as the line of dots arrives */
 .role__go{font:400 18px/1 var(--font);color:var(--muted);transition:transform .5s var(--ease),color .3s ease}
 .role:hover .role__go,.role:focus-visible .role__go{transform:translateX(6px);color:var(--accent)}
 .dots{display:block;min-width:0;height:49px}

@@ -22,55 +22,54 @@
   }
 
   /* each hand is drawn once into its own canvas; every frame only moves the two pictures */
-  function sprite(h, pitch, dpr, mirror) {
+  function sprite(h, pitch, dpr) {
     const c = document.createElement('canvas');
     c.width = Math.ceil(h.cols * pitch * dpr); c.height = Math.ceil(h.rows * pitch * dpr);
     const x = c.getContext('2d');
     x.scale(dpr, dpr);
     for (const [col, row, a, r, g, b] of h.dots) {
-      const cx = (mirror ? h.cols - 1 - col : col) + 0.5;
+      const cx = col + 0.5;
       x.fillStyle = `rgb(${r},${g},${b})`;
       x.beginPath();
-      x.arc(cx * pitch, (row + 0.5) * pitch, pitch * 0.43 * Math.min(1, 0.55 + a / 18), 0, Math.PI * 2);
+      x.arc(cx * pitch, (row + 0.5) * pitch, pitch * 0.44 * Math.min(1, 0.55 + a / 18), 0, Math.PI * 2);
       x.fill();
     }
     return c;
   }
 
   let W = 0, H = 0, dpr = 1, pieces = [], narrow = false;
+  /* Sizes are in model units (see tools/hands/make.js). The reference layout is 2944 units wide, with the
+     fingertips 862 units apart and the human one 160 units lower than the robot one. */
   function layout() {
     W = hero.clientWidth; H = hero.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const top = stage.offsetTop, h = stage.offsetHeight;
     narrow = W < 900;
-    let pitch, robotTip, humanTip, gap;
+    let k, robotTip, humanTip;
     if (narrow) {
       // phones: the hands sit on two levels so they stay large
-      pitch = clamp(W / 78, 4.2, 8);
-      robotTip = [W * 0.66, top + h * 0.3];
-      humanTip = [W * 0.34, top + h * 0.66];
-      gap = W * 0.4;
+      k = clamp((W * 0.66) / 1000, 0.24, 0.55);
+      robotTip = [W * 0.7, top + h * 0.34];
+      humanTip = [W * 0.3, top + h * 0.66];
     } else {
-      const half = clamp(W * 0.105, 90, 210); // half of the room left for the object
-      const reach = (W / 2 - half) / 97;       // smallest pitch at which the arms still leave the screen
-      pitch = Math.max(reach, Math.min(h / 40, W / 146, 13));
-      const y = top + h * 0.37;
-      robotTip = [W / 2 - half, y - h * 0.02];
-      humanTip = [W / 2 + half, y + h * 0.02];
-      gap = half * 2;
+      k = Math.max(W / 4400, Math.min(W / 2944, h / 560)); // never so small that an arm ends before the screen edge
+      const y = top + Math.max(90 * k, Math.min(200 * k, h - 610 * k));
+      robotTip = [W / 2 - 431 * k, y];
+      humanTip = [W / 2 + 431 * k, y + 160 * k];
     }
-    const make = (name, tipXY, mirror, side) => {
-      const s = hands[name];
-      const tx = mirror ? s.cols - s.tip[0] : s.tip[0];
-      return { img: sprite(s, pitch, dpr, mirror), x: tipXY[0] - tx * pitch, y: tipXY[1] - s.tip[1] * pitch,
-        w: s.cols * pitch, h: s.rows * pitch, side };
+    const make = (name, tipXY, side) => {
+      const d = hands[name], pitch = d.unit * k;
+      return { img: sprite(d, pitch, dpr), x: tipXY[0] - d.tip[0] * pitch, y: tipXY[1] - d.tip[1] * pitch,
+        w: d.cols * pitch, h: d.rows * pitch, side };
     };
-    pieces = [make('robot', robotTip, false, -1), make('human', humanTip, true, 1)];
-    const size = Math.round(Math.min(gap * 0.78, narrow ? h * 0.36 : h * 0.62));
+    pieces = [make('robot', robotTip, -1), make('human', humanTip, 1)];
+    const midY = (robotTip[1] + humanTip[1]) / 2;
+    // never so tall that it covers the button above
+    const size = Math.max(0, Math.round(Math.min(narrow ? Math.min(W * 0.36, h * 0.3) : 862 * k * 0.72, 2 * (midY - top - 8))));
     slot.style.width = slot.style.height = size + 'px';
     slot.style.left = Math.round((robotTip[0] + humanTip[0]) / 2) + 'px';
-    slot.style.top = Math.round((robotTip[1] + humanTip[1]) / 2) + 'px';
+    slot.style.top = Math.round(midY) + 'px';
   }
 
   const ENTER = 2200;

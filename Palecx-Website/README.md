@@ -23,7 +23,7 @@ Open http://127.0.0.1:8765
 
 ## Notes
 - Languages (English, German, Italian, Polish): English text is in `index.html` (elements with `data-i18n`), the other languages in `i18n.js`. Have a native speaker review the German, Italian and Polish before launch.
-- Front page: `home.css` holds its look (only `index.html` loads it), `hero.js` draws the two dotted hands from `hands-data.js`. To re-pose them see `tools/hands/make.js`; the hand model is MIT-licensed (`tools/hands/LICENSE-hand-model.md`).
+- Front page: `home.css` holds its look (only `index.html` loads it), `hero.js` draws the two dotted hands from `hands-data.js`. To change a pose, edit the points in `tools/hands/make.js` and run `node tools/hands/make.js`.
 - Your own object between the hands: put it inside `.hero__object` in `index.html`, e.g. `<img src="assets/object.png" alt="">`. It is sized and centred automatically.
 - The old 3D title and figure (`src/`, `hero3d.bundle.js`, `assets/hero.png`) are no longer used by any page.
 - Five text styles only: `.t-display .t-headline .t-title .t-body .t-label`. Spacing scale `--s1..--s5`, 12-column `.grid`. Dark mode only.

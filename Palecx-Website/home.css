@@ -45,7 +45,7 @@ body.home{
 .pill:hover .pill__arrow{transform:translateX(4px)}
 
 /* ---------- Head page ---------- */
-.home .hero{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:clamp(112px,17vh,190px) 0 0;overflow:hidden;background:#000}
+.home .hero{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:clamp(104px,13vh,160px) 0 0;overflow:hidden;background:#000}
 .home .hero::before{content:"";position:absolute;inset:0;z-index:-3;background:url(assets/waves.jpg) center/cover;opacity:.22}
 .home .hero:has(.hero__waves.is-ready)::before{opacity:0}
 .home .hero__waves.is-ready{opacity:.22}
